@@ -188,6 +188,17 @@ The API server is not part of this repository.
 | RPC | `https://rpc.mainnet.chain.robinhood.com` |
 | Explorer | [robinhoodchain.blockscout.com](https://robinhoodchain.blockscout.com) |
 
+## PRISM token
+
+The official PRISM token contract on Robinhood Chain. Other tokens with the same ticker are not this project.
+
+| | |
+|---|---|
+| Contract | `0x5fd0489393f1219c36d24df9452a1016b03919ed` |
+| Explorer | [View on Blockscout](https://robinhoodchain.blockscout.com/token/0x5fd0489393f1219c36d24df9452a1016b03919ed) |
+| Website | [prismprotocol.tech](https://prismprotocol.tech) |
+| Use | Burned for API credits in the [PRISM Console](https://prismprotocol.tech/console) |
+
 ## Repository layout
 
 ```text
