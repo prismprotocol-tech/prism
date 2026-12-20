@@ -1,0 +1,470 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRISM · App</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#060b12;--bg2:#0b1420;--ln:#1a2a3d;--ink:#e8f1fb;--mut:#8aa0b8;--soft:#b6c6d8;--dim:#7d8fa5;--ice:#7fe7ff;--mint:#7dffc4;--vio:#9d8cff;--green:#7dffc4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+a{color:var(--ice)}button{font-family:inherit}
+.lay{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{border-right:1px solid var(--ln);padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;background:#070d15}
+.logo{display:flex;align-items:center;gap:10px;font-family:Unbounded;font-weight:800;letter-spacing:.14em;font-size:17px;margin:0 8px 18px;color:var(--ink);text-decoration:none}
+.logo svg{width:28px;height:28px}
+.grp{font:600 10px 'JetBrains Mono';letter-spacing:.22em;color:var(--dim);margin:14px 10px 4px}
+.nv{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--soft);cursor:pointer;border:1px solid transparent;background:none;font-size:14px;text-align:left;width:100%}
+.nv:hover{background:#0c1622}.nv.on{background:#0f1c2b;border-color:var(--ln);color:var(--ink)}
+.side-w{margin-top:auto;border:1px solid var(--ln);border-radius:14px;padding:14px;display:grid;gap:8px;font-size:13px;color:var(--mut)}
+.side-w b{color:var(--ink);font-family:'JetBrains Mono';font-size:13px}
+main{padding:34px max(4vw,16px) 60px;min-width:0}
+h1{font-family:Unbounded;font-weight:600;font-size:34px;letter-spacing:-.02em;margin-bottom:22px}
+.card{background:linear-gradient(160deg,#0d1826,#080f18);border:1px solid var(--ln);border-radius:20px;padding:22px;margin-bottom:16px;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:7px;font:600 11px 'JetBrains Mono';letter-spacing:.12em;padding:5px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--mut)}
+.pill i{width:7px;height:7px;border-radius:50%;background:#e07a5f}.pill.on i{background:var(--mint);box-shadow:0 0 8px var(--mint)}.pill.on{color:var(--mint)}
+.bal{font-family:Unbounded;font-size:40px;font-weight:600;margin:14px 0 4px;overflow-wrap:anywhere}
+.sub{color:var(--mut);font-size:14px;line-height:1.55}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.b{background:var(--ice);color:#04121a;border:0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer;font-size:14px}
+.b.o{background:transparent;color:var(--ink);border:1px solid var(--ln)}.b:disabled{opacity:.4;cursor:not-allowed}
+.b.red{background:#e07a5f;color:#1a0904}
+.toks{display:grid;gap:8px;margin-top:6px}
+.tok{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;font-family:'JetBrains Mono';font-size:14px}
+.tok span{color:var(--mut)}
+label.f{display:grid;gap:6px;font:600 11px 'JetBrains Mono';letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-bottom:12px}
+input.i,select.i,textarea.i{width:100%;background:var(--bg);border:1px solid var(--ln);color:var(--ink);border-radius:12px;padding:12px 14px;font:15px 'JetBrains Mono';text-transform:none;letter-spacing:0}
+textarea.i{min-height:90px;resize:vertical}
+.msg{font-size:14px;margin-top:10px;color:var(--soft);line-height:1.5;overflow-wrap:anywhere}.msg.err{color:#ff9f8f}.msg.ok{color:var(--mint)}
+.rv{border:1px solid var(--ln);border-radius:14px;padding:14px;display:grid;gap:8px;margin-top:12px;font-size:14px}
+.rv div{display:flex;justify-content:space-between;gap:14px}.rv span{color:var(--mut)}.rv b{font-family:'JetBrains Mono';font-weight:500;text-align:right;overflow-wrap:anywhere}
+.words{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.words div{border:1px solid var(--ln);border-radius:10px;padding:9px 10px;font:14px 'JetBrains Mono'}.words div span{color:var(--dim);margin-right:6px}
+.warn{border:1px solid #6b4a2a;background:#1a120a;color:#ffcf9a;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin:12px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.qr{background:#fff;border-radius:14px;padding:12px;width:220px;height:220px;display:grid;place-items:center}.qr img{width:100%;height:100%}
+.addr{font:14px 'JetBrains Mono';overflow-wrap:anywhere;margin:12px 0}
+.lst{display:grid;gap:8px}.lst a{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;font:13px 'JetBrains Mono';color:var(--soft);text-decoration:none}
+.modal{position:fixed;inset:0;background:rgba(3,7,12,.75);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:60;padding:16px}.modal[hidden]{display:none}
+.mbox{width:min(480px,100%);background:var(--bg2);border:1px solid var(--ln);border-radius:20px;padding:22px}
+.mbox h3{font-family:Unbounded;font-size:20px;margin-bottom:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);margin:12px 0}
+.mob{display:none}
+/* swap module */
+.sw{display:grid;gap:12px}
+.sw .row{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.sw label{grid-column:1/-1;display:flex;justify-content:space-between;font:600 11px 'JetBrains Mono';letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.sw input,.sw select{width:100%;min-width:0;background:transparent;border:0;color:var(--ink);font:500 22px 'JetBrains Mono';outline:none}
+.sw select{font-size:15px;border:1px solid var(--ln);border-radius:999px;padding:6px 10px;background:#0f1c2b}.sw select option{background:#0f1c2b}
+.sw .flip{justify-self:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--ln);background:#0f1c2b;color:var(--ink);cursor:pointer;margin:-6px 0}
+.sw .btn{width:100%;padding:13px;border-radius:12px;border:0;background:var(--ice);color:#04121a;font:600 14px Inter;cursor:pointer}
+.sw .btn.o{background:transparent;color:var(--ink);border:1px solid var(--ln)}.sw .btn:disabled{opacity:.4;cursor:not-allowed}
+.sw .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font:500 12px 'JetBrains Mono';color:var(--soft)}
+.sw .slip button{background:none;border:1px solid var(--ln);color:var(--soft);border-radius:999px;padding:3px 9px;font:500 11px 'JetBrains Mono';cursor:pointer;margin-left:4px}.sw .slip button.on{border-color:var(--ice);color:var(--ice)}
+.sw .routes{display:grid;gap:6px;max-height:190px;overflow:auto}
+.sw .rt{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font:500 12px 'JetBrains Mono';color:var(--soft)}.sw .rt.best{border-color:var(--ice);color:var(--ink)}
+.sw .rt span{min-width:0;overflow-wrap:anywhere}
+.sw .rv2{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:13.5px}.sw .rv2 div{display:flex;justify-content:space-between;gap:12px}
+.sw .rv2 b{font-family:'JetBrains Mono';font-weight:500;text-align:right;overflow-wrap:anywhere}
+.sw .swm{margin:0;font-size:13.5px;color:var(--soft)}.sw .swm.err{color:#ff9f8f}.sw .swm.ok{color:var(--mint)}
+@media(max-width:860px){.lay{grid-template-columns:1fr}aside{position:fixed;inset:0 auto 0 0;width:270px;z-index:50;transform:translateX(-100%);transition:.25s}aside.open{transform:none}
+.mob{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--bg);z-index:40}
+.mob button{background:none;border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:8px 12px}.g2{grid-template-columns:1fr}h1{font-size:28px}.bal{font-size:32px}.words{grid-template-columns:repeat(2,1fr)}}
+
+/* live + motion */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html{background:var(--bg)}body{background:transparent}aside{background:rgba(7,13,21,.85)}
+.tickA{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--ln);overflow:hidden;white-space:nowrap;background:rgba(6,11,18,.85);backdrop-filter:blur(10px)}
+.tickA::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,#ff5d73,#ffa35c,#ffe66d,#7dffc4,#7fe7ff,#9d8cff,#ff5d73);background-size:200% 100%;animation:shA 5s linear infinite}
+@keyframes shA{to{background-position:-200% 0}}
+.tka{display:inline-block;padding:10px 0;font:12px 'JetBrains Mono';color:var(--mut);animation:tka 55s linear infinite}.tka span{margin:0 26px}.tka b{color:var(--ink)}.tka i{color:var(--mint);font-style:normal}
+@keyframes tka{to{transform:translateX(-50%)}}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.lvs{border:1px solid var(--ln);border-radius:16px;padding:16px;background:rgba(11,20,32,.7)}
+.lvs small{display:block;font:11px 'JetBrains Mono';letter-spacing:.18em;color:var(--mut);margin-bottom:8px}
+.lvs b{font:600 22px Unbounded;transition:color .4s}.lvs b.flash{color:var(--mint)}
+.g2b{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.px{display:grid;gap:8px}.pxr{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:rgba(6,11,18,.5)}
+.pxr .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 11px 'JetBrains Mono';color:#05070c}
+.pxr b{font:600 15px Inter}.pxr span{display:block;font:12px 'JetBrains Mono';color:var(--mut)}.pxr em{font:600 15px 'JetBrains Mono';font-style:normal}
+.blks{display:grid;gap:6px;max-height:420px;overflow:hidden}
+.bk{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;font:13px 'JetBrains Mono';background:rgba(6,11,18,.5);animation:bkin .6s cubic-bezier(.2,.8,.2,1)}
+.bk .cube{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--ice),var(--vio));box-shadow:0 0 14px rgba(127,231,255,.35)}
+.bk span{color:var(--mut)}.bk a{color:var(--ink);text-decoration:none}
+@keyframes bkin{from{opacity:0;transform:translateY(-14px) scale(.97);background:rgba(127,231,255,.15)}}
+#spark{width:100%;height:70px;display:block;margin:4px 0 12px}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.shc{position:relative;overflow:hidden;display:block;text-decoration:none;color:var(--ink);border:1px solid var(--ln);border-radius:20px;padding:22px;background:linear-gradient(160deg,#0d1826,#080f18);transition:.3s}
+.shc:hover{transform:translateY(-3px);border-color:#2d4866}.shc b{font:600 20px Unbounded;display:block;margin-top:10px}.shc p{color:var(--mut);font-size:14px;margin-top:6px;line-height:1.5}
+.shc small{font:11px 'JetBrains Mono';letter-spacing:.2em;color:var(--c)}.shc::after{content:"";position:absolute;width:200px;height:200px;right:-80px;bottom:-110px;border-radius:50%;background:radial-gradient(var(--c),transparent 70%);opacity:.22;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translate(-30px,-20px)}}
+.card,.lv,.g2b,.sc{animation:up .7s cubic-bezier(.2,.8,.2,1) both}.card:nth-child(3){animation-delay:.06s}.lv{animation-delay:.1s}.g2b{animation-delay:.16s}.sc{animation-delay:.22s}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+h1{background:linear-gradient(90deg,#e8f1fb,#7fe7ff,#9d8cff,#e8f1fb);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shA 8s linear infinite}
+.pill i{animation:pl 2s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.4);opacity:.6}}
+.note2{font:11px 'JetBrains Mono';color:var(--mut);margin-top:10px}
+@media(max-width:1100px){.lv{grid-template-columns:1fr 1fr}.g2b{grid-template-columns:1fr}}
+@media(max-width:860px){.sc{grid-template-columns:1fr}.lvs b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ===== 3D space ===== */
+html,body{overflow-x:clip}
+.space{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 70% 0%,#1a1640 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#0b2233 0%,transparent 60%),#04060b;perspective:1100px}
+.floor{position:absolute;left:-50%;right:-50%;bottom:-38vh;height:90vh;transform:rotateX(76deg);transform-origin:50% 100%;
+background-image:linear-gradient(rgba(127,231,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(127,231,255,.16) 1px,transparent 1px);background-size:70px 70px;
+-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}
+@keyframes fl3{to{background-position:0 70px}}
+.slab{position:absolute;border:1px solid rgba(255,255,255,.09);border-radius:28px;background:linear-gradient(140deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 60%);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px rgba(0,0,0,.35);transform-style:flat;will-change:transform}
+.slab::before{content:"";position:absolute;inset:18px;border-radius:18px;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:34px 34px}
+@keyframes gl{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+.s1{width:46vw;height:62vh;right:-12vw;top:8vh}.s2{width:30vw;height:40vh;left:-10vw;top:46vh}.s3{width:22vw;height:26vh;right:20vw;top:70vh;opacity:.7}
+.stage{perspective:1400px}
+.tilt3{transform:rotateX(16deg) translateY(30px) scale(.96);transform-origin:50% 0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.tilt3.up{transform:none}
+.card,.tile,.stp,.wh,.pdet,.lstage,.band{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 0 rgba(0,0,0,.6),0 18px 40px -12px rgba(0,0,0,.7),0 40px 80px -30px rgba(40,30,120,.35)}
+.card{background:linear-gradient(165deg,rgba(22,32,52,.92),rgba(8,12,20,.92))}
+@media(max-width:900px){.s1{width:80vw;height:40vh;right:-30vw}.s2{width:60vw;height:30vh;left:-25vw}.s3{display:none}.tilt3{transform:rotateX(10deg) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.tilt3{transform:none}}
+</style></head><body>
+<div class="space" id="space"><div class="slab s1" data-z="1"></div><div class="slab s2" data-z="-1"></div><div class="slab s3" data-z=".6"></div><div class="floor"></div></div><canvas id="bg"></canvas><div class="tickA"><div class="tka" id="tka"></div></div>
+<div class="mob"><a class="logo" href="/" style="margin:0">PRISM</a><button id="mnu">Menu</button></div>
+<div class="lay"><aside id="side">
+<a class="logo" href="/"><svg viewBox="0 0 32 32"><path d="M16 3 29 27H3Z" fill="none" stroke="#7fe7ff" stroke-width="1.6"/><path d="M16 3 20 27H12Z" fill="#7fe7ff" opacity=".35"/><path d="M1 17h9" stroke="#e8f1fb" stroke-width="1.4"/><path d="M22 15l9-3M22.6 17.5l8.4.5M23 20l8 4" stroke="#9d8cff" stroke-width="1.4"/></svg>PRISM</a>
+<button class="nv on" data-v="home">◇ Home</button>
+<div class="grp">MONEY</div>
+<button class="nv" data-v="send">↗ Send</button><button class="nv" data-v="recv">↙ Receive</button><button class="nv" data-v="swap">⇄ Swap</button>
+<div class="grp">PROOF</div>
+<button class="nv" data-v="act">≋ Activity</button><button class="nv" data-v="sec">◎ Wallet & backup</button>
+<div class="side-w" id="sw-side"></div>
+</aside><main id="main"></main></div>
+<div class="modal" id="mod" hidden><div class="mbox" id="mbox"></div></div>
+<script type="module">
+/* PRISM app. Wallet keys are encrypted in this browser with your password (PBKDF2 + AES-256-GCM).
+   Every send is prepared, simulated on Robinhood Chain, then signed by you. No server holds keys. */
+import {createPublicClient,createWalletClient,http,defineChain,formatUnits,parseUnits,isAddress,getAddress,erc20Abi,encodeFunctionData} from 'https://cdn.jsdelivr.net/npm/viem@2.21.54/+esm';
+import {generateMnemonic,english,mnemonicToAccount,privateKeyToAccount} from 'https://cdn.jsdelivr.net/npm/viem@2.21.54/accounts/+esm';
+const RPC='https://rpc.mainnet.chain.robinhood.com',EXP='https://robinhoodchain.blockscout.com',CID=4663;
+const chain=defineChain({id:CID,name:'Robinhood Chain',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:{default:{http:[RPC]}},blockExplorers:{default:{name:'Blockscout',url:EXP}}});
+const pc=createPublicClient({chain,transport:http(RPC,{timeout:20000,retryCount:2})});
+const TOK=[{s:'ETH',a:null,d:18},{s:'USDG',a:'0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168',d:6},{s:'WETH',a:'0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73',d:18},{s:'cbBTC',a:'0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4',d:8}];
+const $=id=>document.getElementById(id),main=$('main');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
+const fmt=(v,d,m=6)=>{const s=formatUnits(v,d);const [i,f='']=s.split('.');const ff=f.slice(0,m).replace(/0+$/,'');return Number(i).toLocaleString('en-US')+(ff?'.'+ff:'')};
+const utc=t=>new Date(t).toISOString().slice(0,19).replace('T',' ')+' UTC';
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const S={mode:null,addr:null,acct:null,view:null,v:'home',idle:Date.now()};
+
+/* ---- encryption ---- */
+const te=new TextEncoder(),td=new TextDecoder(),b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function kdf(pass,salt){const k=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(pass,obj){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await kdf(pass,salt),te.encode(JSON.stringify(obj))));return{v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
+async function open(pass,r){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(r.iv)},await kdf(pass,ub(r.salt)),ub(r.ct));return JSON.parse(td.decode(pt))}
+
+/* ---- local provider (so the swap module can use a PRISM wallet) ---- */
+const LIS={};
+const LP={isPrism:true,on(e,f){(LIS[e]=LIS[e]||[]).push(f)},removeListener(e,f){LIS[e]=(LIS[e]||[]).filter(x=>x!==f)},
+ async request({method,params=[]}){
+  if(method==='eth_requestAccounts'||method==='eth_accounts'){if(!S.acct){if(method==='eth_accounts')return[];throw new Error('Unlock your PRISM wallet first.')}return[S.addr]}
+  if(method==='eth_chainId')return'0x1237';if(method==='net_version')return String(CID);
+  if(method==='wallet_switchEthereumChain'||method==='wallet_addEthereumChain')return null;
+  if(method==='eth_sendTransaction'){const t=params[0];const ok=await confirmTx(t);if(!ok)throw Object.assign(new Error('You rejected the request.'),{code:4001});
+   const h=await wc().sendTransaction({account:S.acct,to:t.to,data:t.data,value:t.value?BigInt(t.value):0n,gas:t.gas?BigInt(t.gas):undefined});act(h,'Swap / contract call');return h}
+  if(method==='personal_sign'){const m=params[0];if(!await ask('Sign a message','<p class="sub">A page asks your PRISM wallet to sign a message. Signing a message cannot move funds by itself.</p>'))throw Object.assign(new Error('Rejected'),{code:4001});return S.acct.signMessage({message:{raw:m}})}
+  return pc.request({method,params})}};
+const emit=(e,v)=>(LIS[e]||[]).forEach(f=>{try{f(v)}catch{}});
+Object.defineProperty(window,'prismWallet',{get:()=>S.mode==='local'?LP:window.ethereum,configurable:true});
+const wc=()=>createWalletClient({chain,transport:http(RPC)});
+
+/* ---- modal helpers ---- */
+function modal(html){$('mbox').innerHTML=html;$('mod').hidden=false;return $('mbox')}
+const close=()=>{$('mod').hidden=true;$('mbox').innerHTML=''};
+function ask(title,body,yes='Confirm',danger){return new Promise(r=>{const m=modal(`<h3>${esc(title)}</h3>${body}<div class="acts"><button class="b ${danger?'red':''}" id="my">${esc(yes)}</button><button class="b o" id="mn">Cancel</button></div>`);m.querySelector('#my').onclick=()=>{close();r(true)};m.querySelector('#mn').onclick=()=>{close();r(false)}})}
+async function confirmTx(t){let sim='passed';try{await pc.call({account:S.addr,to:t.to,data:t.data,value:t.value?BigInt(t.value):0n})}catch(e){sim='would fail: '+(e.shortMessage||e.message).slice(0,140)}
+ return ask('Review and sign',`<div class="rv"><div><span>To contract</span><b>${esc(short(t.to))}</b></div><div><span>ETH sent</span><b>${fmt(t.value?BigInt(t.value):0n,18)}</b></div><div><span>Call data</span><b>${t.data?((t.data.length-2)/2)+' bytes':'none'}</b></div><div><span>Simulation</span><b>${esc(sim)}</b></div></div>`,'Sign with PRISM wallet',sim!=='passed')}
+
+/* ---- activity ---- */
+function act(hash,kind){const a=LS.get('prism_act',[]);a.unshift({hash,kind,at:Date.now(),from:S.addr});LS.set('prism_act',a.slice(0,100))}
+
+/* ---- wallet flows ---- */
+const rec=()=>LS.get('prism_wallet',null);
+async function createFlow(){const mn=generateMnemonic(english);const w=mn.split(' ');
+ const m=modal(`<h3>Your recovery phrase</h3><p class="sub">Write these 12 words on paper, in order. Anyone with them controls this wallet. PRISM never sees them and cannot recover them for you.</p>
+ <div class="words">${w.map((x,i)=>`<div><span>${i+1}</span>${esc(x)}</div>`).join('')}</div>
+ <label class="chk"><input type="checkbox" id="c1"> I wrote the 12 words down, offline.</label><div class="acts"><button class="b" id="nx" disabled>Next</button><button class="b o" id="cx">Cancel</button></div>`);
+ m.querySelector('#c1').onchange=e=>m.querySelector('#nx').disabled=!e.target.checked;m.querySelector('#cx').onclick=close;
+ m.querySelector('#nx').onclick=()=>{const k=Math.floor(Math.random()*12);const m2=modal(`<h3>Check one word</h3><p class="sub">Type word number ${k+1}.</p><input class="i" id="wk" autocomplete="off"><div class="acts"><button class="b" id="ok">Check</button><button class="b o" id="cx">Cancel</button></div><p class="msg" id="mm"></p>`);
+  m2.querySelector('#cx').onclick=close;m2.querySelector('#ok').onclick=()=>{if(m2.querySelector('#wk').value.trim().toLowerCase()!==w[k]){m2.querySelector('#mm').className='msg err';m2.querySelector('#mm').textContent='That is not word '+(k+1)+'. Check your paper.';return}passFlow({mn})}}}
+function passFlow(secret){const m=modal(`<h3>Set a password</h3><p class="sub">It encrypts the wallet in this browser. At least 10 characters. It cannot be reset; your recovery phrase is the backup.</p>
+ <label class="f">Password<input class="i" type="password" id="p1" autocomplete="new-password"></label><label class="f">Repeat<input class="i" type="password" id="p2" autocomplete="new-password"></label>
+ <div class="acts"><button class="b" id="ok">Encrypt and save</button><button class="b o" id="cx">Cancel</button></div><p class="msg" id="mm"></p>`);
+ m.querySelector('#cx').onclick=close;m.querySelector('#ok').onclick=async()=>{const a=m.querySelector('#p1').value,b=m.querySelector('#p2').value,mm=m.querySelector('#mm');
+  if(a.length<10){mm.className='msg err';mm.textContent='Use at least 10 characters.';return}if(a!==b){mm.className='msg err';mm.textContent='The two passwords differ.';return}
+  mm.className='msg';mm.textContent='Encrypting…';try{const ac=secret.mn?mnemonicToAccount(secret.mn):privateKeyToAccount(secret.pk);
+   const r=await seal(a,secret);r.addr=ac.address;if(!LS.set('prism_wallet',r)){mm.className='msg err';mm.textContent='This browser blocks storage. The wallet was not saved.';return}
+   S.mode='local';S.acct=ac;S.addr=ac.address;S.view=null;close();emit('accountsChanged',[S.addr]);go('home')}catch(e){mm.className='msg err';mm.textContent=e.message}}}
+function importFlow(){const m=modal(`<h3>Import a wallet</h3><p class="sub">Paste a 12 or 24 word recovery phrase, or a private key starting with 0x. It stays in this browser, encrypted.</p><textarea class="i" id="sec" autocomplete="off" spellcheck="false"></textarea>
+ <div class="acts"><button class="b" id="ok">Next</button><button class="b o" id="cx">Cancel</button></div><p class="msg" id="mm"></p>`);
+ m.querySelector('#cx').onclick=close;m.querySelector('#ok').onclick=()=>{const v=m.querySelector('#sec').value.trim().replace(/\s+/g,' '),mm=m.querySelector('#mm');
+  try{if(/^0x[0-9a-fA-F]{64}$/.test(v)){privateKeyToAccount(v);passFlow({pk:v})}else{const n=v.split(' ').length;if(n!==12&&n!==24)throw new Error('Use 12 or 24 words, or a 0x private key.');mnemonicToAccount(v.toLowerCase());passFlow({mn:v.toLowerCase()})}}
+  catch(e){mm.className='msg err';mm.textContent=e.message.includes('words')?e.message:'That phrase or key is not valid.'}}}
+function unlockFlow(){const r=rec();const m=modal(`<h3>Unlock</h3><p class="sub">Wallet ${esc(short(r.addr))} is saved in this browser.</p><input class="i" type="password" id="pw" autocomplete="current-password"><div class="acts"><button class="b" id="ok">Unlock</button><button class="b o" id="cx">Cancel</button></div><p class="msg" id="mm"></p>`);
+ const go2=async()=>{const mm=m.querySelector('#mm');mm.className='msg';mm.textContent='Checking…';try{const s=await open(m.querySelector('#pw').value,r);const ac=s.mn?mnemonicToAccount(s.mn):privateKeyToAccount(s.pk);S.mode='local';S.acct=ac;S.addr=ac.address;S.view=null;S.idle=Date.now();close();emit('accountsChanged',[S.addr]);render()}catch{mm.className='msg err';mm.textContent='Wrong password.'}};
+ m.querySelector('#ok').onclick=go2;m.querySelector('#pw').onkeydown=e=>{if(e.key==='Enter')go2()};m.querySelector('#cx').onclick=close;setTimeout(()=>m.querySelector('#pw').focus(),50)}
+async function connectExt(){const E=window.ethereum;if(!E){modal(`<h3>No browser wallet</h3><p class="sub">No wallet extension was found. Create a PRISM wallet instead, or install an extension and reload.</p><div class="acts"><button class="b o" onclick="document.getElementById('mod').hidden=true">Close</button></div>`);return}
+ try{const [a]=await E.request({method:'eth_requestAccounts'});try{await E.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x1237'}]})}catch(e){if(e.code===4902)await E.request({method:'wallet_addEthereumChain',params:[{chainId:'0x1237',chainName:'Robinhood Chain',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[RPC],blockExplorerUrls:[EXP]}]})}
+  S.mode='ext';S.acct=null;S.addr=getAddress(a);S.view=null;render()}catch(e){alertMsg(e.shortMessage||e.message)}}
+function lock(){S.acct=null;if(S.mode==='local'){S.addr=null}S.mode=null;emit('accountsChanged',[]);render()}
+const alertMsg=t=>modal(`<h3>Notice</h3><p class="sub">${esc(t)}</p><div class="acts"><button class="b o" id="cx">Close</button></div>`).querySelector('#cx').onclick=close;
+setInterval(()=>{if(S.mode==='local'&&S.acct&&Date.now()-S.idle>15*60000){lock()}},30000);
+['click','keydown'].forEach(e=>addEventListener(e,()=>S.idle=Date.now()));
+
+/* ---- balances ---- */
+async function balances(addr){return Promise.all(TOK.map(async t=>{try{return t.a?await pc.readContract({address:t.a,abi:erc20Abi,functionName:'balanceOf',args:[addr]}):await pc.getBalance({address:addr})}catch{return null}}))}
+
+/* ---- views ---- */
+function side(){const r=rec();const el=$('sw-side');
+ if(S.addr&&!S.view)el.innerHTML=`<span>${S.mode==='local'?'PRISM wallet':'Browser wallet'}</span><b>${esc(short(S.addr))}</b><button class="b o" id="lk">${S.mode==='local'?'Lock':'Disconnect'}</button>`;
+ else el.innerHTML=`<span>${r?'Saved wallet '+esc(short(r.addr)):'No wallet connected'}</span>${r?'<button class="b" id="ul">Unlock</button>':'<button class="b" id="cr">Create wallet</button><button class="b o" id="im">Import wallet</button>'}<button class="b o" id="ce">Connect browser wallet</button>`;
+ el.querySelector('#lk')&&(el.querySelector('#lk').onclick=lock);el.querySelector('#ul')&&(el.querySelector('#ul').onclick=unlockFlow);el.querySelector('#cr')&&(el.querySelector('#cr').onclick=createFlow);el.querySelector('#im')&&(el.querySelector('#im').onclick=importFlow);el.querySelector('#ce')&&(el.querySelector('#ce').onclick=connectExt)}
+const who=()=>S.view||S.addr;
+async function vHome(){const a=who();
+ main.innerHTML=`<h1>Overview</h1><div class="card"><span class="pill ${a?'on':''}"><i></i>${S.view?'VIEW ONLY':a?'CONNECTED':'NOT CONNECTED'}</span><div class="sub" style="margin-top:12px">${a?esc(a):'In your wallet · Robinhood Chain mainnet'}</div><div class="bal" id="hb">${a?'…':'—'} ETH</div>
+ <div class="acts"><button class="b" data-go="send">↗ Send</button><button class="b o" data-go="recv">↙ Receive</button><button class="b o" data-go="swap">⇄ Swap</button></div></div>
+ ${a?`<div class="card"><div class="sub">Tokens</div><div class="toks" id="tk"></div></div>`:''}
+ <div class="card g2"><div>${rec()&&!S.addr?`<b>Wallet saved in this browser</b><p class="sub" style="margin:8px 0 14px">Unlock it with your password.</p><button class="b" id="h-ul">Unlock</button>`:S.addr?`<b>Every send is simulated first</b><p class="sub" style="margin-top:8px">You see what it does on Robinhood Chain before you sign. Your key never leaves this device.</p>`:`<b>Start here</b><p class="sub" style="margin:8px 0 14px">Make a new wallet in this browser, import one, or connect the wallet you already use.</p><div class="acts" style="margin:0"><button class="b" id="h-cr">Create wallet</button><button class="b o" id="h-im">Import</button><button class="b o" id="h-ce">Connect</button></div>`}</div>
+ <div><b>Or look at any address</b><p class="sub" style="margin:8px 0 10px">View only. Nothing can be signed.</p><input class="i" id="va" placeholder="0x…" autocomplete="off"><div class="acts" style="margin-top:10px"><button class="b o" id="vb">Look at this address</button>${S.view?'<button class="b o" id="vx">Stop viewing</button>':''}</div><p class="msg" id="vm"></p></div></div>
+ ${LIVEHTML}`;
+ liveFill();
+ main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ const q=s=>main.querySelector(s);q('#h-ul')&&(q('#h-ul').onclick=unlockFlow);q('#h-cr')&&(q('#h-cr').onclick=createFlow);q('#h-im')&&(q('#h-im').onclick=importFlow);q('#h-ce')&&(q('#h-ce').onclick=connectExt);
+ q('#vb').onclick=()=>{const v=q('#va').value.trim();if(!isAddress(v)){q('#vm').className='msg err';q('#vm').textContent='That is not a valid 0x address.';return}S.view=getAddress(v);render()};q('#vx')&&(q('#vx').onclick=()=>{S.view=null;render()});
+ if(a){const b=await balances(a);if(who()!==a||S.v!=='home')return;$('hb').textContent=(b[0]==null?'—':fmt(b[0],18))+' ETH';$('tk').innerHTML=TOK.slice(1).map((t,i)=>`<div class="tok"><span>${t.s}</span><b>${b[i+1]==null?'—':fmt(b[i+1],t.d)}</b></div>`).join('')}}
+let SP=null;
+function vSend(){if(S.view||!S.addr){main.innerHTML=`<h1>Send</h1><div class="card"><p class="sub">${S.view?'View-only mode cannot send. Stop viewing first.':'Unlock or connect a wallet to send.'}</p></div>`;return}
+ main.innerHTML=`<h1>Send</h1><div class="card" style="max-width:560px"><label class="f">Asset<select class="i" id="st">${TOK.map((t,i)=>`<option value="${i}">${t.s}</option>`).join('')}</select></label>
+ <label class="f">To address<input class="i" id="to" placeholder="0x…" autocomplete="off" spellcheck="false"></label><label class="f">Amount<input class="i" id="am" inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
+ <div id="sb" class="sub"></div><div class="acts"><button class="b" id="pp">Prepare and simulate</button></div><div id="out"></div></div>`;
+ const q=s=>main.querySelector(s);const showBal=async()=>{const t=TOK[+q('#st').value];const b=(await balances(S.addr))[+q('#st').value];q('#sb').textContent=b==null?'':'Balance '+fmt(b,t.d)+' '+t.s};showBal();
+ q('#st').onchange=()=>{SP=null;q('#out').innerHTML='';showBal()};['#to','#am'].forEach(s=>q(s).oninput=()=>{SP=null;q('#out').innerHTML=''});
+ q('#pp').onclick=async()=>{const out=q('#out'),t=TOK[+q('#st').value],to=q('#to').value.trim(),am=q('#am').value.trim();const err=m=>out.innerHTML=`<p class="msg err">${esc(m)}</p>`;
+  if(!isAddress(to))return err('That is not a valid 0x address.');const To=getAddress(to);if(To===S.addr)return err('That is your own address.');
+  let v;try{v=parseUnits(am,t.d)}catch{return err('Enter an amount like 0.01')}if(v<=0n)return err('Enter an amount above zero.');
+  const seen=LS.get('prism_to',[]);const look=seen.find(x=>x!==To&&x.slice(0,6)===To.slice(0,6)&&x.slice(-4)===To.slice(-4));
+  out.innerHTML='<p class="msg">Simulating on Robinhood Chain…</p>';
+  try{const tx=t.a?{to:t.a,data:encodeFunctionData({abi:erc20Abi,functionName:'transfer',args:[To,v]}),value:0n}:{to:To,value:v,data:undefined};
+   await pc.call({account:S.addr,...tx});const gas=await pc.estimateGas({account:S.addr,...tx});const gp=await pc.getGasPrice();
+   SP={tx,gas:gas*12n/10n,at:Date.now(),t,v,To};
+   out.innerHTML=`${look?`<div class="warn">Look-alike warning: you sent before to ${esc(short(look))}, which starts and ends the same as this address but is different. Check every character.</div>`:''}
+   <div class="rv"><div><span>Send</span><b>${fmt(v,t.d)} ${t.s}</b></div><div><span>To</span><b>${esc(To)}</b></div><div><span>Simulation</span><b>passed on mainnet</b></div><div><span>Network fee (est.)</span><b>${fmt(gas*gp,18,8)} ETH</b></div><div><span>Expires</span><b>5 minutes after prepare</b></div></div>
+   <label class="chk"><input type="checkbox" id="ck"> I checked the address and amount.</label><div class="acts"><button class="b" id="sg" disabled>Sign and send</button></div><p class="msg" id="sm"></p>`;
+   q('#ck').onchange=e=>q('#sg').disabled=!e.target.checked;q('#sg').onclick=()=>signSend(q)}
+  catch(e){err('Simulation failed: '+(e.shortMessage||e.message).slice(0,200))}}}
+async function signSend(q){const sm=q('#sm');if(!SP||Date.now()-SP.at>300000){sm.className='msg err';sm.textContent='This preparation expired. Prepare again.';return}q('#sg').disabled=true;sm.className='msg';sm.textContent='Waiting for your signature…';
+ try{let h;if(S.mode==='local')h=await wc().sendTransaction({account:S.acct,...SP.tx,gas:SP.gas});
+  else{h=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:S.addr,to:SP.tx.to,data:SP.tx.data,value:'0x'+SP.tx.value.toString(16),gas:'0x'+SP.gas.toString(16)}]})}
+  act(h,`Send ${fmt(SP.v,SP.t.d)} ${SP.t.s}`);const seen=LS.get('prism_to',[]);if(!seen.includes(SP.To))LS.set('prism_to',[SP.To,...seen].slice(0,50));
+  sm.innerHTML=`Sent. Waiting for the block… <a href="${EXP}/tx/${h}" target="_blank" rel="noopener">${short(h)}</a>`;const r=await pc.waitForTransactionReceipt({hash:h,timeout:120000});
+  sm.className=r.status==='success'?'msg ok':'msg err';sm.innerHTML=`${r.status==='success'?'Confirmed':'Failed'} in block ${r.blockNumber} · <a href="${EXP}/tx/${h}" target="_blank" rel="noopener">${short(h)}</a>`;SP=null}
+ catch(e){sm.className='msg err';sm.textContent=(e.shortMessage||e.message).slice(0,200);q('#sg').disabled=false}}
+function vRecv(){const a=who();if(!a){main.innerHTML=`<h1>Receive</h1><div class="card"><p class="sub">Unlock or connect a wallet to see your address.</p></div>`;return}
+ let qi='<span style="color:#04121a;font-size:12px">QR unavailable</span>';try{const qr=qrcode(0,'M');qr.addData(a);qr.make();qi=qr.createImgTag(6,0)}catch{}
+ main.innerHTML=`<h1>Receive</h1><div class="card g2" style="max-width:760px"><div class="qr">${qi}</div><div><span class="pill on"><i></i>ROBINHOOD CHAIN · 4663</span><div class="addr">${esc(a)}</div><p class="sub">Only send assets on Robinhood Chain to this address. Assets sent on another network may be lost.</p><div class="acts"><button class="b" id="cp">Copy address</button><a class="b o" style="text-decoration:none" href="${EXP}/address/${a}" target="_blank" rel="noopener">Explorer ↗</a></div></div></div>`;
+ main.querySelector('#cp').onclick=async e=>{try{await navigator.clipboard.writeText(a);e.target.textContent='Copied'}catch{e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy address',1500)}}
+function vSwap(){main.innerHTML=`<h1>Swap</h1><div class="card" style="max-width:560px">${S.view?'<p class="sub">View-only mode cannot swap. Stop viewing first.</p>':'<div class="sw" id="sw"></div>'}</div>`;if(!S.view&&window.mountSwap)window.mountSwap()}
+function vAct(){const a=LS.get('prism_act',[]).filter(x=>!who()||x.from===who());
+ main.innerHTML=`<h1>Activity</h1><div class="card"><p class="sub" style="margin-bottom:12px">Transactions sent from PRISM on this device, newest first. Times in UTC.</p><div class="lst">${a.length?a.map(x=>`<a href="${EXP}/tx/${esc(x.hash)}" target="_blank" rel="noopener"><span>${esc(x.kind)}</span><span>${utc(x.at)} · ${esc(short(x.hash))} ↗</span></a>`).join(''):'<p class="sub">Nothing yet.</p>'}</div>${who()?`<div class="acts"><a class="b o" style="text-decoration:none" href="${EXP}/address/${who()}" target="_blank" rel="noopener">Full history on explorer ↗</a></div>`:''}</div>`}
+function vSec(){const r=rec();
+ main.innerHTML=`<h1>Wallet & backup</h1><div class="card" style="max-width:640px">${r?`<b>Saved wallet ${esc(short(r.addr))}</b><p class="sub" style="margin:8px 0">Encrypted in this browser with your password (PBKDF2, 600,000 rounds, AES-256-GCM). Auto-locks after 15 minutes idle.</p>
+ <div class="acts"><button class="b o" id="rv">Show recovery phrase</button><button class="b red" id="fg">Remove from this browser</button></div><div id="o"></div>`:'<p class="sub">No PRISM wallet is saved in this browser.</p>'}</div>`;
+ if(!r)return;const q=s=>main.querySelector(s);
+ q('#rv').onclick=()=>{const m=modal(`<h3>Show recovery phrase</h3><div class="warn">Anyone who sees these words can take your funds. Make sure no one is watching your screen and nothing is recording it.</div><input class="i" type="password" id="pw" placeholder="Password"><div class="acts"><button class="b" id="ok">Show</button><button class="b o" id="cx">Cancel</button></div><p class="msg" id="mm"></p>`);
+  m.querySelector('#cx').onclick=close;m.querySelector('#ok').onclick=async()=>{try{const s=await open(m.querySelector('#pw').value,r);close();const w=s.mn?s.mn.split(' '):null;q('#o').innerHTML=w?`<div class="words">${w.map((x,i)=>`<div><span>${i+1}</span>${esc(x)}</div>`).join('')}</div><button class="b o" id="hd">Hide</button>`:'<p class="msg">This wallet was imported from a private key, so it has no recovery phrase.</p>';q('#hd')&&(q('#hd').onclick=()=>q('#o').innerHTML='')}catch{m.querySelector('#mm').className='msg err';m.querySelector('#mm').textContent='Wrong password.'}}};
+ q('#fg').onclick=()=>{const m=modal(`<h3>Remove wallet</h3><p class="sub">This deletes the encrypted wallet from this browser. Without your recovery phrase the funds cannot be reached again. Type REMOVE to confirm.</p><input class="i" id="cf" autocomplete="off"><div class="acts"><button class="b red" id="ok">Remove</button><button class="b o" id="cx">Cancel</button></div>`);
+  m.querySelector('#cx').onclick=close;m.querySelector('#ok').onclick=()=>{if(m.querySelector('#cf').value!=='REMOVE')return;LS.del('prism_wallet');close();lock();go('home')}}}
+const V={home:vHome,send:vSend,recv:vRecv,swap:vSwap,act:vAct,sec:vSec};
+function render(){side();document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));V[S.v]()}
+function go(v){if(!V[v])v='home';S.v=v;try{history.replaceState(null,'','#'+v)}catch{}$('side').classList.remove('open');render()}
+document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>go(b.dataset.v));$('mnu').onclick=()=>$('side').classList.toggle('open');
+$('mod').onclick=e=>{if(e.target===$('mod'))close()};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.v)go(h)});
+
+/* ===== live network panel ===== */
+const LIVEHTML=`<div class="lv"><div class="lvs"><small>LATEST BLOCK</small><b id="l-blk">…</b></div><div class="lvs"><small>BLOCK TIME</small><b id="l-bt">…</b></div><div class="lvs"><small>GAS PRICE</small><b id="l-gas">…</b></div><div class="lvs"><small>TXS IN BLOCK</small><b id="l-tx">…</b></div></div>
+<div class="g2b"><div class="card" style="margin:0"><div class="sub">Prices on Robinhood Chain</div><div class="px" id="l-px" style="margin-top:12px"></div><p class="note2">Quoted live from on-chain pools in USDG. Not a price feed, not advice.</p></div>
+<div class="card" style="margin:0"><div class="sub">Live blocks</div><canvas id="spark"></canvas><div class="blks" id="l-blks"></div></div></div>
+<div class="sc" style="margin-top:16px"><a class="shc" href="/lab/" style="--c:#ffe66d"><small>LAB</small><b>Try the risk first</b><p>Four simulations of real traps. No wallet, no money.</p></a><a class="shc" href="/ai/" style="--c:#7fe7ff"><small>AI DESK</small><b>Ask 38 models</b><p>Pick a model, ask, and see how long it takes to answer.</p></a></div>`;
+const LV={blk:null,bt:null,gas:null,tx:null,px:{},blocks:[],spark:[]};
+const PXT=[{s:'ETH',via:'0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73',d:18,amt:'0.1',c:'#7fe7ff'},{s:'cbBTC',via:'0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4',d:8,amt:'0.001',c:'#ffa35c'},{s:'WETH',via:'0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73',d:18,amt:'0.1',c:'#9d8cff'},{s:'USDG',via:null,d:6,c:'#7dffc4'}];
+const QUOTER='0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7',USDG='0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
+const qAbi=[{type:'function',name:'quoteExactInput',stateMutability:'nonpayable',inputs:[{name:'path',type:'bytes'},{name:'amountIn',type:'uint256'}],outputs:[{type:'uint256'},{type:'uint160[]'},{type:'uint32[]'},{type:'uint256'}]}];
+const pth=(a,f,b)=>'0x'+a.slice(2).toLowerCase()+f.toString(16).padStart(6,'0')+b.slice(2).toLowerCase();
+async function prices(){for(const p of PXT){if(!p.via){LV.px[p.s]=1;continue}const amt=parseUnits(p.amt,p.d);let best=0n;
+ for(const f of [500,3000,100,10000]){try{const {result}=await pc.simulateContract({address:QUOTER,abi:qAbi,functionName:'quoteExactInput',args:[pth(p.via,f,USDG),amt]});if(result[0]>best)best=result[0]}catch{}}
+ if(best>0n)LV.px[p.s]=Number(formatUnits(best,6))/Number(p.amt)}liveFill()}
+async function blocks(){try{const b=await pc.getBlock({blockTag:'latest'});const n=Number(b.number);
+ if(LV.blk&&n<=LV.blk)return;if(LV.bt==null){try{const o=await pc.getBlock({blockNumber:b.number-1000n});LV.bt=(Number(b.timestamp-o.timestamp)/1000).toFixed(2)+' s'}catch{}}
+ LV.blk=n;LV.tx=b.transactions.length;LV.blocks.unshift({n,tx:b.transactions.length,ts:Number(b.timestamp)*1000,gu:Number(b.gasUsed)});LV.blocks=LV.blocks.slice(0,7);LV.spark.push(b.transactions.length);LV.spark=LV.spark.slice(-60);liveFill(true)}catch{}}
+async function gasP(){try{LV.gas=Number(await pc.getGasPrice())/1e9;liveFill()}catch{}}
+let lastTop=null;
+function liveFill(newBlock){const e=id=>document.getElementById(id);if(!e('l-blk'))return;
+ const set=(id,v)=>{const el=e(id);if(el.textContent!==v){el.textContent=v;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),500)}};
+ if(LV.blk)set('l-blk','#'+LV.blk.toLocaleString('en-US'));if(LV.bt)set('l-bt',LV.bt);if(LV.gas!=null)set('l-gas',(LV.gas<0.01?LV.gas.toFixed(4):LV.gas.toFixed(3))+' gwei');if(LV.tx!=null)set('l-tx',String(LV.tx));
+ e('l-px').innerHTML=PXT.map(p=>{const v=LV.px[p.s];return `<div class="pxr"><div class="ic" style="background:${p.c}">${p.s.slice(0,2)}</div><div><b>${p.s}</b><span>${p.s==='USDG'?'base unit':'in USDG'}</span></div><em>${v==null?'…':v.toLocaleString('en-US',{maximumFractionDigits:v<10?4:2})}</em></div>`}).join('');
+ const bl=e('l-blks');if(LV.blocks.length&&LV.blocks[0].n!==lastTop){lastTop=LV.blocks[0].n;bl.innerHTML=LV.blocks.map(k=>`<div class="bk"><div class="cube"></div><div><a href="${EXP}/block/${k.n}" target="_blank" rel="noopener">#${k.n.toLocaleString('en-US')}</a><br><span>${k.tx} tx · ${new Date(k.ts).toISOString().slice(11,19)} UTC</span></div><span>${Math.max(0,Math.round((Date.now()-k.ts)/1000))}s ago</span></div>`).join('')}}
+prices();setInterval(prices,60000);blocks();setInterval(blocks,2500);gasP();setInterval(gasP,15000);
+/* spark + ticker + background */
+const DD=Math.min(devicePixelRatio||1,1.5);
+function spark(t){const c=document.getElementById('spark');if(c&&c.offsetParent){const w=c.clientWidth,h=c.clientHeight;if(c.width!==w*DD){c.width=w*DD;c.height=h*DD}const x=c.getContext('2d');x.setTransform(DD,0,0,DD,0,0);x.clearRect(0,0,w,h);
+ const d=LV.spark.length?LV.spark:[0],mx=Math.max(1,...d);const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#7dffc4');g.addColorStop(.5,'#7fe7ff');g.addColorStop(1,'#9d8cff');
+ x.strokeStyle=g;x.lineWidth=2;x.beginPath();d.forEach((v,i)=>{const X=d.length<2?w:i/(d.length-1)*w,Y=h-6-(v/mx)*(h-14);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
+ x.lineTo(w,h);x.lineTo(0,h);x.closePath();const f=x.createLinearGradient(0,0,0,h);f.addColorStop(0,'rgba(127,231,255,.22)');f.addColorStop(1,'rgba(127,231,255,0)');x.fillStyle=f;x.fill();
+ const sx=w*((t*.0002)%1);x.fillStyle='rgba(255,255,255,.08)';x.fillRect(sx,0,2,h)}requestAnimationFrame(spark)}requestAnimationFrame(spark);
+function tickA(){const g=LV.gas==null?'…':(LV.gas<0.01?LV.gas.toFixed(4):LV.gas.toFixed(3))+' gwei';const px=s=>LV.px[s]==null?'…':LV.px[s].toLocaleString('en-US',{maximumFractionDigits:2});
+ const it=[['NETWORK','<i>● online</i>'],['CHAIN ID','4663'],['BLOCK',LV.blk?'#'+LV.blk.toLocaleString('en-US'):'…'],['BLOCK TIME',LV.bt||'…'],['GAS',g],['ETH',px('ETH')+' USDG'],['cbBTC',px('cbBTC')+' USDG'],['WALLET','<i>LIVE</i>'],['SWAP','<i>LIVE</i>'],['SIMULATION','<i>ON</i>'],['TIME',new Date().toISOString().slice(11,16)+' UTC']];
+ const s=it.map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');document.getElementById('tka').innerHTML=s+s}tickA();setInterval(tickA,5000);
+{const c=document.getElementById('bg'),x=c.getContext('2d');let W,H;const ps=[];function rz(){W=innerWidth;H=innerHeight;c.width=W*DD;c.height=H*DD;x.setTransform(DD,0,0,DD,0,0)}rz();addEventListener('resize',rz);
+ for(let i=0;i<(innerWidth<700?25:45);i++)ps.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:.1+Math.random()*.3,r:Math.random()*1.3+.3,h:['127,231,255','157,140,255','125,255,196'][i%3],p:Math.random()*6});
+ let sh=null;let bl=0;(function f(t){if(t-bl<33){requestAnimationFrame(f);return}bl=t;x.clearRect(0,0,W,H);for(const p of ps){p.y-=p.v;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}x.fillStyle=`rgba(${p.h},${.2+.3*Math.sin(t*.002+p.p)})`;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+ if(!sh&&Math.random()<.005)sh={x:Math.random()*W*.8,y:Math.random()*H*.5,l:0};if(sh){sh.l+=13;const g=x.createLinearGradient(sh.x+sh.l-150,sh.y+(sh.l-150)*.35,sh.x+sh.l,sh.y+sh.l*.35);g.addColorStop(0,'rgba(127,231,255,0)');g.addColorStop(1,'rgba(127,231,255,.7)');x.strokeStyle=g;x.lineWidth=1.1;x.beginPath();x.moveTo(sh.x+sh.l-150,sh.y+(sh.l-150)*.35);x.lineTo(sh.x+sh.l,sh.y+sh.l*.35);x.stroke();if(sh.l>W*.5)sh=null}
+ requestAnimationFrame(f)})(40)}
+
+/* ===== 3D parallax ===== */
+{const sl=[...document.querySelectorAll(".slab")],base=[[ -18,-24,6],[14,32,-8],[24,-18,10]];let smx=0,smy=0,tx=0,ty=0;
+ addEventListener("pointermove",e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
+ let ls=-1,lx=9,ly=9;(function p(){smx+=(tx-smx)*.04;smy+=(ty-smy)*.04;const s=scrollY;if(Math.abs(s-ls)<.5&&Math.abs(smx-lx)<.001&&Math.abs(smy-ly)<.001){requestAnimationFrame(p);return}ls=s;lx=smx;ly=smy;
+  sl.forEach((el,i)=>{const z=+el.dataset.z,b=base[i];el.style.transform=`translate3d(${smx*40*z}px,${-s*.12*z+smy*30*z}px,0) rotateX(${b[0]+smy*8+s*.01*z}deg) rotateY(${b[1]+smx*10}deg) rotateZ(${b[2]}deg)`});
+  requestAnimationFrame(p)})()}
+
+go(location.hash.slice(1)||'home');
+window.__prism={S};
+</script>
+<script type="module">
+/* PRISM · Swap (beta). Uniswap v3 on Robinhood Chain mainnet (4663).
+   Read: QuoterV2 quotes every live route. Write: prepare -> simulate -> you sign in your own wallet.
+   Approvals are for the exact amount. No server, no relayer: your key never leaves your wallet. */
+import {createPublicClient,http,defineChain,encodeFunctionData,encodePacked,decodeFunctionResult,parseUnits,formatUnits,erc20Abi,getAddress,isAddress} from 'https://cdn.jsdelivr.net/npm/viem@2.21.54/+esm';
+const RPC='https://rpc.mainnet.chain.robinhood.com',EXP='https://robinhoodchain.blockscout.com';
+const chain=defineChain({id:4663,name:'Robinhood Chain',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:{default:{http:[RPC]}},blockExplorers:{default:{name:'Blockscout',url:EXP}}});
+const pc=createPublicClient({chain,transport:http(RPC,{timeout:20000,retryCount:2})});
+const A={USDG:getAddress('0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168'),WETH:getAddress('0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73'),CBBTC:getAddress('0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4'),
+ QUOTER:getAddress('0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7'),ROUTER:getAddress('0xcaf681a66d020601342297493863e78c959e5cb2'),FACTORY:getAddress('0x1f7d7550b1b028f7571e69a784071f0205fd2efa')};
+const ADDRESS_THIS='0x0000000000000000000000000000000000000002',ZERO='0x0000000000000000000000000000000000000000';
+const TOKENS=[{s:'ETH',a:null,d:18,native:true},{s:'USDG',a:A.USDG,d:6},{s:'WETH',a:A.WETH,d:18},{s:'cbBTC',a:A.CBBTC,d:8}];
+const MIDS=[{s:'WETH',a:A.WETH},{s:'USDG',a:A.USDG},{s:'cbBTC',a:A.CBBTC}];
+const FEES=[100,500,3000,10000];
+const factoryAbi=[{type:'function',name:'getPool',stateMutability:'view',inputs:[{type:'address'},{type:'address'},{type:'uint24'}],outputs:[{type:'address'}]}];
+const poolAbi=[{type:'function',name:'liquidity',stateMutability:'view',inputs:[],outputs:[{type:'uint128'}]}];
+const quoterAbi=[{type:'function',name:'quoteExactInput',stateMutability:'nonpayable',inputs:[{name:'path',type:'bytes'},{name:'amountIn',type:'uint256'}],outputs:[{type:'uint256'},{type:'uint160[]'},{type:'uint32[]'},{type:'uint256'}]}];
+const routerAbi=[{type:'function',name:'exactInputSingle',stateMutability:'payable',inputs:[{name:'params',type:'tuple',components:[{name:'tokenIn',type:'address'},{name:'tokenOut',type:'address'},{name:'fee',type:'uint24'},{name:'recipient',type:'address'},{name:'amountIn',type:'uint256'},{name:'amountOutMinimum',type:'uint256'},{name:'sqrtPriceLimitX96',type:'uint160'}]}],outputs:[{name:'amountOut',type:'uint256'}]},
+ {type:'function',name:'exactInput',stateMutability:'payable',inputs:[{name:'params',type:'tuple',components:[{name:'path',type:'bytes'},{name:'recipient',type:'address'},{name:'amountIn',type:'uint256'},{name:'amountOutMinimum',type:'uint256'}]}],outputs:[{name:'amountOut',type:'uint256'}]},
+ {type:'function',name:'unwrapWETH9',stateMutability:'payable',inputs:[{name:'amountMinimum',type:'uint256'},{name:'recipient',type:'address'}],outputs:[]},
+ {type:'function',name:'multicall',stateMutability:'payable',inputs:[{name:'deadline',type:'uint256'},{name:'data',type:'bytes[]'}],outputs:[{name:'results',type:'bytes[]'}]}];
+
+const st={acct:null,tin:0,tout:1,amt:'',slip:50,q:null,prep:null,busy:false,msg:'',kind:'',links:[]};
+const pa=t=>t.native?A.WETH:t.a;
+const fmt=(v,d,m=6)=>{const s=formatUnits(v,d);const [i,f='']=s.split('.');const ff=f.slice(0,m).replace(/0+$/,'');return Number(i).toLocaleString('en-US')+(ff?'.'+ff:'')};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=a=>a.slice(0,6)+'…'+a.slice(-4);
+async function mapLimit(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;try{out[k]={ok:true,v:await fn(items[k])}}catch(e){out[k]={ok:false,e}}}}));return out}
+const pools=new Map();
+async function livePools(a,b){const [x,y]=a.toLowerCase()<b.toLowerCase()?[a,b]:[b,a];
+ const r=await mapLimit(FEES,4,async fee=>{const k=x+y+fee;let p=pools.get(k);if(!p){p=await pc.readContract({address:A.FACTORY,abi:factoryAbi,functionName:'getPool',args:[x,y,fee]});if(p===ZERO)return null;p=getAddress(p);pools.set(k,p)}
+  const L=await pc.readContract({address:p,abi:poolAbi,functionName:'liquidity'});return{fee,pool:p,L}});
+ return r.filter(z=>z.ok&&z.v&&z.v.L>0n).map(z=>z.v).sort((p,q)=>q.L>p.L?1:-1)}
+const encPath=(t,f)=>{const ty=[],v=[];t.forEach((a,i)=>{ty.push('address');v.push(a);if(i<f.length){ty.push('uint24');v.push(f[i])}});return encodePacked(ty,v)};
+async function findRoutes(tIn,tOut,amountIn){const ai=pa(tIn),ao=pa(tOut);
+ const mids=MIDS.filter(m=>m.a!==ai&&m.a!==ao);
+ const [direct,...legs]=await Promise.all([livePools(ai,ao),...mids.map(m=>Promise.all([livePools(ai,m.a),livePools(m.a,ao)]))]);
+ const c=direct.map(p=>({tokens:[ai,ao],sym:[tIn.s,tOut.s],fees:[p.fee]}));
+ mids.forEach((m,i)=>{const [x,y]=legs[i];for(const p1 of x.slice(0,3))for(const p2 of y.slice(0,3))c.push({tokens:[ai,m.a,ao],sym:[tIn.s,m.s,tOut.s],fees:[p1.fee,p2.fee]})});
+ const res=await mapLimit(c,6,async r=>{const path=encPath(r.tokens,r.fees);const {result}=await pc.simulateContract({address:A.QUOTER,abi:quoterAbi,functionName:'quoteExactInput',args:[path,amountIn]});return{...r,path,out:result[0]}});
+ return res.filter(r=>r.ok&&r.v.out>0n).map(r=>r.v).sort((a,b)=>b.out>a.out?1:b.out<a.out?-1:a.fees.length-b.fees.length)}
+const label=r=>r.sym.map((s,i)=>i<r.fees.length?`${s} -${r.fees[i]/10000}%→ `:s).join('');
+
+/* wallet */
+const eth=()=>window.prismWallet;
+async function connect(){if(!eth()){say('No browser wallet found. Install a wallet extension, then reload this page.','err');return}
+ try{const [a]=await eth().request({method:'eth_requestAccounts'});st.acct=getAddress(a);await ensureChain();say('Wallet connected on Robinhood Chain.','ok');await balances()}catch(e){say(nice(e),'err')}}
+async function ensureChain(){const id=await eth().request({method:'eth_chainId'});if(parseInt(id,16)===4663)return;
+ try{await eth().request({method:'wallet_switchEthereumChain',params:[{chainId:'0x1237'}]})}catch(e){if(e.code===4902||/unrecognized|not added/i.test(e.message||''))await eth().request({method:'wallet_addEthereumChain',params:[{chainId:'0x1237',chainName:'Robinhood Chain',nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[RPC],blockExplorerUrls:[EXP]}]});else throw e}}
+const bal={};
+async function balances(){if(!st.acct)return;await Promise.all(TOKENS.map(async t=>{try{bal[t.s]=t.native?await pc.getBalance({address:st.acct}):await pc.readContract({address:t.a,abi:erc20Abi,functionName:'balanceOf',args:[st.acct]})}catch{bal[t.s]=null}}));draw()}
+const nice=e=>{const m=(e&&(e.shortMessage||e.message))||String(e);if(/user rejected|denied/i.test(m))return'You declined in the wallet. Nothing was sent.';return m.split('\n')[0].slice(0,220)};
+function say(m,k=''){st.msg=m;st.kind=k;draw()}
+
+/* quote */
+async function quote(){const tIn=TOKENS[st.tin],tOut=TOKENS[st.tout];st.prep=null;st.q=null;st.links=[];
+ if(pa(tIn)===pa(tOut))return say(tIn.native||tOut.native?'ETH and WETH are the same asset. Wrapping is not part of this drawer yet.':'Pick two different tokens.','err');
+ let amountIn;try{amountIn=parseUnits(String(st.amt||'').trim(),tIn.d)}catch{return say('Type an amount, for example 0.01.','err')}
+ if(amountIn<=0n)return say('Type an amount above zero.','err');
+ st.busy=true;say('Reading every live Uniswap v3 pool for this pair…');
+ try{const [routes,block]=await Promise.all([findRoutes(tIn,tOut,amountIn),pc.getBlockNumber()]);
+  if(!routes.length){st.busy=false;return say('No live route found for this pair right now.','err')}
+  st.q={tIn,tOut,amountIn,routes,block,at:Date.now()};st.busy=false;say(`Compared ${routes.length} route${routes.length>1?'s':''} at block ${block.toLocaleString('en-US')}.`,'ok')}
+ catch(e){st.busy=false;say('Could not read the chain: '+nice(e),'err')}}
+
+/* prepare + simulate */
+async function prepare(){const q=st.q;if(!q)return;if(!st.acct)return connect();
+ st.busy=true;say('Checking balance and allowance, then simulating on mainnet…');
+ try{await ensureChain();const from=st.acct,{tIn,tOut,amountIn}=q;const best=q.routes[0];
+  const minOut=best.out*BigInt(10000-st.slip)/10000n;
+  const b=tIn.native?await pc.getBalance({address:from}):await pc.readContract({address:tIn.a,abi:erc20Abi,functionName:'balanceOf',args:[from]});
+  if(b<amountIn){st.busy=false;return say(`Not enough ${tIn.s}: you hold ${fmt(b,tIn.d)}, this swap needs ${fmt(amountIn,tIn.d)}. Nothing was prepared.`,'err')}
+  let approve=null;
+  if(!tIn.native){const al=await pc.readContract({address:tIn.a,abi:erc20Abi,functionName:'allowance',args:[from,A.ROUTER]});
+   if(al<amountIn)approve={to:tIn.a,data:encodeFunctionData({abi:erc20Abi,functionName:'approve',args:[A.ROUTER,amountIn]}),value:0n,cur:al}}
+  const deadline=BigInt(Math.floor(Date.now()/1000)+300);const unwrap=!!tOut.native;const recipient=unwrap?ADDRESS_THIS:from;
+  const call=best.fees.length===1?encodeFunctionData({abi:routerAbi,functionName:'exactInputSingle',args:[{tokenIn:pa(tIn),tokenOut:pa(tOut),fee:best.fees[0],recipient,amountIn,amountOutMinimum:minOut,sqrtPriceLimitX96:0n}]})
+   :encodeFunctionData({abi:routerAbi,functionName:'exactInput',args:[{path:best.path,recipient,amountIn,amountOutMinimum:minOut}]});
+  const calls=[call];if(unwrap)calls.push(encodeFunctionData({abi:routerAbi,functionName:'unwrapWETH9',args:[minOut,from]}));
+  const swap={to:A.ROUTER,data:encodeFunctionData({abi:routerAbi,functionName:'multicall',args:[deadline,calls]}),value:tIn.native?amountIn:0n};
+  const gp=await pc.getGasPrice();let sim=null,gas=0n;
+  if(approve){gas=await pc.estimateGas({account:from,to:approve.to,data:approve.data});await pc.call({account:from,to:approve.to,data:approve.data})}
+  else{const r=await pc.call({account:from,to:swap.to,data:swap.data,value:swap.value});
+   const res=decodeFunctionResult({abi:routerAbi,functionName:'multicall',data:r.data});
+   sim=decodeFunctionResult({abi:routerAbi,functionName:best.fees.length===1?'exactInputSingle':'exactInput',data:res[0]});
+   gas=await pc.estimateGas({account:from,to:swap.to,data:swap.data,value:swap.value})}
+  st.prep={best,minOut,approve,swap,sim,fee:gas*gp,at:Date.now(),deadline};st.busy=false;
+  say(approve?'Step 1 of 2: approve the exact amount. The swap is simulated again right after.':'Simulated on mainnet. Review, then sign in your wallet.','ok')}
+ catch(e){st.busy=false;say('Simulation failed, nothing was prepared: '+nice(e),'err')}}
+
+async function send(tx){const h=await eth().request({method:'eth_sendTransaction',params:[{from:st.acct,to:tx.to,data:tx.data,value:'0x'+tx.value.toString(16)}]});
+ st.links.push(h);draw();const r=await pc.waitForTransactionReceipt({hash:h,timeout:120000});if(r.status!=='success')throw new Error('The transaction reverted on chain.');return h}
+async function sign(){const p=st.prep;if(!p)return;if(Date.now()-p.at>300000){st.prep=null;return say('This prepared swap expired after 5 minutes. Prepare it again.','err')}
+ st.busy=true;draw();
+ try{await ensureChain();
+  if(p.approve){say('Confirm the approval in your wallet…');await send(p.approve);st.busy=false;say('Approved the exact amount. Simulating the swap again…','ok');st.prep=null;await prepare();return}
+  say('Confirm the swap in your wallet…');await send(p.swap);st.prep=null;st.q=null;st.busy=false;say('Swap confirmed on Robinhood Chain.','ok');balances()}
+ catch(e){st.busy=false;say(nice(e),'err')}}
+
+/* view */
+function draw(){const el=document.getElementById('sw');if(!el)return;const q=st.q,p=st.prep,tIn=TOKENS[st.tin],tOut=TOKENS[st.tout];
+ const opt=i=>TOKENS.map((t,k)=>`<option value="${k}"${k===i?' selected':''}>${t.s}</option>`).join('');
+ const bl=t=>st.acct&&bal[t.s]!=null?`balance ${fmt(bal[t.s],t.d)}`:'';
+ const expired=p&&Date.now()-p.at>300000;
+ el.innerHTML=`<div class="bar"><span>${st.acct?'Wallet '+short(st.acct):'Wallet not connected'}</span><span>Robinhood Chain · 4663</span></div>
+ ${st.acct?'':`<button class="btn o" data-a="connect">Connect wallet</button>`}
+ <div class="row"><label><span>You pay</span><span>${bl(tIn)}</span></label><input id="swamt" inputmode="decimal" placeholder="0.0" value="${esc(st.amt)}" autocomplete="off"><select id="swin">${opt(st.tin)}</select></div>
+ <button class="flip" data-a="flip" aria-label="Swap direction">↓</button>
+ <div class="row"><label><span>You receive</span><span>${bl(tOut)}</span></label><input readonly value="${q?fmt(q.routes[0].out,q.tOut.d):''}" placeholder="—"><select id="swout">${opt(st.tout)}</select></div>
+ <div class="bar slip"><span>Max slippage</span><span>${[10,50,100].map(v=>`<button data-s="${v}" class="${st.slip===v?'on':''}">${v/100}%</button>`).join('')}</span></div>
+ <button class="btn" data-a="quote" ${st.busy?'disabled':''}>Find best route</button>
+ ${q?`<div class="routes">${q.routes.slice(0,6).map((r,i)=>`<div class="rt${i?'':' best'}"><span>${i?'':'Best · '}${esc(label(r))}</span><span>${fmt(r.out,q.tOut.d)}${i?` (${(Number((r.out-q.routes[0].out)*1000000n/q.routes[0].out)/10000).toFixed(2)}%)`:''}</span></div>`).join('')}</div>
+  ${p?`<div class="rv2"><div><span>Expected</span><b>${fmt(p.sim?p.sim:p.best.out,q.tOut.d)} ${q.tOut.s}</b></div><div><span>At least</span><b>${fmt(p.minOut,q.tOut.d)} ${q.tOut.s}</b></div>
+   ${p.approve?`<div><span>Approval</span><b>exactly ${fmt(q.amountIn,q.tIn.d)} ${q.tIn.s}</b></div>`:`<div><span>Simulation</span><b>passed on mainnet</b></div>`}
+   <div><span>Network fee (est.)</span><b>${fmt(p.fee,18,8)} ETH</b></div><div><span>Expires</span><b>${expired?'expired':'5 minutes after prepare'}</b></div></div>
+   <button class="btn" data-a="sign" ${st.busy||expired?'disabled':''}>${p.approve?'Approve exact amount':'Sign swap in wallet'}</button>`
+  :`<button class="btn o" data-a="prepare" ${st.busy?'disabled':''}>${st.acct?'Prepare and simulate':'Connect wallet to prepare'}</button>`}`:''}
+ ${st.msg?`<p class="swm ${st.kind}">${esc(st.msg)}</p>`:''}
+ ${st.links.map(h=>`<p class="swm">Transaction: <a class="tx" href="${EXP}/tx/${h}" target="_blank" rel="noopener">${short(h)}</a></p>`).join('')}
+ <p class="swm" style="font-size:12px">Beta. Uniswap v3 pools only. Your wallet signs; PRISM never holds your key. Start with a small amount.</p>`;
+ const a=el.querySelector('#swamt');a.oninput=()=>{st.amt=a.value;st.q=null;st.prep=null};a.onchange=()=>draw();
+ el.querySelector('#swin').onchange=e=>{st.tin=+e.target.value;st.q=null;st.prep=null;draw()};
+ el.querySelector('#swout').onchange=e=>{st.tout=+e.target.value;st.q=null;st.prep=null;draw()};
+ el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st.slip=+b.dataset.s;st.prep=null;draw()});
+ el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>({connect,quote,prepare,sign,flip:()=>{[st.tin,st.tout]=[st.tout,st.tin];st.q=null;st.prep=null;draw()}})[b.dataset.a]())}
+window.mountSwap=()=>{if(document.getElementById('sw')){draw();if(st.acct)balances()}};
+if(eth())eth().on?.('accountsChanged',a=>{st.acct=a[0]?getAddress(a[0]):null;st.prep=null;draw();balances()});
+window.mountSwap();
+</script>
+</body></html>
