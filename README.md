@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-beta-ffa35c" alt="status: beta">
+  <img src="https://img.shields.io/badge/status-live-7dffc4" alt="status: live">
   <img src="https://img.shields.io/badge/chain_id-4663-7fe7ff" alt="chain id 4663">
   <img src="https://img.shields.io/badge/license-MIT-7dffc4" alt="license MIT">
   <a href="https://github.com/prismprotocol-tech/prism/actions/workflows/vault-tests.yml"><img src="https://github.com/prismprotocol-tech/prism/actions/workflows/vault-tests.yml/badge.svg" alt="vault tests"></a>
@@ -23,6 +23,9 @@
   <a href="https://prismprotocol.tech/app/">Open the app</a> ·
   <a href="https://prismprotocol.tech/docs/">Docs</a> ·
   <a href="https://prismprotocol.tech/vault/">Vault</a> ·
+  <a href="https://prismprotocol.tech/console/">Console</a> ·
+  <a href="https://prismprotocol.tech/models/">Models</a> ·
+  <a href="https://prismprotocol.tech/trust/">Trust</a> ·
   <a href="https://prismprotocol.tech/bridge/">Bridge</a> ·
   <a href="https://x.com/prismprotocolhq">X</a>
 </p>
@@ -32,7 +35,7 @@
 </p>
 
 > [!NOTE]
-> PRISM is in beta. Start with small amounts. Nothing here is financial advice.
+> PRISM is live. Start with small amounts. Nothing here is financial advice.
 
 ## What it does
 
@@ -46,8 +49,13 @@ Most wallet losses happen at the moment of signing: a look-alike address, an unl
 | **Lab** | Four short exercises with made-up data: drainer approvals, look-alike addresses, fake claims, recovery. No money involved. | Live |
 | **AI desk** | Pick a model and ask a question. Reply time is measured on your own question. | Live |
 | **Bridge** | Route, fee and arrival time first, live checks of the official contracts, then the official bridge. | Live |
-| **Docs** | Twelve short guides, step by step. | Live |
-| **Vaults** | A vault that only moves with a second, quantum-resistant key (ML-DSA-44) checked on chain. | Live (beta) |
+| **Docs** | Fifteen short guides, step by step. | Live |
+| **Vaults** | A vault that only moves with a second, quantum-resistant key (ML-DSA-44) checked on chain. | Live, small limits |
+| **Console** | Sign in with your wallet, create API keys, see usage and an audit log in UTC. | Live |
+| **Developer API** | Chat models in the OpenAI and Anthropic formats. Free daily allowance. | Live |
+| **MCP for agents** | One server URL with read-only Robinhood Chain tools and unsigned transfer drafts. | Live |
+| **API credits** | Burn PRISM from your own wallet to go past the free limit. Daily credit cap per key. | Live |
+| **Models / Trust** | Every model with its price, and a page that shows where each piece of your data goes. | Live |
 
 ## How a send works
 
@@ -71,7 +79,7 @@ look-alike   no match in your history
 [ ] I checked the full address
 ```
 
-## Vault (beta)
+## Vault
 
 A vault is a small contract that you deploy and own. Funds leave it only when **both** keys agree:
 
@@ -108,7 +116,59 @@ npm test
 They compile the contract and run 23 checks in a local EVM with real ML-DSA-44 signatures: a valid withdrawal, replay, wrong wallet, changed recipient or amount, wrong key, one flipped bit, expired deadline, the 24-hour limit, tokens and key rotation.
 
 > [!WARNING]
-> Beta. The contract has not had a third-party review. In the app the daily limit is capped at 0.05 ETH and each deposit at 0.1 ETH. Lose the 24 words and the funds in the vault cannot be moved. Practise on testnet first: `/vault/?net=testnet`.
+> Start small. In the app the daily limit is capped at 0.05 ETH and each deposit at 0.1 ETH. Lose the 24 words and the funds in the vault cannot be moved. Practise on testnet first: `/vault/?net=testnet`.
+
+## For developers
+
+Sign in to the [Console](https://prismprotocol.tech/console/) with your wallet (a free message signature, not a transaction) and create an API key. PRISM keeps only a SHA-256 hash of each key.
+
+| | |
+|---|---|
+| Base URL | `https://prism-ai.prismprotocoltech.workers.dev/v1` |
+| Chat, OpenAI format | `POST /v1/chat/completions` |
+| Chat, Anthropic format | `POST /v1/messages` |
+| Models | `GET /v1/models` or [the models page](https://prismprotocol.tech/models/) |
+| MCP server | `https://prism-ai.prismprotocoltech.workers.dev/mcp` |
+| Auth | `Authorization: Bearer prism_...` (or `x-api-key` for the Anthropic format) |
+
+```bash
+curl https://prism-ai.prismprotocoltech.workers.dev/v1/chat/completions \
+  -H "Authorization: Bearer $PRISM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"MODEL_ID","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+Pick `MODEL_ID` from `GET /v1/models`. Keep the key in an environment variable, never in code.
+
+### MCP for agents
+
+Add the MCP server URL to your client with the `Authorization: Bearer` header. The Console shows settings for common clients.
+
+| Tool | What it does |
+|---|---|
+| `chain_status` | Latest block, gas price and chain id |
+| `get_balance` | ETH or ERC-20 balance of an address |
+| `token_info` | Name, symbol, decimals, total supply and code size of a token. Facts, not a safety verdict |
+| `simulate_transaction` | Runs a transaction against the latest block without sending it |
+| `prepare_transfer` | Drafts and simulates an ETH or token transfer and returns it **unsigned** |
+| `get_transaction` | Status of a transaction by hash |
+
+The server never signs, sends or approves anything. Every tool call is logged in your Console audit log.
+
+### Limits and credits
+
+| | Free plan | After the free limit |
+|---|---|---|
+| API requests | 50 a day | 1 credit each |
+| MCP tool calls | 300 a day | 1 credit each |
+| Output per reply | 700 tokens | 700 tokens |
+| Reset | 00:00 UTC | 00:00 UTC |
+
+Credits are paid by burning PRISM: your own wallet sends it to `0x000000000000000000000000000000000000dEaD`. The Console checks your balance and simulates the burn before you sign, then reads the finished transaction on Robinhood Chain and adds credits to the signed-in account. Each transaction can be claimed once. Failed calls give the credit back. Burns cannot be undone.
+
+Each API key can have a daily credit cap, so a leaked key cannot spend more than that. The current price per credit is shown in the Console.
+
+The API server is not part of this repository.
 
 ## Safety model
 
@@ -135,6 +195,9 @@ site/
   index.html        the website: home, products, lab, AI desk, how it works, bridge, docs
   app/index.html    the wallet app
   vault/            the vault page (index.html, pq.min.js, vault-artifact.js)
+  console/          the developer Console: keys, usage, MCP, credits, audit log
+  models/           every model with its price
+  trust/            where your data goes, and what PRISM does not do
 contracts/
   PQVault.sol       the vault contract (Solidity 0.8.28)
   vendor/           ML-DSA verifier library, MIT, with its license file
@@ -153,7 +216,7 @@ cd site
 python -m http.server 8080
 ```
 
-Then open `http://localhost:8080/`, `http://localhost:8080/app/` and `http://localhost:8080/vault/?net=testnet`.
+Then open `http://localhost:8080/`, `http://localhost:8080/app/` and `http://localhost:8080/vault/?net=testnet`. The website itself is served with one copy of `index.html` per section (`/products/`, `/docs/` and so on).
 
 ## Contributing
 

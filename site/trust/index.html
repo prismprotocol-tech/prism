@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRISM Trust</title>
+<meta name="description" content="What PRISM can see, what it stores, and what never leaves your browser. Plain answers, taken from the code.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 28.5 27h-25Z' fill='%23080c14' stroke='%23f3f6fb' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plain-spoken disclosure sheet people check before they trust a tool
+   IDEA a data-flow ledger: each piece of your data, followed across the four places it could go
+   PICTURE the ledger itself, a large matrix of coloured states from "stays in your browser" to "never sent"
+   COLOUR near-black ground, white ink; mint = stays with you, ice = passes through, amber = stored in reduced form, grey = never
+   TYPE Unbounded display + Inter text + JetBrains Mono for labels
+   LAYOUT title and the four-state legend on the first row, ledger full width under it; phone: one card per data item */
+:root{--bg:#04060b;--bg2:#080c14;--bg3:#0c121d;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.14);--ink:#f3f6fb;--mut:#8c97a8;--soft:#c3ccd8;--r1:#ff5d73;--r2:#ffa35c;--r3:#ffe66d;--mint:#7dffc4;--ice:#7fe7ff;--vio:#9d8cff}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:20;background:rgba(4,6,11,.88);backdrop-filter:blur(10px)}
+nav .w{display:flex;align-items:center;gap:22px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:800 15px Unbounded,sans-serif;letter-spacing:.06em;text-decoration:none}
+.brand svg{width:26px;height:26px}
+.nl{display:flex;gap:4px;margin-left:auto;min-width:0}
+.nl a{text-decoration:none;color:var(--soft);font-size:14px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+.nl a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.nl a.on{color:var(--ink)}
+.nl .cta{background:var(--ink);color:#05070c;font-weight:600}
+
+header{padding-block:44px 8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:end}
+.kick{font:600 12px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--mint);margin:0 0 12px}
+h1{font:800 clamp(32px,4.6vw,52px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;margin:0}
+.lede{color:var(--soft);max-width:600px;margin:14px 0 0}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lg{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--bg2);min-width:0}
+.lg i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
+.lg b{display:block;font-size:14.5px}
+.lg span{color:var(--mut);font-size:13px}
+
+/* ledger */
+.ledger{margin-top:28px;border:1px solid var(--ln);border-radius:18px;background:var(--bg2);overflow:hidden}
+.lr{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ln)}
+.lr:last-child{border-bottom:0}
+.lr>div{padding:16px;min-width:0;border-left:1px solid var(--ln)}
+.lr>div:first-child{border-left:0}
+.lh{background:var(--bg3)}
+.lh>div{font:600 11.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding-block:13px}
+.lh svg{width:15px;height:15px;vertical-align:-3px;margin-right:6px;stroke:var(--soft)}
+.it b{display:block;font-size:15.5px}
+.it span{color:var(--mut);font-size:13px}
+.c{position:relative;padding-left:16px!important}
+.c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.c em{font-style:normal;display:inline-block;font:600 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:6px;margin-bottom:6px}
+.c p{margin:0;font-size:13.5px;color:var(--soft);line-height:1.45}
+.k::before{background:var(--mint)}.k em{color:var(--mint);background:rgba(125,255,196,.1)}
+.p::before{background:var(--ice)}.p em{color:var(--ice);background:rgba(127,231,255,.1)}
+.s::before{background:var(--r2)}.s em{color:var(--r2);background:rgba(255,163,92,.1)}
+.n::before{background:rgba(255,255,255,.14)}.n em{color:var(--mut);background:rgba(255,255,255,.05)}
+.n p{color:var(--mut)}
+.lab{display:none}
+.note{color:var(--mut);font-size:13.5px;margin:12px 2px 0}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:40px;margin-top:64px}
+.faq h2{font:600 clamp(24px,2.6vw,32px)/1.15 Unbounded,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+.faq .side p{color:var(--soft);margin:0}
+.qa{border-top:1px solid var(--ln)}
+details{border-bottom:1px solid var(--ln)}
+summary{list-style:none;cursor:pointer;padding:18px 36px 18px 0;font-weight:600;font-size:16.5px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:15px;font:400 22px Inter,sans-serif;color:var(--mut)}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 18px;color:var(--soft);max-width:68ch}
+details p b{color:var(--ink)}
+.yes,.no{font:600 11.5px "JetBrains Mono",monospace;letter-spacing:.06em;padding:2px 7px;border-radius:6px;margin-right:8px;vertical-align:2px}
+.yes{color:var(--mint);background:rgba(125,255,196,.1)}
+.no{color:var(--r1);background:rgba(255,93,115,.1)}
+
+.limits{margin-top:56px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ln);border-radius:16px;background:var(--bg2)}
+.lm{padding:18px 20px;border-left:1px solid var(--ln);min-width:0}
+.lm:first-child{border-left:0}
+.lm b{display:block;font:600 24px/1.1 "JetBrains Mono",monospace;letter-spacing:-.02em}
+.lm span{display:block;color:var(--mut);font-size:13.5px;margin-top:6px}
+
+footer{margin-top:56px;border-top:1px solid var(--ln);padding-block:24px 40px;color:var(--mut);font-size:13.5px}
+footer .w{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer a{color:var(--soft)}
+
+@media(max-width:980px){
+ .hrow,.faq{grid-template-columns:minmax(0,1fr);gap:22px}
+ .limits{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lm:nth-child(3){border-left:0}.lm:nth-child(n+3){border-top:1px solid var(--ln)}
+}
+@media(max-width:820px){
+ .nl a:not(.cta):not(.keep){display:none}
+ .lh{display:none}
+ .lr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:4px 0}
+ .lr>div{border-left:0}
+ .lr .it{grid-column:1/-1;padding-bottom:6px}
+ .lab{display:block;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+}
+@media(max-width:480px){
+ .lr{grid-template-columns:minmax(0,1fr)}
+ .legend{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<nav><div class="w">
+ <a class="brand" href="/"><svg viewBox="0 0 32 32"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#ff5d73"/><stop offset=".5" stop-color="#7dffc4"/><stop offset="1" stop-color="#9d8cff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#f3f6fb" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#f3f6fb" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#sg)" stroke-width="1.4"/></svg>PRISM</a>
+ <div class="nl"><a href="/ai/">AI desk</a><a href="/models/">Models</a><a href="/trust/" class="on keep">Trust</a><a class="cta" href="/app/">Open the app</a></div>
+</div></nav>
+
+<header><div class="w hrow">
+ <div>
+  <p class="kick">TRUST · WHERE YOUR DATA GOES</p>
+  <h1>What PRISM sees. And what it never does.</h1>
+  <p class="lede">Every piece of your data, followed to the four places it could go. Written from the code that runs today, not from a plan.</p>
+ </div>
+ <div class="legend" aria-label="Legend">
+  <div class="lg"><i style="background:var(--mint)"></i><div><b>Stays with you</b><span>Only in your browser or wallet</span></div></div>
+  <div class="lg"><i style="background:var(--ice)"></i><div><b>Passes through</b><span>Used to answer, not saved</span></div></div>
+  <div class="lg"><i style="background:var(--r2)"></i><div><b>Saved, reduced</b><span>A hash, a count, or a public address</span></div></div>
+  <div class="lg"><i style="background:rgba(255,255,255,.3)"></i><div><b>Never sent</b><span>It does not reach this place</span></div></div>
+ </div>
+</div></header>
+
+<main class="w">
+ <section class="ledger" aria-label="Data ledger">
+  <div class="lr lh">
+   <div>Your data</div>
+   <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Your browser</div>
+   <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>PRISM server</div>
+   <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>Model provider</div>
+   <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M7 7h4v4H7zM13 13h4v4h-4zM11 9h4v4"/></svg>Robinhood Chain</div>
+  </div>
+  <div id="rows"></div>
+ </section>
+ <p class="note">PRISM server means our gateway for the AI desk and the developer API. The model provider is the AI service that runs the models. All times are UTC.</p>
+
+ <section class="limits" aria-label="Current limits">
+  <div class="lm"><b>0.05 ETH</b><span>Vault daily limit cap, for now</span></div>
+  <div class="lm"><b>40 / hour</b><span>AI desk messages per network</span></div>
+  <div class="lm"><b>50 / day</b><span>API requests per account, reset 00:00 UTC</span></div>
+  <div class="lm"><b>12 hours</b><span>Console session, then sign in again</span></div>
+ </section>
+
+ <section class="faq" aria-label="Questions">
+  <div class="side">
+   <h2>What PRISM does, and does not.</h2>
+   <p>Short, honest answers. If something here changes, this page changes with it.</p>
+  </div>
+  <div class="qa">
+   <details open><summary>Does PRISM hold my funds or my keys?</summary>
+    <p><span class="no">NO</span>Your recovery words or private key stay in your browser, encrypted with your password (PBKDF2 + AES-256-GCM). You can also use your own browser wallet. PRISM has no server that holds keys and no relayer that signs for you.</p></details>
+   <details><summary>Who signs my transactions?</summary>
+    <p><span class="yes">YOU</span>Every send is prepared, simulated on Robinhood Chain, and shown to you first. Nothing moves until you sign it yourself.</p></details>
+   <details><summary>Can PRISM recover my wallet if I lose my words?</summary>
+    <p><span class="no">NO</span>PRISM never has your words or your password, so nobody can recover them for you. Write the words down and keep them offline.</p></details>
+   <details><summary>Can the model provider read my prompt?</summary>
+    <p><span class="yes">YES</span>A model has to read a prompt to answer it. The provider gets the text from the PRISM server, sent with PRISM's own key. PRISM does not add your wallet address, your API key or your IP address to that request. Do not paste secrets into any AI chat.</p></details>
+   <details><summary>Does PRISM save my chats?</summary>
+    <p><span class="no">NO</span>The AI desk and the API pass your messages to the model and return the reply. Neither is written to our database. For API keys we keep usage numbers only: model, token counts, response time, status and time in UTC.</p></details>
+   <details><summary>What does the Console store about me?</summary>
+    <p>Your wallet address as your account, the names of your API keys, a SHA-256 hash and the first 12 characters of each key, your usage numbers, and an activity log (sign-in, key created, key revoked). The full key is shown once and never stored.</p></details>
+   <details><summary>Is signing in to the Console a transaction?</summary>
+    <p><span class="no">NO</span>It is a free message signature. It sends no transaction and grants no approval. Each sign-in message works once and expires after 5 minutes.</p></details>
+   <details><summary>What makes the vault quantum-resistant?</summary>
+    <p>Each vault action needs two signatures: your wallet, and a vault key that signs the exact action with ML-DSA-44, a quantum-resistant signature checked on chain. The vault key comes from 24 words you keep. PRISM does not save those words.</p></details>
+   <details><summary>Can an AI agent move my funds through PRISM?</summary>
+    <p><span class="no">NO</span>The PRISM MCP server lets an agent read balances, simulate transactions and draft unsigned transfers. It cannot sign, send or approve anything. Every draft has to be checked and signed by you in your own wallet. Each tool call is logged in your Console with the time in UTC.</p></details>
+   <details><summary>Does PRISM keep the PRISM I pay for API credits?</summary>
+    <p><span class="no">NO</span>Credits are paid by burning PRISM: your own wallet sends it to the burn address 0x0000…dEaD, where nobody can spend it. The Console simulates the burn before you sign, then reads the finished transaction on Robinhood Chain and adds credits to the account you signed in with. Burns cannot be undone.</p></details>
+   <details><summary>Does PRISM hide my identity on chain?</summary>
+    <p><span class="no">NO</span>Robinhood Chain is public. Any transaction you sign shows your address, like on any public chain. PRISM does not offer private transactions.</p></details>
+   <details><summary>Can I check this myself?</summary>
+    <p><span class="yes">YES</span>The code is public on <a href="https://github.com/prismprotocol-tech/prism">GitHub</a>, with tests that run on every push. You can read what runs and run the tests yourself.</p></details>
+  </div>
+ </section>
+</main>
+
+<footer><div class="w">
+ <span>PRISM · Trust · Robinhood Chain · chain id 4663 · times in UTC</span>
+ <span><a href="/">Home</a> · <a href="/models/">Models</a> · <a href="/console/">Console</a> · <a href="/docs/">Docs</a></span>
+</div></footer>
+
+<script>
+(()=>{
+const COLS = ["Your browser", "PRISM server", "Model provider", "Robinhood Chain"];
+const T = { k: "Stays with you", p: "Passes through", s: "Saved, reduced", n: "Never sent" };
+const R = [
+ ["Recovery words / private key", "In-app wallet", [
+  ["k", "Encrypted with your password, saved only in this browser."],
+  ["n", "No server ever receives it."],
+  ["n", "Never sent."],
+  ["n", "Never sent. Only your signatures are."]]],
+ ["Vault key", "24 words, ML-DSA-44", [
+  ["k", "Held in memory while the vault page is open. The words are not saved."],
+  ["n", "Never sent."],
+  ["n", "Never sent."],
+  ["s", "Its public key, and the signature for each action you approve, checked on chain."]]],
+ ["Wallet address", "Your public address", [
+  ["k", "Shown in the app."],
+  ["s", "Saved only if you sign in to the Console, as your account id."],
+  ["n", "PRISM does not send it to the model provider."],
+  ["s", "Public, as on any chain, when you send a transaction."]]],
+ ["AI messages", "AI desk and developer API", [
+  ["k", "Shown on your screen."],
+  ["p", "Passed to the model, then dropped. Not saved."],
+  ["p", "Receives the text to answer it, sent with PRISM's own key."],
+  ["n", "Never sent."]]],
+ ["IP address", "Your network address", [
+  ["k", "Yours."],
+  ["p", "AI desk: counted in memory for the hourly limit, not saved."],
+  ["n", "PRISM does not add it to model requests."],
+  ["n", "PRISM never sends it."]]],
+ ["API key", "prism_…", [
+  ["k", "Shown once when you create it. Keep it in an environment variable."],
+  ["s", "SHA-256 hash and the first 12 characters only."],
+  ["n", "Never sent. PRISM uses its own key."],
+  ["n", "Never sent."]]],
+ ["API usage", "Per request", [
+  ["k", "Visible in your Console."],
+  ["s", "Model, token counts, response time, status, time in UTC. No message text."],
+  ["n", "PRISM does not share your usage."],
+  ["n", "Not posted on chain."]]],
+ ["Transactions", "Send, swap, vault", [
+  ["k", "Prepared and simulated, then shown to you before you sign."],
+  ["n", "No server signs or relays them."],
+  ["n", "Never sent."],
+  ["s", "Public once you sign and send, like every transaction."]]]
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("rows").innerHTML = R.map(([t, sub, cells]) =>
+ `<div class="lr"><div class="it"><b>${esc(t)}</b><span>${esc(sub)}</span></div>${cells.map(([k, txt], i) =>
+  `<div class="c ${k}"><span class="lab">${COLS[i]}</span><em>${T[k]}</em><p>${esc(txt)}</p></div>`).join("")}</div>`).join("");
+})();
+</script>
+</body>
+</html>

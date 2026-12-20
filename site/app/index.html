@@ -283,7 +283,7 @@ function vSec(){const r=rec();
   m.querySelector('#cx').onclick=close;m.querySelector('#ok').onclick=()=>{if(m.querySelector('#cf').value!=='REMOVE')return;LS.del('prism_wallet');close();lock();go('home')}}}
 const V={home:vHome,send:vSend,recv:vRecv,swap:vSwap,act:vAct,sec:vSec};
 function render(){side();document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));V[S.v]()}
-function go(v){if(!V[v])v='home';S.v=v;try{history.replaceState(null,'','#'+v)}catch{}$('side').classList.remove('open');render()}
+function go(v){if(!V[v])v='home';S.v=v;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch{}$('side').classList.remove('open');render()}
 document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>go(b.dataset.v));$('mnu').onclick=()=>$('side').classList.toggle('open');
 $('mod').onclick=e=>{if(e.target===$('mod'))close()};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.v)go(h)});
@@ -339,7 +339,7 @@ go(location.hash.slice(1)||'home');
 window.__prism={S};
 </script>
 <script type="module">
-/* PRISM · Swap (beta). Uniswap v3 on Robinhood Chain mainnet (4663).
+/* PRISM · Swap. Uniswap v3 on Robinhood Chain mainnet (4663).
    Read: QuoterV2 quotes every live route. Write: prepare -> simulate -> you sign in your own wallet.
    Approvals are for the exact amount. No server, no relayer: your key never leaves your wallet. */
 import {createPublicClient,http,defineChain,encodeFunctionData,encodePacked,decodeFunctionResult,parseUnits,formatUnits,erc20Abi,getAddress,isAddress} from 'https://cdn.jsdelivr.net/npm/viem@2.21.54/+esm';
@@ -457,7 +457,7 @@ function draw(){const el=document.getElementById('sw');if(!el)return;const q=st.
   :`<button class="btn o" data-a="prepare" ${st.busy?'disabled':''}>${st.acct?'Prepare and simulate':'Connect wallet to prepare'}</button>`}`:''}
  ${st.msg?`<p class="swm ${st.kind}">${esc(st.msg)}</p>`:''}
  ${st.links.map(h=>`<p class="swm">Transaction: <a class="tx" href="${EXP}/tx/${h}" target="_blank" rel="noopener">${short(h)}</a></p>`).join('')}
- <p class="swm" style="font-size:12px">Beta. Uniswap v3 pools only. Your wallet signs; PRISM never holds your key. Start with a small amount.</p>`;
+ <p class="swm" style="font-size:12px">Live. Uniswap v3 pools only. Your wallet signs; PRISM never holds your key. Start with a small amount.</p>`;
  const a=el.querySelector('#swamt');a.oninput=()=>{st.amt=a.value;st.q=null;st.prep=null};a.onchange=()=>draw();
  el.querySelector('#swin').onchange=e=>{st.tin=+e.target.value;st.q=null;st.prep=null;draw()};
  el.querySelector('#swout').onchange=e=>{st.tout=+e.target.value;st.q=null;st.prep=null;draw()};

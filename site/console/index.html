@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRISM Console · Developer API</title>
+<meta name="description" content="Sign in with your wallet, create API keys and track usage of the PRISM developer API. Live.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 28.5 27h-25Z' fill='%2304060b' stroke='%23f3f6fb' stroke-width='1.6'/%3E%3Cpath d='M19 16 31 12M19 16 31 16M19 16 31 20' stroke='%237dffc4' stroke-width='1.6'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060b;--bg2:#080c14;--bg3:#0c121d;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.14);--ink:#f3f6fb;--mut:#8c97a8;--soft:#c3ccd8;--r1:#ff5d73;--r2:#ffa35c;--r3:#ffe66d;--mint:#7dffc4;--ice:#7fe7ff;--vio:#9d8cff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+a{color:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.spec{height:3px;background:linear-gradient(90deg,var(--r1),var(--r2),var(--r3),var(--mint),var(--ice),var(--vio))}
+/* layout */
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{border-right:1px solid var(--ln);background:var(--bg2);padding:22px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-family:Unbounded;font-weight:800;font-size:17px;letter-spacing:.06em;text-decoration:none;padding:0 6px}
+.brand svg{width:30px;height:30px}
+.chip{font-family:'JetBrains Mono';font-size:11px;font-weight:400;letter-spacing:.04em;color:var(--mut);border:1px solid var(--ln2);border-radius:99px;padding:2px 9px}
+.acct{background:var(--bg3);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.acct .k{font-size:12px;color:var(--mut)}
+.acct .a{font-family:'JetBrains Mono';font-size:14px;margin:3px 0 8px}
+.acct .s{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--soft);text-align:left;font-size:14.5px}
+.nav button svg{width:17px;height:17px;flex:none;opacity:.8}
+.nav button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.nav button.on{background:rgba(125,255,196,.08);color:var(--ink);box-shadow:inset 2px 0 0 var(--mint)}
+.sep{height:1px;background:var(--ln);margin:4px 0}
+.bot{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+main{min-width:0;padding:44px max(4vw,24px) 64px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-family:Unbounded;font-weight:800;font-size:clamp(28px,3vw,40px);letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--mut);margin-top:8px;max-width:720px}
+.badge{display:inline-block;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;padding:3px 9px;border-radius:99px;vertical-align:middle;margin-left:10px}
+.b-beta{color:var(--r3);border:1px solid rgba(255,230,109,.4)}
+.b-plan{color:var(--mut);border:1px dashed var(--ln2)}
+.b-live{color:var(--mint);border:1px solid rgba(125,255,196,.4)}
+/* cards */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.stat{background:var(--bg2);border:1px solid var(--ln);border-radius:18px;padding:20px 22px;min-width:0;position:relative;overflow:hidden}
+.stat .l{font-size:13px;color:var(--mut)}
+.stat .v{font-family:'JetBrains Mono';font-size:30px;font-weight:600;margin:6px 0 4px;letter-spacing:-.02em}
+.stat .v small{font-size:16px;color:var(--mut);font-weight:400}
+.stat .n{font-size:12.5px;color:var(--mut)}
+.meter{height:4px;background:var(--bg3);border-radius:4px;margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--ice));border-radius:4px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px}
+.card{background:var(--bg2);border:1px solid var(--ln);border-radius:18px;padding:26px;min-width:0}
+.card h2{font-size:18px;font-weight:600}
+.card .d{color:var(--mut);font-size:14px;margin-top:4px}
+.steps{margin-top:18px}
+.step{display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--ln)}
+.step:first-child{border-top:0}
+.ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ln2);flex:none;margin-top:1px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.ck.done{background:var(--mint);border-color:var(--mint);color:var(--bg)}
+.step b{font-weight:600}
+.step p{color:var(--mut);font-size:14px;margin-top:3px}
+.lk{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ln2);text-underline-offset:3px;cursor:pointer}
+.lk:hover{text-decoration-color:var(--mint)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.cols h3{font-size:13px;color:var(--mut);font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.cols ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px}
+.cols li{display:flex;gap:10px}
+.cols li:before{content:"";width:6px;height:6px;border-radius:50%;margin-top:7px;flex:none;background:var(--mint)}
+.cols .pl li{color:var(--soft)}
+.cols .pl li:before{background:none;border:1px solid var(--mut)}
+/* tables */
+.tw{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+td{padding:12px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td.m{font-family:'JetBrains Mono';font-size:13px}
+.empty{color:var(--mut);padding:26px 0 6px;font-size:14px}
+.ok{color:var(--mint)}.bad{color:var(--r1)}
+/* forms */
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+input[type=text]{flex:1;min-width:200px;background:var(--bg3);border:1px solid var(--ln2);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit}
+input:focus{outline:2px solid rgba(125,255,196,.4);outline-offset:1px}
+.btn{background:var(--ink);color:var(--bg);font-weight:700;padding:12px 20px;border-radius:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn2{border:1px solid var(--ln2);padding:8px 14px;border-radius:10px;font-size:13.5px;color:var(--soft)}
+.btn2:hover{border-color:var(--ink);color:var(--ink)}
+.btn2.r:hover{border-color:var(--r1);color:var(--r1)}
+.msg{margin-top:12px;font-size:14px}
+.reveal{margin-top:18px;border:1px solid rgba(125,255,196,.45);background:rgba(125,255,196,.06);border-radius:14px;padding:18px}
+.reveal .key{font-family:'JetBrains Mono';font-size:14px;word-break:break-all;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;margin:10px 0}
+.warn{color:var(--r3);font-size:13.5px}
+pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:16px;overflow-x:auto;font:13px/1.6 'JetBrains Mono',monospace;color:var(--soft);margin-top:12px}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tabs button{padding:7px 13px;border-radius:9px;font-size:13px;color:var(--mut);border:1px solid var(--ln)}
+.tabs button.on{color:var(--ink);border-color:var(--ln2);background:var(--bg3)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;margin-top:14px}
+.kv div{padding:13px 0;border-top:1px solid var(--ln);font-size:14.5px}
+.kv div:nth-child(even){text-align:right;font-family:'JetBrains Mono';font-size:14px}
+.kv div:nth-child(-n+2){border-top:0}
+.kv.tx{grid-template-columns:110px minmax(0,1fr)}.kv.tx div:nth-child(even){text-align:left;font-family:Inter,sans-serif;font-size:14.5px;color:var(--soft)}
+.wrap td{white-space:normal}.wrap td:first-child{white-space:nowrap;vertical-align:top}
+/* chart */
+.chart{margin-top:18px;height:170px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--ln);padding-bottom:6px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;height:100%;justify-content:flex-end}
+.chart .bar{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--ice),var(--vio));min-height:2px}
+.chart .bar.z{background:var(--bg3)}
+.chart .x{font-family:'JetBrains Mono';font-size:10.5px;color:var(--mut)}
+.chart .y{font-family:'JetBrains Mono';font-size:11px;color:var(--soft)}
+/* signin */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px max(5vw,16px)}
+.gbox{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--ln);border-radius:24px;padding:40px 34px;text-align:center;position:relative;overflow:hidden}
+.gbox:before{content:"";position:absolute;inset:auto -20% -60% -20%;height:300px;background:radial-gradient(closest-side,rgba(157,140,255,.18),transparent)}
+.gbox svg.lg{width:64px;height:64px}
+.gbox h1{margin-top:18px;font-size:30px}
+.gbox p{color:var(--mut);margin-top:10px}
+.gbox .btn{margin-top:26px;width:100%;padding:15px}
+.gbox ul{text-align:left;margin:24px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--soft)}
+.gbox ul li{display:flex;gap:10px}.gbox ul li:before{content:"›";color:var(--mint);font-weight:700}
+.gbox .fine{font-size:12.5px;margin-top:20px}
+.mtop{display:none}
+[hidden]{display:none!important}
+@media(max-width:980px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ln);padding:16px}
+ .nav{flex-direction:row;overflow-x:auto;gap:4px}.nav button{white-space:nowrap;padding:8px 11px}.nav button.on{box-shadow:inset 0 -2px 0 var(--mint)}
+ .acct,.bot .sep,.navsep{display:none}.bot{flex-direction:row;margin-top:0}
+ main{padding:28px 16px 48px}
+ .cols{grid-template-columns:1fr}
+}
+@media(max-width:440px){.stats{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="spec"></div>
+
+<!-- sign-in gate -->
+<section class="gate" id="gate">
+ <div class="gbox">
+  <svg class="lg" viewBox="0 0 32 32"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#ff5d73"/><stop offset=".5" stop-color="#7dffc4"/><stop offset="1" stop-color="#9d8cff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#f3f6fb" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#f3f6fb" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#sg)" stroke-width="1.4"/></svg>
+  <h1>PRISM Console</h1>
+  <p>Build with the same models as the AI desk. Sign in with your wallet to create API keys and see your usage.</p>
+  <button class="btn" id="signin">Sign in with wallet</button>
+  <div id="wpick" hidden style="margin-top:14px;display:flex;flex-direction:column;gap:8px"></div>
+  <div class="msg" id="gmsg"></div>
+  <ul>
+   <li>Sign-in is a free message signature. No transaction, no approval.</li>
+   <li>Free plan: up to 50 requests a day, reset at 00:00 UTC.</li>
+   <li>OpenAI-compatible endpoint. Point your client at it and go.</li>
+  </ul>
+  <p class="fine">Needs a browser wallet. <a class="lk" href="/models/">See all models</a> · <a class="lk" href="/">Back to prismprotocol.tech</a></p>
+ </div>
+</section>
+
+<!-- console -->
+<div class="app" id="app" hidden>
+ <aside>
+  <a class="brand" href="/"><svg viewBox="0 0 32 32"><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#f3f6fb" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#f3f6fb" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#sg)" stroke-width="1.4"/></svg>PRISM <span class="chip">console</span></a>
+  <div class="acct"><div class="k">Signed in as</div><div class="a" id="aAddr">…</div><div class="s"><span class="dot"></span>Free plan</div></div>
+  <nav class="nav" id="nav">
+   <button data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11 12 4l9 7v9H3z"/></svg>Overview</button>
+   <button data-v="keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></svg>API keys</button>
+   <button data-v="usage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Usage</button>
+   <button data-v="limits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v3M4.2 7.2l2.1 2.1M3 15h3M18 15h3M17.7 9.3l2.1-2.1"/><path d="m12 15 4-5"/><circle cx="12" cy="15" r="1.6"/></svg>Limits</button>
+   <button data-v="credits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3c2.5 3.2 5 5.7 5 9.2A5 5 0 0 1 7 12.2C7 9.6 8.6 8 9.6 6.6c.4 1.8 1.2 2.8 2.4 3.2C12 7.6 11.6 5.4 12 3Z"/><path d="M5 21h14"/></svg>Credits</button>
+   <button data-v="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Audit log</button>
+   <div class="sep navsep"></div>
+   <button data-v="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6"/></svg>Quickstart</button>
+   <button data-v="mcp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg>MCP for agents</button>
+   <button type="button" onclick="location.href='/models/'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 18h18"/><circle cx="6" cy="13" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="18" cy="13" r="2"/></svg>All models ↗</button>
+  </nav>
+  <div class="bot nav"><div class="sep"></div>
+   <button id="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sign out</button>
+  </div>
+ </aside>
+ <main><div class="wrap">
+
+  <!-- overview -->
+  <section data-p="overview">
+   <h1>Overview <span class="badge b-live">LIVE</span></h1>
+   <p class="sub">Your account at a glance. Daily figures reset at 00:00 UTC. Monthly figures cover <span id="mName"></span>, in UTC.</p>
+   <div class="stats">
+    <div class="stat"><div class="l">Requests today</div><div class="v"><span id="sToday">–</span> <small>/ <span id="sPerDay">50</span></small></div><div class="n" id="sNote">Free daily allowance</div><div class="meter"><i id="sMeter" style="width:0"></i></div></div>
+    <div class="stat"><div class="l">Requests this month</div><div class="v" id="sMonth">–</div><div class="n">Counted as the API answers them</div></div>
+    <div class="stat"><div class="l">Live API keys</div><div class="v"><span id="sKeys">–</span> <small>/ <span id="sMaxKeys">3</span></small></div><div class="n">Shown once, stored as a hash</div></div>
+    <div class="stat"><div class="l">Tokens this month</div><div class="v" id="sTok">–</div><div class="n">Input + output</div></div>
+   </div>
+   <div class="grid2">
+    <div class="card">
+     <h2>Get started</h2><div class="d">Three steps to your first answer.</div>
+     <div class="steps">
+      <div class="step"><div class="ck done">✓</div><div><b>Sign in with your wallet</b><p>Done. Your wallet address is your account. No email, no password.</p></div></div>
+      <div class="step"><div class="ck" id="ck2"></div><div><b>Create an API key</b><p>Open <a class="lk" data-go="keys">API keys</a>, name it and copy it once. Keep it out of public code.</p></div></div>
+      <div class="step"><div class="ck" id="ck3"></div><div><b>Send your first request</b><p>Use any OpenAI-compatible client with base URL <span class="mono" id="baseInline"></span>. The <a class="lk" data-go="docs">quickstart</a> shows how.</p></div></div>
+     </div>
+    </div>
+    <div class="card">
+     <h2>What works today</h2><div class="d">Live means you can use it now. Planned means it is being built and is not live yet.</div>
+     <div class="cols">
+      <div><h3>Live <span class="badge b-live">LIVE</span></h3><ul>
+       <li>Wallet sign-in and 12-hour sessions</li>
+       <li>API keys: create and revoke</li>
+       <li>MCP server for AI agents</li>
+       <li>Chat completions, OpenAI and Anthropic formats</li>
+       <li>Daily allowance per account</li>
+       <li>API credits paid by burning PRISM</li>
+       <li>Daily credit cap per key</li>
+       <li>Usage records and audit log</li>
+      </ul></div>
+      <div class="pl"><h3>Next <span class="badge b-plan">PLANNED</span></h3><ul>
+       <li>Credits paid in ETH</li>
+       <li>Streaming replies</li>
+       <li>Sign-in with the PRISM in-app wallet</li>
+      </ul></div>
+     </div>
+    </div>
+   </div>
+   <div class="card" style="margin-top:14px">
+    <h2>Recent requests</h2><div class="d">Your last requests across all keys. Times in UTC.</div>
+    <div class="tw"><table><thead><tr><th>Time (UTC)</th><th>Key</th><th>Model</th><th>Tokens in / out</th><th>Reply time</th><th>Status</th></tr></thead><tbody id="recentO"></tbody></table></div>
+    <div class="empty" id="recentOE" hidden>No requests yet. Create a key and send your first one.</div>
+   </div>
+  </section>
+
+  <!-- keys -->
+  <section data-p="keys" hidden>
+   <h1>API keys</h1>
+   <p class="sub">A key is shown once when you create it. PRISM keeps only a hash, so a lost key cannot be shown again. Revoke it and make a new one.</p>
+   <div class="card" style="margin-top:24px">
+    <h2>Create a key</h2><div class="d">Up to <span id="kMax">3</span> live keys per account.</div>
+    <div class="row"><input type="text" id="kName" maxlength="40" placeholder="Key name, e.g. my-bot"><input type="text" id="kCap" inputmode="numeric" maxlength="6" placeholder="Daily credit cap (optional)" aria-label="Daily credit cap" style="max-width:240px;flex:0 1 240px"><button class="btn" id="kCreate">Create key</button></div>
+    <p class="d" style="margin-top:10px">A cap is the most <a class="lk" data-go="credits">credits</a> this key may spend in one UTC day. If the key leaks, it cannot use more than that. Leave it empty for no cap. 0 means the key never spends credits.</p>
+    <div class="msg" id="kMsg"></div>
+    <div class="reveal" id="kReveal" hidden>
+     <b>Copy your key now</b>
+     <div class="key" id="kSecret"></div>
+     <div class="row" style="margin-top:0"><button class="btn2" id="kCopy">Copy key</button><button class="btn2" id="kDone">I saved it</button></div>
+     <p class="warn" style="margin-top:10px">This is the only time the full key is shown. Never paste it into a chat or a public repo.</p>
+    </div>
+   </div>
+   <div class="card" style="margin-top:14px">
+    <h2>Your keys</h2>
+    <div class="tw"><table><thead><tr><th>Name</th><th>Key</th><th>Credits today / cap</th><th>Created (UTC)</th><th>Last used (UTC)</th><th>Status</th><th></th></tr></thead><tbody id="kList"></tbody></table></div>
+    <div class="empty" id="kEmpty" hidden>No keys yet.</div>
+   </div>
+  </section>
+
+  <!-- usage -->
+  <section data-p="usage" hidden>
+   <h1>Usage</h1>
+   <p class="sub">Requests per day for the last 14 days, and your last 50 requests. Days are UTC days.</p>
+   <div class="card" style="margin-top:24px"><h2>Requests per day</h2><div class="chart" id="chart"></div></div>
+   <div class="card" style="margin-top:14px">
+    <h2>Last 50 requests</h2>
+    <div class="tw"><table><thead><tr><th>Time (UTC)</th><th>Key</th><th>Model</th><th>Tokens in / out</th><th>Reply time</th><th>Status</th></tr></thead><tbody id="recentU"></tbody></table></div>
+    <div class="empty" id="recentUE" hidden>No requests yet.</div>
+   </div>
+  </section>
+
+  <!-- limits -->
+  <section data-p="limits" hidden>
+   <h1>Limits</h1>
+   <p class="sub">The free plan keeps every account small and fair. These limits apply to all accounts.</p>
+   <div class="grid2" style="margin-top:24px">
+    <div class="card"><h2>Free plan <span class="badge b-live">ACTIVE</span></h2>
+     <div class="kv">
+      <div>Requests per day</div><div id="lDay">50</div>
+      <div>Resets</div><div>00:00 UTC</div>
+      <div>Live API keys</div><div id="lKeys">3</div>
+      <div>Max output per reply</div><div id="lTok">700 tokens</div>
+      <div>Messages kept per request</div><div>last 12</div>
+      <div>Streaming</div><div>not yet</div>
+      <div>MCP tool calls per day</div><div>300</div>
+      <div>After the free limit</div><div>1 credit per call</div>
+      <div>Models</div><div id="lModels">–</div>
+     </div>
+     <p class="d" style="margin-top:14px">When the whole API reaches its daily capacity, new requests return 429 until 00:00 UTC.</p>
+    </div>
+    <div class="card"><h2>Credits <span class="badge b-live">LIVE</span></h2>
+     <p class="d" style="margin-top:10px">Need more than the free plan? Burn PRISM from your own wallet in <a class="lk" data-go="credits">Credits</a>. Each credit covers one API request or one MCP tool call after the free daily limit. Paying in ETH is planned and not live yet.</p>
+     <p class="d" style="margin-top:10px">Credits are only added on this page, by reading your burn on Robinhood Chain. PRISM will never ask you to send funds by DM.</p>
+    </div>
+   </div>
+  </section>
+
+
+  <!-- mcp -->
+  <section data-p="mcp" hidden>
+   <h1>MCP for agents <span class="badge b-live">LIVE</span></h1>
+   <p class="sub">One URL gives Claude Code, Cursor, VS Code or any MCP client read-only tools for Robinhood Chain. Agents can read and draft. Only you can sign.</p>
+   <div class="grid2" style="margin-top:24px">
+    <div class="card">
+     <h2>Server URL</h2>
+     <pre id="mcpUrl"></pre>
+     <p class="d" style="margin-top:12px">Send an <a class="lk" data-go="keys">API key</a> as <span class="mono">Authorization: Bearer</span>. Keep it in an environment variable.</p>
+     <h2 style="margin-top:22px">Add it to your client</h2>
+     <div class="tabs" id="mtabs"><button data-t="cursor" class="on">Cursor</button><button data-t="cc">Claude Code</button><button data-t="vsc">VS Code</button><button data-t="prompt">Copy prompt</button></div>
+     <pre id="mcode"></pre>
+     <button class="btn2" id="mcopy" type="button" style="margin-top:10px">Copy</button>
+    </div>
+    <div class="card">
+     <h2>Agent proposes. You sign.</h2>
+     <div class="kv tx" style="margin-top:12px">
+      <div>Reads</div><div>balances, tokens, transactions, chain status</div>
+      <div>Simulates</div><div>any transaction against the latest block</div>
+      <div>Drafts</div><div>ETH and token transfers, unsigned</div>
+      <div>Never</div><div>signs, sends, approves or asks for keys</div>
+      <div>Logged</div><div>every tool call, in your <a class="lk" data-go="audit">audit log</a> (UTC)</div>
+      <div>Limit</div><div>300 tool calls a day, reset 00:00 UTC</div>
+     </div>
+     <p class="d" style="margin-top:14px">A draft is only a suggestion. Check the recipient and amount yourself, then sign in your own wallet.</p>
+    </div>
+   </div>
+   <div class="card" style="margin-top:14px">
+    <h2>Tools</h2>
+    <div class="tw wrap"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody id="mTools"></tbody></table></div>
+   </div>
+   <div class="card" style="margin-top:14px">
+    <h2>Try a tool</h2><div class="d">Runs with your Console session. It counts toward the daily limit and shows up in your audit log.</div>
+    <div class="tabs" id="ttabs"><button data-t="chain_status" class="on">chain_status</button><button data-t="get_balance">get_balance (your address)</button><button data-t="token_info">token_info (PRISM)</button></div>
+    <button class="btn" id="mrun" type="button" style="margin-top:14px">Run</button>
+    <pre id="mout">Pick a tool and press Run.</pre>
+   </div>
+  </section>
+  <!-- credits -->
+  <section data-p="credits" hidden>
+   <h1>Credits <span class="badge b-live">LIVE</span></h1>
+   <p class="sub">Burn PRISM from your own wallet to get API credits. One credit covers one API request or one MCP tool call after your free daily limit. If a call fails, the credit comes back.</p>
+   <div class="stats">
+    <div class="stat"><div class="l">Credits left</div><div class="v" id="cBal">–</div><div class="n">Used only after the free limit</div></div>
+    <div class="stat"><div class="l">Credits bought</div><div class="v" id="cBought">–</div><div class="n">All time</div></div>
+    <div class="stat"><div class="l">Credits used</div><div class="v" id="cUsed">–</div><div class="n">All time</div></div>
+    <div class="stat"><div class="l">Price</div><div class="v"><span id="cPrice">–</span> <small>PRISM</small></div><div class="n">burned per credit</div></div>
+   </div>
+   <div class="grid2">
+    <div class="card">
+     <h2>Get credits</h2><div class="d">Your wallet signs. PRISM never holds your keys or your tokens.</div>
+     <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px">
+      <input type="text" id="cN" inputmode="numeric" value="10" aria-label="Credits to get" style="max-width:160px">
+      <span style="color:var(--mut)">credits =</span> <b class="mono" id="cCost">–</b> <span style="color:var(--mut)">PRISM burned</span>
+     </div>
+     <div class="tabs" id="cPre"><button data-n="10">10</button><button data-n="50">50</button><button data-n="100">100</button><button data-n="500">500</button></div>
+     <button class="btn" id="cCheck" type="button" style="margin-top:16px">Check first</button>
+     <div id="cReview" hidden style="margin-top:16px;border:1px solid var(--ln2);border-radius:14px;padding:16px">
+      <div class="kv" style="margin-top:0" id="cKv"></div>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--soft)"><input type="checkbox" id="cOk" style="margin-top:3px"> I understand burned PRISM goes to the burn address and cannot be recovered.</label>
+      <button class="btn" id="cSign" type="button" style="margin-top:14px" disabled>Sign in my wallet</button>
+     </div>
+     <div class="msg" id="cMsg"></div>
+    </div>
+    <div class="card">
+     <h2>How it works</h2>
+     <div class="kv tx" style="margin-top:12px">
+      <div>Check</div><div>PRISM reads your balance and simulates the burn before you sign</div>
+      <div>Burn</div><div>your wallet sends PRISM to <span class="mono" id="cBurn">0x0000…dEaD</span>. Nobody holds it</div>
+      <div>Read</div><div>the Console reads the transaction on Robinhood Chain</div>
+      <div>Credit</div><div>credits go to the account you are signed in with</div>
+      <div>Refund</div><div>failed calls give the credit back. Burns cannot be undone</div>
+      <div>Cap</div><div>set a daily credit cap on each <a class="lk" data-go="keys">API key</a></div>
+     </div>
+     <h2 style="margin-top:22px">Claim a burn</h2>
+     <div class="d">Closed the page before your credits showed up? Paste the transaction hash.</div>
+     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><input type="text" id="cTx" placeholder="0x…" aria-label="Transaction hash"><button class="btn2" id="cClaim" type="button">Claim</button></div>
+     <div class="msg" id="cMsg2"></div>
+    </div>
+   </div>
+   <div class="card" style="margin-top:14px">
+    <h2>History</h2><div class="d">Burns added to your account. Times in UTC.</div>
+    <div class="tw"><table><thead><tr><th>Added (UTC)</th><th>PRISM burned</th><th>Credits</th><th>Transaction</th></tr></thead><tbody id="cList"></tbody></table></div>
+    <div class="empty" id="cEmpty" hidden>No credits yet.</div>
+   </div>
+  </section>
+  <!-- audit -->
+  <section data-p="audit" hidden>
+   <h1>Audit log</h1>
+   <p class="sub">Every sign-in and key change on your account. Last 50 events, times in UTC.</p>
+   <div class="card" style="margin-top:24px">
+    <div class="tw" style="margin-top:0"><table><thead><tr><th>Time (UTC)</th><th>Event</th><th>Detail</th></tr></thead><tbody id="aList"></tbody></table></div>
+    <div class="empty" id="aEmpty" hidden>No events yet.</div>
+   </div>
+  </section>
+
+  <!-- docs -->
+  <section data-p="docs" hidden>
+   <h1>Quickstart</h1>
+   <p class="sub">The API speaks the OpenAI Chat Completions format and the Anthropic Messages format. Use your key as a Bearer token or as x-api-key. Replies are not streamed yet.</p>
+   <div class="card" style="margin-top:24px">
+    <h2>Base URL</h2>
+    <pre id="baseUrl"></pre>
+    <h2 style="margin-top:22px">Send a request</h2>
+    <div class="tabs" id="tabs"><button data-t="curl" class="on">curl</button><button data-t="js">JavaScript</button><button data-t="py">Python</button><button data-t="an">Anthropic format</button></div>
+    <pre id="code"></pre>
+    <p class="d" style="margin-top:12px">Replace <span class="mono">YOUR_KEY</span> with a key from <a class="lk" data-go="keys">API keys</a>. Keep keys in environment variables, never in front-end code.</p>
+   </div>
+   <div class="card" style="margin-top:14px">
+    <h2>Models on the API</h2><div class="d">The API offers the lower-cost models from the AI desk. Use the id exactly as shown.</div>
+    <div class="tw"><table><thead><tr><th>Model id</th><th>Context</th></tr></thead><tbody id="mList"></tbody></table></div>
+   </div>
+   <div class="card" style="margin-top:14px">
+    <h2>Endpoints and errors</h2>
+    <div class="kv">
+     <div>POST /v1/chat/completions</div><div>OpenAI format · Authorization: Bearer</div>
+     <div>POST /v1/messages</div><div>Anthropic format · x-api-key or Bearer</div>
+     <div>401 · authentication_error</div><div>missing, wrong or revoked key</div>
+     <div>400 · invalid_request_error</div><div>bad JSON, unknown model, streaming</div>
+     <div>429 · rate_limit_error</div><div>daily limit reached</div>
+     <div>502 · server_error</div><div>the model did not answer</div>
+    </div>
+   </div>
+  </section>
+
+ </div></main>
+</div>
+
+<script>
+const API=(window.PRISM_API||"https://prism-ai.prismprotocoltech.workers.dev").replace(/\/$/,"");
+const BASE=API+"/v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short=a=>a?a.slice(0,6)+"…"+a.slice(-4):"";
+const utc=s=>s?s.replace("T"," ").replace(/\.\d+Z$|Z$/,"").slice(0,19):"–";
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+let TOKEN=null,ADDR=null,SIGNER=null;
+try{const s=JSON.parse(localStorage.getItem("prism_console")||"null");if(s&&s.exp>Date.now()){TOKEN=s.token;ADDR=s.addr}}catch{}
+
+async function api(path,opt={}){
+ const r=await fetch(API+path,{...opt,headers:{"content-type":"application/json",...(TOKEN?{authorization:"Bearer "+TOKEN}:{}),...(opt.headers||{})}});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401&&TOKEN){signOut();throw new Error("Session ended. Please sign in again.")}
+ if(!r.ok)throw new Error(d.error?.message||d.error||"Request failed.");
+ return d;
+}
+
+// sign-in (EIP-6963 wallet discovery, falls back to window.ethereum)
+const WALLETS=[];
+window.addEventListener("eip6963:announceProvider",e=>{const d=e.detail;if(d&&d.provider&&!WALLETS.some(w=>w.info.uuid===d.info.uuid))WALLETS.push(d)});
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+async function signWith(eth){
+ const m=$("gmsg");m.textContent="";m.className="msg";$("signin").disabled=true;
+ try{
+  const [a]=await eth.request({method:"eth_requestAccounts"});
+  const addr=a.toLowerCase();
+  m.textContent="Check your wallet and sign the message. It is free.";
+  const {message}=await api("/api/auth/nonce",{method:"POST",body:JSON.stringify({address:addr})});
+  const hexMsg="0x"+[...new TextEncoder().encode(message)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const sig=await eth.request({method:"personal_sign",params:[hexMsg,a]});
+  const d=await api("/api/auth/verify",{method:"POST",body:JSON.stringify({address:addr,signature:sig})});
+  TOKEN=d.token;ADDR=addr;SIGNER=eth;
+  try{localStorage.setItem("prism_console",JSON.stringify({token:d.token,exp:d.exp,addr}))}catch{}
+  m.textContent="";start();
+ }catch(e){m.textContent=e.code===4001?"Signature cancelled. Nothing was sent.":(e.message||"Sign-in failed.");m.classList.add("bad")}
+ $("signin").disabled=false;
+}
+$("signin").onclick=()=>{
+ const m=$("gmsg");m.textContent="";m.className="msg";
+ if(WALLETS.length>1){
+  const p=$("wpick");p.hidden=false;
+  p.innerHTML='<div style="color:var(--mut);font-size:13.5px">Several wallets found. Choose one:</div>'+WALLETS.map((w,i)=>`<button class="btn2" data-w="${i}" style="padding:12px">${esc(w.info.name)}</button>`).join("");
+  return;
+ }
+ const eth=WALLETS[0]?.provider||window.ethereum;
+ if(!eth){m.textContent="No browser wallet found. Install or enable one, then reload this page.";m.classList.add("bad");return}
+ signWith(eth);
+};
+$("wpick").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){$("wpick").hidden=true;signWith(WALLETS[+b.dataset.w].provider)}});
+function signOut(){TOKEN=null;ADDR=null;try{localStorage.removeItem("prism_console")}catch{};$("app").hidden=true;$("gate").hidden=false}
+$("out").onclick=signOut;
+
+// nav
+function show(v){
+ document.querySelectorAll("[data-p]").forEach(s=>s.hidden=s.dataset.p!==v);
+ document.querySelectorAll("#nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ if(location.hash)try{history.replaceState(null,"",location.pathname+location.search)}catch{}
+ load(v);window.scrollTo(0,0);
+}
+document.querySelectorAll("#nav [data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();show(g.dataset.go)}});
+
+function rows(list,tb,em){
+ $(tb).innerHTML=list.map(r=>`<tr><td class="m">${esc(utc(r.ts))}</td><td>${esc(r.key_name||"–")} <span class="mono" style="color:var(--mut)">${esc(r.prefix?r.prefix+"…":"")}</span></td><td class="m">${esc(r.model)}</td><td class="m">${fmt(r.tin)} / ${fmt(r.tout)}</td><td class="m">${(r.ms/1000).toFixed(2)} s</td><td class="${r.status==200?"ok":"bad"}">${r.status==200?"OK":"Error "+esc(r.status)}</td></tr>`).join("");
+ $(em).hidden=list.length>0;
+}
+let ME=null;
+async function load(v){
+ try{
+  if(v==="overview"){
+   const [me,u]=await Promise.all([api("/api/console/me"),api("/api/console/usage")]);ME=me;
+   $("mName").textContent=me.month;
+   $("sToday").textContent=fmt(me.today);$("sPerDay").textContent=me.perDay;$("sNote").textContent="Free daily allowance"+(me.credits?" · "+fmt(me.credits)+" credits left":"");
+   $("sMeter").style.width=Math.min(100,me.today/me.perDay*100)+"%";
+   $("sMonth").textContent=fmt(me.monthRequests);
+   $("sKeys").textContent=me.liveKeys;$("sMaxKeys").textContent=me.maxKeys;
+   $("sTok").textContent=fmt(me.monthTokensIn+me.monthTokensOut);
+   const k2=me.liveKeys>0,k3=me.monthRequests>0;
+   $("ck2").className="ck"+(k2?" done":"");$("ck2").textContent=k2?"✓":"";
+   $("ck3").className="ck"+(k3?" done":"");$("ck3").textContent=k3?"✓":"";
+   rows(u.recent.slice(0,8),"recentO","recentOE");
+  }
+  if(v==="keys"){
+   const d=await api("/api/console/keys");
+   $("kList").innerHTML=d.keys.map(k=>`<tr><td>${esc(k.name)}</td><td class="m">${esc(k.prefix)}…</td><td class="m">${k.revoked?"–":`${fmt(k.spent)} / ${k.cap==null?"no cap":fmt(k.cap)} <button class="btn2" data-cap="${esc(k.id)}" data-v0="${k.cap==null?"":k.cap}" style="padding:4px 10px;margin-left:6px">Edit</button>`}</td><td class="m">${esc(utc(k.created))}</td><td class="m">${esc(utc(k.last_used))}</td><td class="${k.revoked?"bad":"ok"}">${k.revoked?"Revoked":"Live"}</td><td>${k.revoked?"":`<button class="btn2 r" data-rv="${esc(k.id)}">Revoke</button>`}</td></tr>`).join("");
+   $("kEmpty").hidden=d.keys.length>0;
+  }
+  if(v==="usage"){
+   const u=await api("/api/console/usage");
+   const map=Object.fromEntries(u.days.map(d=>[d.day,d.n]));const days=[];
+   for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);days.push([d,map[d]||0])}
+   const mx=Math.max(1,...days.map(d=>d[1]));
+   $("chart").innerHTML=days.map(([d,n])=>`<div class="c"><span class="y">${n||""}</span><div class="bar${n?"":" z"}" style="height:${n?Math.max(4,n/mx*120):2}px"></div><span class="x">${d.slice(5)}</span></div>`).join("");
+   rows(u.recent,"recentU","recentUE");
+  }
+  if(v==="limits"){
+   const [me,m]=await Promise.all([api("/api/console/me"),api("/api/console/models")]);
+   $("lDay").textContent=me.perDay+" requests";$("lKeys").textContent=me.maxKeys;$("lTok").textContent=me.maxTokens+" tokens";$("lModels").textContent=m.models.length+" lower-cost models";
+  }
+  if(v==="credits"){await loadCredits()}
+  if(v==="audit"){
+   const d=await api("/api/console/audit");
+   const L={"account.created":"Account created","session.signed_in":"Signed in","key.created":"Key created","key.revoked":"Key revoked","credits.added":"Credits added","key.cap":"Key cap changed","mcp.call":"MCP tool call"};
+   $("aList").innerHTML=d.events.map(e=>`<tr><td class="m">${esc(utc(e.ts))}</td><td>${esc(L[e.action]||e.action)}</td><td class="m">${esc(e.detail||"–")}</td></tr>`).join("");
+   $("aEmpty").hidden=d.events.length>0;
+  }
+  if(v==="mcp"&&!MTOOLS.length){
+   const r=await mcp("tools/list",{});MTOOLS=r.tools||[];
+   $("mTools").innerHTML=MTOOLS.map(t=>`<tr><td class="m">${esc(t.name)}</td><td>${esc(t.description)}</td></tr>`).join("");
+  }
+  if(v==="docs"){
+   const m=await api("/api/console/models");
+   $("mList").innerHTML=m.models.map(x=>`<tr><td class="m">${esc(x.id)}</td><td class="m">${x.ctx?fmt(x.ctx)+" tokens":"–"}</td></tr>`).join("");
+   if(m.models[0])EX=m.models[0].id;code();
+  }
+ }catch(e){console.warn(e)}
+}
+
+// keys
+$("kCreate").onclick=async()=>{
+ const m=$("kMsg");m.textContent="";m.className="msg";$("kCreate").disabled=true;
+ try{const d=await api("/api/console/keys",{method:"POST",body:JSON.stringify({name:$("kName").value.trim(),cap:$("kCap").value.trim()})});
+  $("kSecret").textContent=d.key;$("kReveal").hidden=false;$("kName").value="";$("kCap").value="";load("keys");
+ }catch(e){m.textContent=e.message;m.classList.add("bad")}
+ $("kCreate").disabled=false;
+};
+$("kCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("kSecret").textContent);$("kCopy").textContent="Copied"}catch{$("kCopy").textContent="Select and copy it"}setTimeout(()=>$("kCopy").textContent="Copy key",1800)};
+$("kDone").onclick=()=>{$("kSecret").textContent="";$("kReveal").hidden=true};
+$("kList").addEventListener("click",async e=>{
+ const c=e.target.closest("[data-cap]");
+ if(c){const td=c.parentNode,id=c.dataset.cap;
+  td.innerHTML=`<span style="display:inline-flex;gap:6px;align-items:center"><input type="text" inputmode="numeric" maxlength="6" value="${esc(c.dataset.v0)}" placeholder="no cap" style="min-width:0;width:90px;padding:6px 8px;flex:none" aria-label="Daily credit cap"><button class="btn2" data-save="${esc(id)}" style="padding:4px 10px">Save</button></span>`;
+  td.querySelector("input").focus();return}
+ const sv=e.target.closest("[data-save]");
+ if(sv){sv.disabled=true;const v=sv.parentNode.querySelector("input").value.trim();
+  try{await api("/api/console/keys/"+encodeURIComponent(sv.dataset.save)+"/cap",{method:"POST",body:JSON.stringify({cap:v})});$("kMsg").textContent=v===""?"Cap removed.":"Cap saved: "+v+" credits a day.";$("kMsg").className="msg ok";load("keys")}
+  catch(err){$("kMsg").textContent=err.message;$("kMsg").className="msg bad";sv.disabled=false}
+  return}
+ const b=e.target.closest("[data-rv]");if(!b)return;
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Click again to revoke";setTimeout(()=>{if(b.isConnected){b.dataset.c="";b.textContent="Revoke"}},3000);return}
+ b.disabled=true;try{await api("/api/console/keys/"+encodeURIComponent(b.dataset.rv),{method:"DELETE"});load("keys")}catch(err){$("kMsg").textContent=err.message;$("kMsg").className="msg bad"}
+});
+
+// docs
+let EX="openai/gpt-6-luna",TAB="curl";
+function code(){
+ const c={
+curl:`curl ${BASE}/chat/completions \\
+  -H "Authorization: Bearer YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "${EX}",
+    "messages": [{"role": "user", "content": "What does a token approval do?"}]
+  }'`,
+js:`import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "${BASE}",
+  apiKey: process.env.PRISM_API_KEY,
+});
+
+const res = await client.chat.completions.create({
+  model: "${EX}",
+  messages: [{ role: "user", content: "What does a token approval do?" }],
+});
+console.log(res.choices[0].message.content);`,
+py:`import os
+from openai import OpenAI
+
+client = OpenAI(base_url="${BASE}", api_key=os.environ["PRISM_API_KEY"])
+
+res = client.chat.completions.create(
+    model="${EX}",
+    messages=[{"role": "user", "content": "What does a token approval do?"}],
+)
+print(res.choices[0].message.content)`,
+an:`# Anthropic Messages format. Base URL is the root, without /v1.
+import os
+from anthropic import Anthropic
+
+client = Anthropic(base_url="${API}", api_key=os.environ["PRISM_API_KEY"])
+
+msg = client.messages.create(
+    model="${EX}",
+    max_tokens=500,
+    messages=[{"role": "user", "content": "What does a token approval do?"}],
+)
+print(msg.content[0].text)`};
+ $("code").textContent=c[TAB];
+}
+$("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;TAB=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));code()};
+$("baseUrl").textContent=BASE;$("baseInline").textContent=BASE;
+// mcp
+const MCP=API+"/mcp";let MT="cursor",TT="chain_status",MTOOLS=[];
+const PCA="0x5fd0489393f1219c36d24df9452a1016b03919ed";
+function mcode(){
+ const c={
+cursor:`// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "prism": {
+      "url": "${MCP}",
+      "headers": { "Authorization": "Bearer \${env:PRISM_API_KEY}" }
+    }
+  }
+}`,
+cc:`claude mcp add --transport http prism ${MCP} \\
+  --header "Authorization: Bearer $PRISM_API_KEY"`,
+vsc:`// .vscode/mcp.json
+{
+  "inputs": [
+    { "type": "promptString", "id": "prism-key", "description": "PRISM API key", "password": true }
+  ],
+  "servers": {
+    "prism": {
+      "type": "http",
+      "url": "${MCP}",
+      "headers": { "Authorization": "Bearer \${input:prism-key}" }
+    }
+  }
+}`,
+prompt:`You have the PRISM MCP server for Robinhood Chain (chain id 4663).
+Use its tools to read balances and tokens, simulate transactions and draft transfers.
+Rules: PRISM never signs. Show me every draft with recipient, amount and simulation result,
+and wait for me to sign it in my own wallet. Never ask me for a private key or recovery words.`};
+ $("mcode").textContent=c[MT];
+}
+$("mtabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;MT=b.dataset.t;document.querySelectorAll("#mtabs button").forEach(x=>x.classList.toggle("on",x===b));mcode()};
+$("ttabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;TT=b.dataset.t;document.querySelectorAll("#ttabs button").forEach(x=>x.classList.toggle("on",x===b))};
+$("mcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("mcode").textContent);$("mcopy").textContent="Copied"}catch{$("mcopy").textContent="Select and copy it"}setTimeout(()=>$("mcopy").textContent="Copy",1800)};
+async function mcp(method,params){
+ const r=await fetch(MCP,{method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream",authorization:"Bearer "+TOKEN},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method,params})});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401){signOut();throw new Error("Session ended. Please sign in again.")}
+ if(d.error)throw new Error(d.error.message||"Request failed.");
+ return d.result;
+}
+$("mrun").onclick=async()=>{
+ const args=TT==="get_balance"?{address:ADDR}:TT==="token_info"?{token:PCA}:{};
+ $("mrun").disabled=true;$("mout").textContent="Running "+TT+"…";
+ try{const r=await mcp("tools/call",{name:TT,arguments:args});$("mout").textContent=(r.isError?"Error: ":"")+(r.content?.[0]?.text||"")}
+ catch(e){$("mout").textContent=e.message}
+ $("mrun").disabled=false;
+};
+$("mcpUrl").textContent=MCP;mcode();
+
+// credits: burn PRISM from the user's own wallet, then the worker reads the receipt
+const BURN="0x000000000000000000000000000000000000dEaD",EXPL="https://robinhoodchain.blockscout.com",CHAIN="0x1237";
+let CR={price:10},PEND=null;
+const toWei=n=>BigInt(n)*BigInt(CR.price)*10n**18n;
+const fmtP=w=>{const s=(w/10n**18n).toString();return s.replace(/\B(?=(\d{3})+(?!\d))/g,",")};
+const cN=()=>{const v=$("cN").value.trim();return /^\d{1,6}$/.test(v)&&+v>0?+v:0};
+function cCost(){const n=cN();$("cCost").textContent=n?fmtP(toWei(n)):"–";$("cReview").hidden=true;PEND=null}
+$("cN").oninput=cCost;
+$("cPre").onclick=e=>{const b=e.target.closest("[data-n]");if(b){$("cN").value=b.dataset.n;cCost()}};
+async function loadCredits(){
+ CR=await api("/api/console/credits");
+ $("cBal").textContent=fmt(CR.balance);$("cBought").textContent=fmt(CR.bought);$("cUsed").textContent=fmt(CR.used);$("cPrice").textContent=fmt(CR.price);
+ $("cBurn").textContent=short(BURN);cCost();
+ $("cList").innerHTML=CR.payments.map(p=>`<tr><td class="m">${esc(utc(p.claimed))}</td><td class="m">${esc(Number(p.amount).toLocaleString("en-US"))}</td><td class="m">+${fmt(p.credits)}</td><td class="m"><a class="lk" href="${EXPL}/tx/${esc(p.tx)}" target="_blank" rel="noopener">${esc(short(p.tx))} ↗</a></td></tr>`).join("");
+ $("cEmpty").hidden=CR.payments.length>0;
+}
+async function wallet(){
+ const list=[...(SIGNER?[SIGNER]:[]),...WALLETS.map(w=>w.provider),...(window.ethereum?[window.ethereum]:[])];
+ for(const p of list){try{const a=await p.request({method:"eth_accounts"});if(a.some(x=>x.toLowerCase()===ADDR)){SIGNER=p;return p}}catch{}}
+ const p=list[0];if(!p)throw new Error("No browser wallet found. Install or enable one, then reload this page.");
+ const a=await p.request({method:"eth_requestAccounts"});
+ if(!a.some(x=>x.toLowerCase()===ADDR))throw new Error("Switch your wallet to the signed-in account "+short(ADDR)+" and try again.");
+ SIGNER=p;return p;
+}
+async function onChain(p){
+ if(await p.request({method:"eth_chainId"})===CHAIN)return;
+ try{await p.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN}]})}
+ catch(e){if(e.code===4902)await p.request({method:"wallet_addEthereumChain",params:[{chainId:CHAIN,chainName:"Robinhood Chain",nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},rpcUrls:["https://rpc.mainnet.chain.robinhood.com"],blockExplorerUrls:[EXPL]}]});else throw e}
+ if(await p.request({method:"eth_chainId"})!==CHAIN)throw new Error("Switch your wallet to Robinhood Chain and try again.");
+}
+const w64=v=>BigInt(v).toString(16).padStart(64,"0"),a64=a=>a.toLowerCase().slice(2).padStart(64,"0");
+const cm=(t,bad)=>{$("cMsg").textContent=t;$("cMsg").className="msg"+(bad?" bad":"")};
+$("cCheck").onclick=async()=>{
+ const n=cN();if(!n){cm("Enter a whole number of credits, 1 or more.",1);return}
+ $("cCheck").disabled=true;$("cReview").hidden=true;PEND=null;cm("Checking with your wallet…");
+ try{
+  const p=await wallet();await onChain(p);
+  const wei=toWei(n),data="0xa9059cbb"+a64(BURN)+w64(wei);
+  const bal=BigInt(await p.request({method:"eth_call",params:[{to:PCA,data:"0x70a08231"+a64(ADDR)},"latest"]})||"0x0");
+  if(bal<wei)throw new Error("Not enough PRISM. You have "+fmtP(bal)+" PRISM and this needs "+fmtP(wei)+".");
+  const tx={from:ADDR,to:PCA,data,value:"0x0"};
+  const sim=await p.request({method:"eth_call",params:[tx,"latest"]});
+  if(!sim||BigInt(sim)!==1n)throw new Error("The simulation did not pass, so nothing was sent.");
+  const gas=BigInt(await p.request({method:"eth_estimateGas",params:[tx]}));
+  PEND={tx:{...tx,gas:"0x"+(gas*12n/10n).toString(16)},n,wei};
+  $("cKv").innerHTML=`<div>You burn</div><div>${fmtP(wei)} PRISM</div><div>Sent to</div><div>${short(BURN)} (burn address)</div><div>You get</div><div>${fmt(n)} credits</div><div>Simulation</div><div class="ok">passed · gas ${gas}</div><div>Network</div><div>Robinhood Chain 4663</div>`;
+  $("cOk").checked=false;$("cSign").disabled=true;$("cReview").hidden=false;cm("");
+ }catch(e){cm(e.code===4001?"Cancelled in your wallet. Nothing was sent.":(e.message||"Check failed."),1)}
+ $("cCheck").disabled=false;
+};
+$("cOk").onchange=()=>{$("cSign").disabled=!$("cOk").checked||!PEND};
+async function claim(tx,el){
+ for(let i=0;i<40;i++){
+  try{const d=await api("/api/console/credits/claim",{method:"POST",body:JSON.stringify({tx})});return d}
+  catch(e){if(!/not found yet|Waiting for confirmation/.test(e.message)||i===39)throw e;el.textContent="Waiting for Robinhood Chain to confirm…";await new Promise(r=>setTimeout(r,3000))}
+ }
+}
+$("cSign").onclick=async()=>{
+ if(!PEND)return;const P=PEND;PEND=null;$("cSign").disabled=true;cm("Confirm in your wallet…");
+ try{
+  const p=await wallet();await onChain(p);
+  const hash=await p.request({method:"eth_sendTransaction",params:[P.tx]});
+  $("cReview").hidden=true;cm("Sent. Waiting for Robinhood Chain to confirm…");
+  const d=await claim(hash,$("cMsg"));
+  cm((d.already?"Already added: ":"Done: +")+fmt(d.credits)+" credits.");await loadCredits();
+ }catch(e){cm(e.code===4001?"Cancelled in your wallet. Nothing was sent.":(e.message||"Something went wrong."),1)}
+};
+$("cClaim").onclick=async()=>{
+ const tx=$("cTx").value.trim(),m=$("cMsg2");m.className="msg";
+ if(!/^0x[0-9a-fA-F]{64}$/.test(tx)){m.textContent="Paste a transaction hash: 0x followed by 64 characters.";m.classList.add("bad");return}
+ $("cClaim").disabled=true;m.textContent="Reading the transaction…";
+ try{const d=await claim(tx,m);m.textContent=(d.already?"Already added: ":"Added: +")+fmt(d.credits)+" credits.";$("cTx").value="";await loadCredits()}
+ catch(e){m.textContent=e.message;m.classList.add("bad")}
+ $("cClaim").disabled=false;
+};
+
+
+function start(){
+ $("gate").hidden=true;$("app").hidden=false;$("aAddr").textContent=short(ADDR);
+ const v=(location.hash||"").slice(1);
+ show(["overview","keys","usage","limits","credits","audit","docs","mcp"].includes(v)?v:"overview");
+}
+code();
+if(TOKEN)start();
+</script>
+</body></html>
