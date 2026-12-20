@@ -2,6 +2,15 @@
 
 Dates are in UTC.
 
+## 2026-12-21
+
+### Added
+- **"What is live today"** table on the home and products pages, the same list as this README.
+- Products page now covers all 13 features, including Console, Developer API, MCP for agents, API credits and Models & Trust.
+
+### Changed
+- Products list is more compact so all 13 fit on one screen. On phones the status table becomes stacked cards.
+
 ## 2026-12-20
 
 ### Added
