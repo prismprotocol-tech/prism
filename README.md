@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/status-beta-ffa35c" alt="status: beta">
   <img src="https://img.shields.io/badge/chain_id-4663-7fe7ff" alt="chain id 4663">
   <img src="https://img.shields.io/badge/license-MIT-7dffc4" alt="license MIT">
+  <a href="https://github.com/prismprotocol-tech/prism/actions/workflows/vault-tests.yml"><img src="https://github.com/prismprotocol-tech/prism/actions/workflows/vault-tests.yml/badge.svg" alt="vault tests"></a>
   <img src="https://img.shields.io/badge/keys-never_leave_your_browser-9d8cff" alt="keys never leave your browser">
   <img src="https://img.shields.io/badge/times-UTC-8b95a7" alt="times in UTC">
 </p>
@@ -97,6 +98,15 @@ Measured on Robinhood Chain Testnet (one run, gas price 0.01 gwei):
 | Withdraw with ML-DSA-44 check | 5,963,758 | 0.0000596 ETH |
 | Same transaction with a changed signature, amount or address | rejected | none |
 
+Run the tests yourself:
+
+```bash
+npm ci
+npm test
+```
+
+They compile the contract and run 23 checks in a local EVM with real ML-DSA-44 signatures: a valid withdrawal, replay, wrong wallet, changed recipient or amount, wrong key, one flipped bit, expired deadline, the 24-hour limit, tokens and key rotation.
+
 > [!WARNING]
 > Beta. The contract has not had a third-party review. In the app the daily limit is capped at 0.05 ETH and each deposit at 0.1 ETH. Lose the 24 words and the funds in the vault cannot be moved. Practise on testnet first: `/vault/?net=testnet`.
 
@@ -128,6 +138,9 @@ site/
 contracts/
   PQVault.sol       the vault contract (Solidity 0.8.28)
   vendor/           ML-DSA verifier library, MIT, with its license file
+  test/             a small token used only in tests
+test/               build script and vault tests (npm test)
+.github/            test workflow and issue templates
 assets/             logo and banner
 ```
 
@@ -141,6 +154,10 @@ python -m http.server 8080
 ```
 
 Then open `http://localhost:8080/`, `http://localhost:8080/app/` and `http://localhost:8080/vault/?net=testnet`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Security
 
