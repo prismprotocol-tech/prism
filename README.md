@@ -157,12 +157,14 @@ The server never signs, sends or approves anything. Every tool call is logged in
 
 ### Limits and credits
 
-| | Free plan | After the free limit |
-|---|---|---|
-| API requests | 50 a day | 1 credit each |
-| MCP tool calls | 300 a day | 1 credit each |
-| Output per reply | 700 tokens | 700 tokens |
-| Reset | 00:00 UTC | 00:00 UTC |
+| | Free plan | Holder tier 1 (100,000 PRISM) | Holder tier 2 (1,000,000 PRISM) | After the free limit |
+|---|---|---|---|---|
+| API requests | 50 a day | 100 a day | 200 a day | 1 credit each |
+| MCP tool calls | 300 a day | 600 a day | 1,200 a day | 1 credit each |
+| Output per reply | 700 tokens | 700 tokens | 700 tokens | 700 tokens |
+| Reset | 00:00 UTC | 00:00 UTC | 00:00 UTC | 00:00 UTC |
+
+Holder tiers use the PRISM balance of the wallet you sign in with, read on Robinhood Chain at sign-in, at most once an hour after that, or when you press Refresh. Nothing is locked or sent.
 
 Credits are paid by burning PRISM: your own wallet sends it to `0x000000000000000000000000000000000000dEaD`. The Console checks your balance and simulates the burn before you sign, then reads the finished transaction on Robinhood Chain and adds credits to the signed-in account. Each transaction can be claimed once. Failed calls give the credit back. Burns cannot be undone.
 
@@ -187,6 +189,17 @@ The API server is not part of this repository.
 | Currency | ETH |
 | RPC | `https://rpc.mainnet.chain.robinhood.com` |
 | Explorer | [robinhoodchain.blockscout.com](https://robinhoodchain.blockscout.com) |
+
+## PRISM token
+
+The official PRISM token contract on Robinhood Chain. Other tokens with the same ticker are not this project.
+
+| | |
+|---|---|
+| Contract | `0x5fd0489393f1219c36d24df9452a1016b03919ed` |
+| Explorer | [View on Blockscout](https://robinhoodchain.blockscout.com/token/0x5fd0489393f1219c36d24df9452a1016b03919ed) |
+| Website | [prismprotocol.tech](https://prismprotocol.tech) |
+| Use | Burned for API credits in the [PRISM Console](https://prismprotocol.tech/console) |
 
 ## Repository layout
 

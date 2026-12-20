@@ -11,6 +11,13 @@ Dates are in UTC.
 ### Changed
 - Products list is more compact so all 13 fit on one screen. On phones the status table becomes stacked cards.
 
+### Added (Console)
+- **Holder tier**: wallets that hold PRISM get a larger free daily allowance. From 100,000 PRISM: 100 API requests and 600 MCP calls a day. From 1,000,000 PRISM: 200 and 1,200. The balance is read on Robinhood Chain at sign-in, at most once an hour after that, or on Refresh. Nothing is locked or sent.
+- Console sign-in now uses the private Robinhood Chain RPC when it is set, with the public RPC as a fallback.
+
+### Fixed
+- On phones, the products menu now scrolls to the product you are viewing.
+
 ## 2026-12-20
 
 ### Added

@@ -82,6 +82,7 @@ input[type=text]{flex:1;min-width:200px;background:var(--bg3);border:1px solid v
 input:focus{outline:2px solid rgba(125,255,196,.4);outline-offset:1px}
 .btn{background:var(--ink);color:var(--bg);font-weight:700;padding:12px 20px;border-radius:12px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.tier{border:1px solid var(--ln);border-radius:14px;padding:14px 16px;min-width:0}.tier.on{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset}.tier small{display:block;font:600 11px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--mut)}.tier b{display:block;margin:6px 0 4px;font-size:15px}.tier span{font-size:13.5px;color:var(--soft)}.trow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}@media(max-width:640px){.tiers{grid-template-columns:1fr}}
 .btn2{border:1px solid var(--ln2);padding:8px 14px;border-radius:10px;font-size:13.5px;color:var(--soft)}
 .btn2:hover{border-color:var(--ink);color:var(--ink)}
 .btn2.r:hover{border-color:var(--r1);color:var(--r1)}
@@ -259,7 +260,7 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:1
   <!-- limits -->
   <section data-p="limits" hidden>
    <h1>Limits</h1>
-   <p class="sub">The free plan keeps every account small and fair. These limits apply to all accounts.</p>
+   <p class="sub">The free plan keeps every account small and fair. Wallets that hold PRISM get a larger free allowance.</p>
    <div class="grid2" style="margin-top:24px">
     <div class="card"><h2>Free plan <span class="badge b-live">ACTIVE</span></h2>
      <div class="kv">
@@ -269,11 +270,16 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:1
       <div>Max output per reply</div><div id="lTok">700 tokens</div>
       <div>Messages kept per request</div><div>last 12</div>
       <div>Streaming</div><div>not yet</div>
-      <div>MCP tool calls per day</div><div>300</div>
+      <div>MCP tool calls per day</div><div id="lMcp">300</div>
       <div>After the free limit</div><div>1 credit per call</div>
       <div>Models</div><div id="lModels">–</div>
      </div>
      <p class="d" style="margin-top:14px">When the whole API reaches its daily capacity, new requests return 429 until 00:00 UTC.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1"><h2>Holder tier <span class="badge b-live">LIVE</span></h2>
+     <p class="d" style="margin-top:10px">Hold PRISM in the wallet you sign in with and your free daily allowance grows. PRISM reads the balance on Robinhood Chain when you sign in, at most once an hour after that, or when you press Refresh. Nothing is locked or sent.</p>
+     <div class="tiers" id="tTiers"></div>
+     <div class="trow"><div class="d" id="tNow">Your tier: –</div><button class="btn2" id="tRef">Refresh balance</button></div>
     </div>
     <div class="card"><h2>Credits <span class="badge b-live">LIVE</span></h2>
      <p class="d" style="margin-top:10px">Need more than the free plan? Burn PRISM from your own wallet in <a class="lk" data-go="credits">Credits</a>. Each credit covers one API request or one MCP tool call after the free daily limit. Paying in ETH is planned and not live yet.</p>
@@ -305,7 +311,7 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:1
       <div>Drafts</div><div>ETH and token transfers, unsigned</div>
       <div>Never</div><div>signs, sends, approves or asks for keys</div>
       <div>Logged</div><div>every tool call, in your <a class="lk" data-go="audit">audit log</a> (UTC)</div>
-      <div>Limit</div><div>300 tool calls a day, reset 00:00 UTC</div>
+      <div>Limit</div><div><span id="mcpLim">300</span> tool calls a day, reset 00:00 UTC</div>
      </div>
      <p class="d" style="margin-top:14px">A draft is only a suggestion. Check the recipient and amount yourself, then sign in your own wallet.</p>
     </div>
@@ -422,6 +428,10 @@ const fmt=n=>Number(n||0).toLocaleString("en-US");
 let TOKEN=null,ADDR=null,SIGNER=null;
 try{const s=JSON.parse(localStorage.getItem("prism_console")||"null");if(s&&s.exp>Date.now()){TOKEN=s.token;ADDR=s.addr}}catch{}
 
+function drawTier(t){if(!t)return;const el=$("tTiers");if(!el)return;
+ el.innerHTML=t.tiers.map(x=>`<div class="tier${x.tier===t.tier?" on":""}"><small>${x.tier?"TIER "+x.tier:"FREE"}</small><b>${x.min?"From "+fmt(x.min)+" PRISM":"Any wallet"}</b><span>${fmt(x.apiPerDay)} API requests · ${fmt(x.mcpPerDay)} MCP calls a day</span></div>`).join("");
+ $("tNow").textContent=(t.balance==null?"Your tier: free · balance not read yet":`Your tier: ${t.tier?"Tier "+t.tier:"free"} · ${fmt(t.balance)} PRISM`)+(t.checked?` · checked ${t.checked.slice(11,16)} UTC`:"")+(t.stale?" · chain busy, showing last check":"");
+ if($("mcpLim"))$("mcpLim").textContent=fmt(t.mcpPerDay)}
 async function api(path,opt={}){
  const r=await fetch(API+path,{...opt,headers:{"content-type":"application/json",...(TOKEN?{authorization:"Bearer "+TOKEN}:{}),...(opt.headers||{})}});
  const d=await r.json().catch(()=>({}));
@@ -464,6 +474,7 @@ $("signin").onclick=()=>{
 $("wpick").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){$("wpick").hidden=true;signWith(WALLETS[+b.dataset.w].provider)}});
 function signOut(){TOKEN=null;ADDR=null;try{localStorage.removeItem("prism_console")}catch{};$("app").hidden=true;$("gate").hidden=false}
 $("out").onclick=signOut;
+$("tRef").onclick=async()=>{const b=$("tRef");b.disabled=true;b.textContent="Reading Robinhood Chain…";try{drawTier(await api("/api/console/tier/refresh",{method:"POST"}));b.textContent="Refresh balance"}catch(e){b.textContent=e.message.slice(0,60)}finally{setTimeout(()=>{b.disabled=false;b.textContent="Refresh balance"},4000)}};
 
 // nav
 function show(v){
@@ -485,7 +496,7 @@ async function load(v){
   if(v==="overview"){
    const [me,u]=await Promise.all([api("/api/console/me"),api("/api/console/usage")]);ME=me;
    $("mName").textContent=me.month;
-   $("sToday").textContent=fmt(me.today);$("sPerDay").textContent=me.perDay;$("sNote").textContent="Free daily allowance"+(me.credits?" · "+fmt(me.credits)+" credits left":"");
+   $("sToday").textContent=fmt(me.today);$("sPerDay").textContent=me.perDay;$("sNote").textContent="Free daily allowance"+(me.holder&&me.holder.tier?" · holder tier "+me.holder.tier:"")+(me.credits?" · "+fmt(me.credits)+" credits left":"");
    $("sMeter").style.width=Math.min(100,me.today/me.perDay*100)+"%";
    $("sMonth").textContent=fmt(me.monthRequests);
    $("sKeys").textContent=me.liveKeys;$("sMaxKeys").textContent=me.maxKeys;
@@ -510,12 +521,12 @@ async function load(v){
   }
   if(v==="limits"){
    const [me,m]=await Promise.all([api("/api/console/me"),api("/api/console/models")]);
-   $("lDay").textContent=me.perDay+" requests";$("lKeys").textContent=me.maxKeys;$("lTok").textContent=me.maxTokens+" tokens";$("lModels").textContent=m.models.length+" lower-cost models";
+   $("lDay").textContent=me.perDay+" requests";$("lMcp").textContent=fmt(me.mcpPerDay||300);drawTier(me.holder);$("lKeys").textContent=me.maxKeys;$("lTok").textContent=me.maxTokens+" tokens";$("lModels").textContent=m.models.length+" lower-cost models";
   }
   if(v==="credits"){await loadCredits()}
   if(v==="audit"){
    const d=await api("/api/console/audit");
-   const L={"account.created":"Account created","session.signed_in":"Signed in","key.created":"Key created","key.revoked":"Key revoked","credits.added":"Credits added","key.cap":"Key cap changed","mcp.call":"MCP tool call"};
+   const L={"account.created":"Account created","session.signed_in":"Signed in","key.created":"Key created","key.revoked":"Key revoked","credits.added":"Credits added","key.cap":"Key cap changed","tier.changed":"Holder tier changed","mcp.call":"MCP tool call"};
    $("aList").innerHTML=d.events.map(e=>`<tr><td class="m">${esc(utc(e.ts))}</td><td>${esc(L[e.action]||e.action)}</td><td class="m">${esc(e.detail||"–")}</td></tr>`).join("");
    $("aEmpty").hidden=d.events.length>0;
   }
