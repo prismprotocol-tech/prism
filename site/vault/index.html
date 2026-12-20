@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vault · PRISM</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060b;--ln:#1a2a3d;--ink:#e8f1fb;--mut:#8aa0b8;--soft:#b6c6d8;--ice:#7fe7ff;--mint:#7dffc4;--vio:#9d8cff;--r1:#ff5d73;--r2:#ffa35c}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(ellipse at 80% -10%,#15214a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#0b2430 0,transparent 50%),var(--bg);min-height:100vh}
+a{color:var(--ice);text-decoration:none}[hidden]{display:none!important}
+.w{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:rgba(4,6,11,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+nav .w{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px Unbounded;letter-spacing:.08em;color:var(--ink)}.logo svg{width:28px;height:28px}
+.net{font:600 11px 'JetBrains Mono';letter-spacing:.12em;padding:6px 10px;border-radius:99px;border:1px solid var(--ln);color:var(--mut);white-space:nowrap}
+.net.t{color:var(--r2);border-color:#6b4a2a}.net.m{color:var(--mint);border-color:#1f5a46}.nr{display:flex;gap:8px;align-items:center}.nl{color:var(--soft);font-size:14px;margin-right:6px}
+header{padding:56px 0 24px}.k{font:600 12px 'JetBrains Mono';letter-spacing:.2em;color:var(--ice)}
+h1{font:700 clamp(34px,5vw,56px)/1.04 Unbounded;letter-spacing:-.02em;margin:12px 0 14px}h1 em{font-style:normal;background:linear-gradient(90deg,var(--vio),var(--ice),var(--mint));-webkit-background-clip:text;color:transparent}
+.lead{color:var(--soft);max-width:680px;margin:0}
+.banner{margin:22px 0 0;border:1px solid #6b4a2a;background:rgba(255,163,92,.07);color:#ffe2c4;border-radius:14px;padding:12px 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;padding:22px 0 80px;align-items:start}
+.col{display:grid;gap:18px;min-width:0}
+.card{border:1px solid var(--ln);border-radius:22px;padding:24px;background:linear-gradient(160deg,rgba(20,28,46,.92),rgba(7,10,18,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.06);min-width:0}
+.card h2{font:600 19px Unbounded;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.card h2 .n{font:600 11px 'JetBrains Mono';color:#05070c;background:var(--ice);border-radius:7px;padding:4px 7px}
+.card.done h2 .n{background:var(--mint)}.card.lock{opacity:.5;pointer-events:none}
+.card p{color:var(--soft);margin:6px 0;font-size:15px}.mut{color:var(--mut)!important;font-size:14px}
+button,.btn{font:600 15px Inter;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:linear-gradient(135deg,var(--ice),var(--mint));color:#05070c}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--ln)}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+input[type=text],input[type=number],textarea{width:100%;background:#060a12;border:1px solid var(--ln);color:var(--ink);border-radius:12px;padding:12px 14px;font:15px 'JetBrains Mono'}
+textarea{min-height:88px;resize:vertical}label{display:block;font:600 12px 'JetBrains Mono';letter-spacing:.1em;color:var(--mut);margin:14px 0 6px;text-transform:uppercase}
+.words{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.words div{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font:14px 'JetBrains Mono';background:#060a12}.words span{color:var(--mut);margin-right:6px;font-size:11px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0;color:var(--soft);font-size:15px}.chk input{margin-top:4px;width:18px;height:18px;accent-color:var(--mint)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px;margin:10px 0}.kv dt{color:var(--mut)}.kv dd{margin:0;font-family:'JetBrains Mono';overflow-wrap:anywhere}
+.rev{border:1px solid var(--ln);border-radius:14px;padding:14px;margin-top:12px;background:#060a12}
+.ok{color:var(--mint)}.bad{color:#ff8a9a}.warn{color:var(--r2)}
+.msg{margin-top:10px;font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:#060a12;overflow-wrap:anywhere}
+.msg.ok{border-color:#1f5a46}.msg.bad{border-color:#6b2a35}
+.log{display:grid;gap:8px;max-height:420px;overflow:auto}.log div{font-size:13px;border-left:2px solid var(--ln);padding:4px 10px;color:var(--soft)}.log time{display:block;font:11px 'JetBrains Mono';color:var(--mut)}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}.stat div{border:1px solid var(--ln);border-radius:12px;padding:12px;background:#060a12}.stat small{display:block;font:600 10px 'JetBrains Mono';letter-spacing:.14em;color:var(--mut)}.stat b{font:600 18px Unbounded}
+.flow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}.flow div{border:1px solid var(--ln);border-radius:12px;padding:12px;background:#060a12;font-size:14px;color:var(--soft)}.flow b{display:block;color:var(--ink);font:600 14px Unbounded;margin-bottom:4px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.words{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.words{grid-template-columns:repeat(2,1fr)}.stat{grid-template-columns:1fr}}
+</style></head><body>
+<nav><div class="w"><a class="logo" href="/"><svg viewBox="0 0 32 32"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#ff5d73"/><stop offset=".5" stop-color="#7dffc4"/><stop offset="1" stop-color="#9d8cff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#f3f6fb" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#f3f6fb" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#sg)" stroke-width="1.4"/></svg>PRISM</a><span class="nr"><a href="/docs/#vault" class="nl">Guide</a><a class="net" id="netm" href="/vault/">MAINNET</a><a class="net" id="nett" href="/vault/?net=testnet">TESTNET</a></span></div></nav>
+<header><div class="w"><div class="k">VAULT · BETA</div><h1>A vault that needs<br><em>a second key.</em></h1>
+<p class="lead">Funds leave the vault only when your wallet sends the transaction <b>and</b> your vault key signs that exact action with ML-DSA-44, a quantum-resistant signature checked on chain. Every action has a deadline, a one-time number and a 24-hour limit.</p>
+<div class="banner" id="tnote"></div>
+</div></header>
+<main class="w"><div class="grid">
+<div class="col">
+ <section class="card" id="c1"><h2><span class="n">1</span>Connect your wallet</h2>
+  <p>Your wallet sends every transaction and pays the fee. PRISM never sees its key.</p>
+  <div class="row"><button id="bConnect">Connect wallet</button></div><div id="m1"></div></section>
+
+ <section class="card lock" id="c2"><h2><span class="n">2</span>Vault key</h2>
+  <p>The second key. It is made in this browser from 24 words and is kept only in this tab's memory. Close the tab and it is gone, so the words are the only backup.</p>
+  <div class="row"><button id="bNewKey">Create a new key</button><button class="sec" id="bRestore">Restore from 24 words</button></div>
+  <div id="newKey" hidden><div class="words" id="words"></div>
+   <label class="chk"><input type="checkbox" id="wrote"> I wrote these 24 words on paper, in order. I did not take a screenshot.</label>
+   <label for="wcheck" id="wq">Type word #</label><input type="text" id="wcheck" autocomplete="off" spellcheck="false">
+   <div class="row"><button id="bConfirmKey" disabled>Use this key</button></div></div>
+  <div id="restoreKey" hidden><label for="rwords">Your 24 words</label><textarea id="rwords" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="bDoRestore">Restore key</button></div></div>
+  <div id="m2"></div></section>
+
+ <section class="card lock" id="c3"><h2><span class="n">3</span>Your vault</h2>
+  <p>Create a new vault for this key, or open one you made before.</p>
+  <label for="lim">Daily ETH limit</label><input type="number" id="lim" value="0.005" min="0" step="0.001"><p class="mut">Most this vault can send in 24 hours. Beta cap on mainnet: 0.05 ETH. You can change it later, signed with the vault key.</p>
+  <div class="row"><button id="bPrepDeploy">Prepare new vault</button></div>
+  <label for="openAddr">Or open an existing vault</label><input type="text" id="openAddr" placeholder="0x…" spellcheck="false"><div class="row"><button class="sec" id="bOpen">Open vault</button></div>
+  <div id="rDeploy"></div><div id="m3"></div></section>
+
+ <section class="card lock" id="c4"><h2><span class="n">4</span>Add ETH</h2>
+  <p>A normal transfer from your wallet into the vault.</p>
+  <label for="depAmt">Amount (ETH)</label><input type="number" id="depAmt" value="0.002" min="0" step="0.001">
+  <div class="row"><button id="bPrepDep">Prepare</button></div><div id="rDep"></div><div id="m4"></div></section>
+
+ <section class="card lock" id="c5"><h2><span class="n">5</span>Withdraw</h2>
+  <p>Your vault key signs the exact recipient, amount and deadline. The vault checks that signature on chain before anything moves.</p>
+  <label for="wTo">To</label><input type="text" id="wTo" value="0x000000000000000000000000000000000000dEaD" spellcheck="false">
+  <label for="wAmt">Amount (ETH)</label><input type="number" id="wAmt" value="0.001" min="0" step="0.0005">
+  <div class="row"><button id="bPrepW">Prepare</button><button class="sec" id="bTamper">Try a tampered signature</button></div><div id="rW"></div><div id="m5"></div></section>
+</div>
+<div class="col">
+ <section class="card"><h2>Vault status</h2>
+  <div class="stat"><div><small>BALANCE</small><b id="sBal">–</b></div><div><small>LEFT TODAY</small><b id="sRem">–</b></div><div><small>DAILY LIMIT</small><b id="sLim">–</b></div><div><small>ACTIONS SIGNED</small><b id="sNonce">–</b></div></div>
+  <dl class="kv"><dt>Vault</dt><dd id="sAddr">–</dd><dt>Owner</dt><dd id="sOwn">–</dd><dt>Key</dt><dd id="sKey">–</dd></dl></section>
+ <section class="card"><h2>How a withdrawal is checked</h2>
+  <div class="flow"><div><b>Wallet</b>Only the owner wallet can send it.</div><div><b>Vault key</b>ML-DSA-44 signature over the exact action.</div><div><b>Deadline</b>A signature expires after 10 minutes.</div><div><b>Limit</b>No more than the daily limit in 24 hours.</div></div>
+  <p class="mut" style="margin-top:12px">Change the recipient or the amount after signing and the vault rejects it. A signature works once.</p></section>
+ <section class="card"><h2>Activity</h2><div class="log" id="log"><div class="mut">Nothing yet. Times are in UTC.</div></div></section>
+</div>
+</div></main>
+<script src="pq.min.js"></script><script src="vault-artifact.js"></script>
+<script>
+const {ml_dsa44,generateMnemonic,mnemonicToEntropy,validateMnemonic,wordlist,AbiCoder,Interface,keccak256,getAddress,isAddress,formatEther,parseEther,toBeHex}=window.PQ;
+const NETS={46630:{name:"Robinhood Chain Testnet",hex:"0xb626",rpc:"https://rpc.testnet.chain.robinhood.com",exp:"https://explorer.testnet.chain.robinhood.com",test:true},4663:{name:"Robinhood Chain",hex:"0x1237",rpc:"https://rpc.mainnet.chain.robinhood.com",exp:"https://robinhoodchain.blockscout.com",test:false}};
+const CHAIN=new URLSearchParams(location.search).get("net")==="testnet"?46630:4663;const N=NETS[CHAIN];
+const V=new Interface(VAULT_ART.abi),ABI=AbiCoder.defaultAbiCoder();const ZERO="0x0000000000000000000000000000000000000000",Z32="0x"+"00".repeat(32);
+const DOMAIN=keccak256(new TextEncoder().encode("PRISM_VAULT_V1"));
+const S={acct:null,sk:null,pk:null,keyHash:null,vault:null,limit:null,pending:null};
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const short=a=>a?a.slice(0,6)+"…"+a.slice(-4):"–";const eth=w=>{const s=formatEther(w);return (+s).toLocaleString("en-US",{maximumFractionDigits:6})+" ETH"};
+const utc=()=>new Date().toISOString().slice(0,19).replace("T"," ")+" UTC";
+function say(id,cls,html){$(id).innerHTML=`<div class="msg ${cls}">${html}</div>`}
+function log(html){const l=$("log");if(l.firstElementChild?.classList.contains("mut"))l.innerHTML="";const d=document.createElement("div");d.innerHTML=`<time>${utc()}</time>${html}`;l.prepend(d)}
+function unlock(...ids){ids.forEach(i=>$(i).classList.remove("lock"))}
+function done(id){$(id).classList.add("done")}
+if(N.test){$("nett").classList.add("t");$("tnote").innerHTML="<b>Testnet.</b> This page runs on Robinhood Chain Testnet with free test ETH. Nothing here has real value."}else{$("netm").classList.add("m");$("tnote").innerHTML="<b>Beta on Robinhood Chain.</b> New code: start with a small amount. The daily limit is capped at 0.05 ETH. Lose the 24 words and the funds in the vault cannot be moved. Want to practise first? <a href=\"/vault/?net=testnet\">Use testnet</a>."}
+async function rpc(method,params){const r=await fetch(N.rpc,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();if(j.error){const e=new Error(j.error.message||"RPC error");e.data=j.error.data;throw e}return j.result}
+const W=()=>window.ethereum||window.okxwallet;const Q=n=>"0x"+BigInt(n).toString(16);
+function reason(e){const d=e?.data?.data||e?.data||e?.info?.error?.data;if(typeof d==="string"&&d.startsWith("0x")&&d.length>=10){try{const p=V.parseError(d);if(p)return {BadSignature:"The vault key signature does not match this exact action.",NotOwner:"Only the owner wallet can do this.",Expired:"The signature passed its deadline.",BadKey:"This is not the vault's key.",OverLimit:"This is more than the vault allows in 24 hours.",TransferFailed:"The transfer to the recipient failed.",ZeroAddress:"The recipient is empty."}[p.name]||p.name}catch{}}return (e?.message||String(e)).slice(0,200)}
+async function vcall(fn,args=[]){return V.decodeFunctionResult(fn,await rpc("eth_call",[{to:S.vault,data:V.encodeFunctionData(fn,args)},"latest"]))}
+async function waitReceipt(h){for(let i=0;i<120;i++){const r=await rpc("eth_getTransactionReceipt",[h]);if(r)return r;await new Promise(r=>setTimeout(r,1500))}throw new Error("No receipt after 3 minutes")}
+const txLink=h=>`<a href="${N.exp}/tx/${h}" target="_blank" rel="noopener">${short(h)} ↗</a>`,adLink=a=>`<a href="${N.exp}/address/${a}" target="_blank" rel="noopener">${short(a)} ↗</a>`;
+
+/* 1. connect */
+$("bConnect").onclick=async()=>{try{if(!W())return say("m1","bad","No browser wallet found. Open this page in a browser with a wallet extension.");
+ const [a]=await W().request({method:"eth_requestAccounts"});
+ try{await W().request({method:"wallet_switchEthereumChain",params:[{chainId:N.hex}]})}catch(e){if(e.code===4902||/unrecognized|not added/i.test(e.message||""))await W().request({method:"wallet_addEthereumChain",params:[{chainId:N.hex,chainName:N.name,nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},rpcUrls:[N.rpc],blockExplorerUrls:[N.exp]}]});else throw e}
+ const cid=parseInt(await W().request({method:"eth_chainId"}),16);if(cid!==CHAIN)return say("m1","bad","Your wallet is not on "+esc(N.name)+". Switch the network and try again.");
+ S.acct=getAddress(a);const bal=BigInt(await rpc("eth_getBalance",[S.acct,"latest"]));
+ say("m1","ok",`Connected ${short(S.acct)} on ${esc(N.name)}. Wallet balance ${eth(bal)}.`);done("c1");unlock("c2");
+ W().on?.("accountsChanged",()=>location.reload());W().on?.("chainChanged",()=>location.reload());
+}catch(e){say("m1","bad",esc(reason(e)))}};
+
+/* 2. key */
+let pendingWords=null,checkIdx=0;
+function setKey(words){const ent=mnemonicToEntropy(words,wordlist);const k=ml_dsa44.keygen(ent);S.sk=k.secretKey;S.pk="0x"+[...k.publicKey].map(b=>b.toString(16).padStart(2,"0")).join("");S.keyHash=keccak256(S.pk);
+ $("sKey").textContent=short(S.keyHash);done("c2");unlock("c3");say("m2","ok","Vault key ready. Key fingerprint "+short(S.keyHash)+". It lives only in this tab.");log("Vault key loaded, fingerprint "+short(S.keyHash))}
+$("bNewKey").onclick=()=>{pendingWords=generateMnemonic(wordlist,256);const w=pendingWords.split(" ");$("words").innerHTML=w.map((x,i)=>`<div><span>${i+1}</span>${x}</div>`).join("");checkIdx=1+Math.floor(Math.random()*24);$("wq").textContent="Type word #"+checkIdx;$("newKey").hidden=false;$("restoreKey").hidden=true;$("wcheck").value="";$("wrote").checked=false;$("bConfirmKey").disabled=true};
+const chkReady=()=>{$("bConfirmKey").disabled=!($("wrote").checked&&$("wcheck").value.trim().toLowerCase()===pendingWords?.split(" ")[checkIdx-1])};$("wrote").onchange=chkReady;$("wcheck").oninput=chkReady;
+$("bConfirmKey").onclick=()=>{setKey(pendingWords);$("words").innerHTML="";$("newKey").hidden=true;pendingWords=null};
+$("bRestore").onclick=()=>{$("restoreKey").hidden=false;$("newKey").hidden=true};
+$("bDoRestore").onclick=()=>{const w=$("rwords").value.trim().toLowerCase().split(/\s+/).join(" ");if(w.split(" ").length!==24||!validateMnemonic(w,wordlist))return say("m2","bad","These are not 24 valid recovery words. Check spelling and order.");$("rwords").value="";$("restoreKey").hidden=true;setKey(w)};
+
+/* shared: prepare -> simulate -> review -> sign */
+async function prepTx(tx,box,title,lines,onDone){const B=$(box);B.innerHTML=`<div class="rev">Simulating on ${esc(N.name)}…</div>`;
+ try{const sim=await rpc("eth_call",[tx,"latest"]);const gas=BigInt(await rpc("eth_estimateGas",[tx]));const gp=BigInt(await rpc("eth_gasPrice",[]));const fee=gas*gp;
+  const id="ok"+Math.random().toString(36).slice(2);
+  B.innerHTML=`<div class="rev"><b>${esc(title)}</b><dl class="kv">${lines.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join("")}<dt>Simulation</dt><dd class="ok">passed</dd><dt>Network fee</dt><dd>~${eth(fee)} (${gas.toLocaleString("en-US")} gas)</dd></dl>
+   <label class="chk"><input type="checkbox" id="${id}"> I checked every line above.</label><div class="row"><button id="${id}b" disabled>Sign in wallet</button><button class="sec" id="${id}c">Cancel</button></div></div>`;
+  $(id).onchange=()=>$(id+"b").disabled=!$(id).checked;$(id+"c").onclick=()=>B.innerHTML="";
+  $(id+"b").onclick=async()=>{try{$(id+"b").disabled=true;const send={...tx,gas:Q(gas*12n/10n)};B.querySelector(".rev").insertAdjacentHTML("beforeend",`<p class="mut">Waiting for your wallet…</p>`);
+    const h=await W().request({method:"eth_sendTransaction",params:[send]});log(esc(title)+" sent "+txLink(h));B.querySelector(".rev").insertAdjacentHTML("beforeend",`<p class="mut">Sent ${txLink(h)}. Waiting for the receipt…</p>`);
+    const r=await waitReceipt(h);if(r.status!=="0x1")throw new Error("The transaction failed on chain.");B.innerHTML="";log(esc(title)+" confirmed "+txLink(h));await onDone(r,h)}
+   catch(e){B.querySelector(".rev")?.insertAdjacentHTML("beforeend",`<div class="msg bad">${esc(reason(e))}</div>`)}};
+ }catch(e){B.innerHTML=`<div class="msg bad">Simulation failed, nothing was sent: ${esc(reason(e))}</div>`}}
+
+/* 3. deploy / open */
+$("bPrepDeploy").onclick=()=>{let lim;try{lim=parseEther(String($("lim").value||"0"))}catch{return say("m3","bad","Enter a valid daily limit.")}
+ if(lim<=0n)return say("m3","bad","The daily limit must be more than 0.");if(!N.test&&lim>parseEther("0.05"))return say("m3","bad","During beta the daily limit is at most 0.05 ETH.");
+ const data=VAULT_ART.bytecode+ABI.encode(["bytes32","uint256"],[S.keyHash,lim]).slice(2);
+ prepTx({from:S.acct,data},"rDeploy","Create vault",[["Network",esc(N.name)],["Owner",short(S.acct)+" (you)"],["Vault key",short(S.keyHash)],["Daily limit",eth(lim)]],async r=>{await openVault(getAddress(r.contractAddress),true)})};
+$("bOpen").onclick=()=>{const a=$("openAddr").value.trim();if(!isAddress(a))return say("m3","bad","That is not a valid address.");openVault(getAddress(a),false)};
+async function openVault(addr,fresh){try{S.vault=addr;const code=await rpc("eth_getCode",[addr,"latest"]);if(code==="0x")throw new Error("No contract at this address on "+N.name+".");
+ const [own]=await vcall("owner"),[kh]=await vcall("keyHash");
+ if(getAddress(own)!==S.acct){S.vault=null;return say("m3","bad","This vault belongs to another wallet.")}
+ if(kh!==S.keyHash){S.vault=null;return say("m3","bad","Your vault key does not match this vault. Restore the right 24 words.")}
+ try{const L=JSON.parse(localStorage.getItem("prism.vaults")||"[]");if(!L.some(v=>v.a===addr&&v.c===CHAIN)){L.push({a:addr,c:CHAIN});localStorage.setItem("prism.vaults",JSON.stringify(L))}}catch{}
+ $("openAddr").value=addr;say("m3","ok",(fresh?"Vault created at ":"Opened vault ")+adLink(addr));done("c3");unlock("c4","c5");await refresh()}catch(e){say("m3","bad",esc(reason(e)))}}
+async function refresh(){if(!S.vault)return;const bal=BigInt(await rpc("eth_getBalance",[S.vault,"latest"]));const [rem]=await vcall("remaining",[ZERO]);const [lim]=await vcall("dailyLimit",[ZERO]);const [n]=await vcall("nonce");const [own]=await vcall("owner");
+ S.limit=lim;$("sBal").textContent=eth(bal);$("sRem").textContent=eth(rem);$("sLim").textContent=eth(lim);$("sNonce").textContent=n.toString();$("sAddr").innerHTML=adLink(S.vault);$("sOwn").textContent=short(own)}
+try{const L=JSON.parse(localStorage.getItem("prism.vaults")||"[]").filter(v=>v.c===CHAIN);if(L.length)$("openAddr").value=L[L.length-1].a}catch{}
+
+/* 4. deposit */
+$("bPrepDep").onclick=()=>{let v;try{v=parseEther(String($("depAmt").value||"0"))}catch{return say("m4","bad","Enter a valid amount.")}if(v<=0n)return say("m4","bad","Enter an amount above 0.");if(!N.test&&v>parseEther("0.1"))return say("m4","bad","During beta, add at most 0.1 ETH at a time.");
+ prepTx({from:S.acct,to:S.vault,value:Q(v)},"rDep","Add ETH to vault",[["From",short(S.acct)+" (you)"],["To",short(S.vault)+" (vault)"],["Amount",eth(v)]],async()=>{say("m4","ok","Added "+eth(v)+" to the vault.");await refresh()})};
+
+/* 5. withdraw */
+async function buildWithdraw(to,amt){const [n]=await vcall("nonce");const blk=await rpc("eth_getBlockByNumber",["latest",false]);const deadline=BigInt(blk.timestamp)+600n;
+ const local=keccak256(ABI.encode(["bytes32","uint256","address","uint8","address","address","uint256","bytes32","uint256","uint256"],[DOMAIN,BigInt(CHAIN),S.vault,1,ZERO,to,amt,Z32,deadline,n]));
+ const [onchain]=await vcall("digest",[1,ZERO,to,amt,Z32,deadline,n]);if(local!==onchain)throw new Error("The action fingerprint from the vault does not match the one built here. Stopping.");
+ const sig="0x"+[...ml_dsa44.sign(Uint8Array.from(local.slice(2).match(/../g).map(h=>parseInt(h,16))),S.sk)].map(b=>b.toString(16).padStart(2,"0")).join("");
+ return {deadline,n,sig,digest:local}}
+function readW(){const to=$("wTo").value.trim();if(!isAddress(to))throw new Error("Recipient is not a valid address.");let amt;try{amt=parseEther(String($("wAmt").value||"0"))}catch{throw new Error("Enter a valid amount.")}if(amt<=0n)throw new Error("Enter an amount above 0.");return {to:getAddress(to),amt}}
+$("bPrepW").onclick=async()=>{try{const {to,amt}=readW();$("rW").innerHTML=`<div class="rev">Signing with your vault key…</div>`;const b=await buildWithdraw(to,amt);
+ const data=V.encodeFunctionData("withdraw",[ZERO,to,amt,b.deadline,S.pk,b.sig]);
+ prepTx({from:S.acct,to:S.vault,data},"rW","Withdraw from vault",[["From",short(S.vault)+" (vault)"],["To",esc(to)],["Amount",eth(amt)],["Vault key",`signed ML-DSA-44 (${(b.sig.length-2)/2} bytes)`],["Valid until",new Date(Number(b.deadline)*1000).toISOString().slice(0,19).replace("T"," ")+" UTC"]],async()=>{say("m5","ok","Withdrew "+eth(amt)+" to "+short(to)+".");await refresh()})}
+ catch(e){$("rW").innerHTML="";say("m5","bad",esc(reason(e)))}};
+$("bTamper").onclick=async()=>{try{const {to,amt}=readW();const b=await buildWithdraw(to,amt);const tests=[["Amount raised by 1 wei after signing",V.encodeFunctionData("withdraw",[ZERO,to,amt+1n,b.deadline,S.pk,b.sig])],["Recipient changed after signing",V.encodeFunctionData("withdraw",[ZERO,"0x000000000000000000000000000000000000bEEF",amt,b.deadline,S.pk,b.sig])],["One bit of the signature flipped",(()=>{const s=b.sig.slice(0,600)+(parseInt(b.sig[600],16)^1).toString(16)+b.sig.slice(601);return V.encodeFunctionData("withdraw",[ZERO,to,amt,b.deadline,S.pk,s])})()]];
+ let out=[];for(const [label,data] of tests){try{await rpc("eth_call",[{from:S.acct,to:S.vault,data},"latest"]);out.push(`<dt>${label}</dt><dd class="bad">ACCEPTED (unexpected)</dd>`)}catch(e){out.push(`<dt>${label}</dt><dd class="ok">rejected · ${esc(reason(e))}</dd>`)}}
+ $("rW").innerHTML=`<div class="rev"><b>Tamper test (simulation only, nothing sent)</b><dl class="kv">${out.join("")}</dl></div>`;log("Tamper test run: "+out.filter(x=>x.includes('class="ok"')).length+" of 3 rejected")}catch(e){say("m5","bad",esc(reason(e)))}};
+</script></body></html>

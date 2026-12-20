@@ -21,6 +21,7 @@
   <a href="https://prismprotocol.tech">Website</a> ·
   <a href="https://prismprotocol.tech/app/">Open the app</a> ·
   <a href="https://prismprotocol.tech/docs/">Docs</a> ·
+  <a href="https://prismprotocol.tech/vault/">Vault</a> ·
   <a href="https://prismprotocol.tech/bridge/">Bridge</a> ·
   <a href="https://x.com/prismprotocolhq">X</a>
 </p>
@@ -44,8 +45,8 @@ Most wallet losses happen at the moment of signing: a look-alike address, an unl
 | **Lab** | Four short exercises with made-up data: drainer approvals, look-alike addresses, fake claims, recovery. No money involved. | Live |
 | **AI desk** | Pick a model and ask a question. Reply time is measured on your own question. | Live |
 | **Bridge** | Route, fee and arrival time first, live checks of the official contracts, then the official bridge. | Live |
-| **Docs** | Eleven short guides, step by step. | Live |
-| **Vaults** | A vault that only moves with a second, quantum-resistant key (ML-DSA) checked on chain. | Planned |
+| **Docs** | Twelve short guides, step by step. | Live |
+| **Vaults** | A vault that only moves with a second, quantum-resistant key (ML-DSA-44) checked on chain. | Live (beta) |
 
 ## How a send works
 
@@ -68,6 +69,36 @@ network fee  ~0.0000021 ETH
 look-alike   no match in your history
 [ ] I checked the full address
 ```
+
+## Vault (beta)
+
+A vault is a small contract that you deploy and own. Funds leave it only when **both** keys agree:
+
+1. your wallet sends the transaction, and
+2. your vault key signs that exact action with **ML-DSA-44** (FIPS 204), a quantum-resistant signature checked on chain.
+
+```mermaid
+flowchart LR
+  A[Withdraw: token,<br/>to, amount] --> B[Digest built in<br/>your browser]
+  B --> C[Vault key signs<br/>ML-DSA-44]
+  C --> D[Simulate on<br/>Robinhood Chain]
+  D -->|passes| E[Your wallet signs<br/>the transaction]
+  E --> F[Contract checks owner,<br/>deadline, key, signature,<br/>nonce, daily limit]
+```
+
+- The vault key comes from 24 words that you write on paper. It is only held in the open tab, never sent anywhere.
+- Every action has a nonce, a 10-minute deadline and a per-token 24-hour limit.
+- Each person deploys their own vault. There is no shared contract and no admin key.
+
+Measured on Robinhood Chain Testnet (one run, gas price 0.01 gwei):
+
+| Action | Gas | Fee |
+|---|---|---|
+| Withdraw with ML-DSA-44 check | 5,963,758 | 0.0000596 ETH |
+| Same transaction with a changed signature, amount or address | rejected | none |
+
+> [!WARNING]
+> Beta. The contract has not had a third-party review. In the app the daily limit is capped at 0.05 ETH and each deposit at 0.1 ETH. Lose the 24 words and the funds in the vault cannot be moved. Practise on testnet first: `/vault/?net=testnet`.
 
 ## Safety model
 
@@ -93,10 +124,14 @@ look-alike   no match in your history
 site/
   index.html        the website: home, products, lab, AI desk, how it works, bridge, docs
   app/index.html    the wallet app
+  vault/            the vault page (index.html, pq.min.js, vault-artifact.js)
+contracts/
+  PQVault.sol       the vault contract (Solidity 0.8.28)
+  vendor/           ML-DSA verifier library, MIT, with its license file
 assets/             logo and banner
 ```
 
-Each page is one self-contained HTML file. There is no build step and no package to install.
+Each page is one self-contained HTML file. There is no build step and no package to install. The vault page also loads two bundled scripts from its own folder.
 
 ## Run it locally
 
@@ -105,7 +140,7 @@ cd site
 python -m http.server 8080
 ```
 
-Then open `http://localhost:8080/` and `http://localhost:8080/app/`.
+Then open `http://localhost:8080/`, `http://localhost:8080/app/` and `http://localhost:8080/vault/?net=testnet`.
 
 ## Security
 
