@@ -70,7 +70,7 @@ textarea{min-height:88px;resize:vertical}label{display:block;font:600 12px 'JetB
    <p class="mut">Saves your 24 words in a file locked with a password, using AES-256-GCM and a key stretched with PBKDF2 (600,000 rounds). The file never leaves this browser unless you move it. Keep it apart from your paper words, and use a password you do not use anywhere else.</p>
    <label for="bpw1">Password, 12 characters or more</label><input type="password" id="bpw1" autocomplete="new-password">
    <label for="bpw2">Repeat password</label><input type="password" id="bpw2" autocomplete="new-password">
-   <div class="row"><button class="sec" id="bBackup" disabled>Download encrypted backup</button></div><div id="mb"></div></div></div></section>
+   <p class="mut" id="bpwHint" aria-live="polite">0 of 12 characters</p><div class="row"><button class="sec" id="bBackup" disabled>Download encrypted backup</button></div><div id="mb"></div></div></div></section>
 
  <section class="card lock" id="c3"><h2><span class="n">3</span>Your vault</h2>
   <p>Create a new vault for this key, or open one you made before.</p>
@@ -148,7 +148,7 @@ const BK_ITER=600000,te=new TextEncoder(),td=new TextDecoder();
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function bkKey(pw,salt,iter){const base=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:iter},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 const bkAad=kh=>te.encode("PRISM vault key backup v1|"+kh);
-const bkReady=()=>{const a=$("bpw1").value,b=$("bpw2").value;$("bBackup").disabled=!(S.words&&a.length>=12&&a===b)};$("bpw1").oninput=bkReady;$("bpw2").oninput=bkReady;
+const bkReady=()=>{const a=$("bpw1").value,b=$("bpw2").value,ok=S.words&&a.length>=12&&a===b;$("bBackup").disabled=!ok;$("bpwHint").textContent=a.length<12?a.length+" of 12 characters":!b?"Repeat the password":a!==b?"Passwords do not match":"Ready to download";$("bpwHint").style.color=ok?"var(--mint)":""};$("bpw1").oninput=bkReady;$("bpw2").oninput=bkReady;
 $("bBackup").onclick=async()=>{const pw=$("bpw1").value;if(!S.words||pw.length<12||pw!==$("bpw2").value)return;$("bBackup").disabled=true;say("mb","","Locking the file…");
  try{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await bkKey(pw,salt,BK_ITER);
   const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:bkAad(S.keyHash)},k,te.encode(S.words));
