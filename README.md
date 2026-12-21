@@ -175,6 +175,8 @@ curl https://prism-ai.prismprotocoltech.workers.dev/v1/limits \
 
 Credits are paid by burning PRISM: your own wallet sends it to `0x000000000000000000000000000000000000dEaD`. The Console checks your balance and simulates the burn before you sign, then reads the finished transaction on Robinhood Chain and adds credits to the signed-in account. Each transaction can be claimed once. Failed calls give the credit back. Burns cannot be undone.
 
+Credits can also be paid in ETH: choose **Pay ETH** in the Console and your wallet sends ETH to the PRISM credits address shown there, after the same balance check and simulation. The Console shows the ETH price per credit. Payments are read on Robinhood Chain and cannot be refunded.
+
 Each API key can have a daily credit cap, so a leaked key cannot spend more than that. The current price per credit is shown in the Console.
 
 The API server is not part of this repository.

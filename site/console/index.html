@@ -206,12 +206,11 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:1
        <li>MCP server for AI agents</li>
        <li>Chat completions, OpenAI and Anthropic formats</li>
        <li>Daily allowance per account</li>
-       <li>API credits paid by burning PRISM</li>
+       <li>API credits paid by burning PRISM or in ETH</li>
        <li>Daily credit cap per key</li>
        <li>Usage records and audit log</li>
       </ul></div>
       <div class="pl"><h3>Next <span class="badge b-plan">PLANNED</span></h3><ul>
-       <li>Credits paid in ETH</li>
        <li>Streaming replies</li>
       </ul></div>
      </div>
@@ -332,25 +331,26 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:1
   <!-- credits -->
   <section data-p="credits" hidden>
    <h1>Credits <span class="badge b-live">LIVE</span></h1>
-   <p class="sub">Burn PRISM from your own wallet to get API credits. One credit covers one API request or one MCP tool call after your free daily limit. If a call fails, the credit comes back.</p>
+   <p class="sub">Burn PRISM, or pay ETH, from your own wallet to get API credits. One credit covers one API request or one MCP tool call after your free daily limit. If a call fails, the credit comes back.</p>
    <div class="stats">
     <div class="stat"><div class="l">Credits left</div><div class="v" id="cBal">–</div><div class="n">Used only after the free limit</div></div>
     <div class="stat"><div class="l">Credits bought</div><div class="v" id="cBought">–</div><div class="n">All time</div></div>
     <div class="stat"><div class="l">Credits used</div><div class="v" id="cUsed">–</div><div class="n">All time</div></div>
-    <div class="stat"><div class="l">Price</div><div class="v"><span id="cPrice">–</span> <small>PRISM</small></div><div class="n">burned per credit</div></div>
+    <div class="stat"><div class="l">Price</div><div class="v"><span id="cPrice">–</span> <small>PRISM</small></div><div class="n" id="cPriceN">burned per credit</div></div>
    </div>
    <div class="grid2">
     <div class="card">
-     <h2>Get credits</h2><div class="d">Your wallet signs. PRISM never holds your keys or your tokens.</div>
+     <h2>Get credits</h2><div class="d">Your wallet signs. PRISM never holds your keys.</div>
+     <div class="tabs" id="cPay" hidden style="margin-top:14px"><button data-m="prism" class="on">Burn PRISM</button><button data-m="eth">Pay ETH</button></div>
      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px">
       <input type="text" id="cN" inputmode="numeric" value="10" aria-label="Credits to get" style="max-width:160px">
-      <span style="color:var(--mut)">credits =</span> <b class="mono" id="cCost">–</b> <span style="color:var(--mut)">PRISM burned</span>
+      <span style="color:var(--mut)">credits =</span> <b class="mono" id="cCost">–</b> <span style="color:var(--mut)" id="cUnit">PRISM burned</span>
      </div>
      <div class="tabs" id="cPre"><button data-n="10">10</button><button data-n="50">50</button><button data-n="100">100</button><button data-n="500">500</button></div>
      <button class="btn" id="cCheck" type="button" style="margin-top:16px">Check first</button>
      <div id="cReview" hidden style="margin-top:16px;border:1px solid var(--ln2);border-radius:14px;padding:16px">
       <div class="kv" style="margin-top:0" id="cKv"></div>
-      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--soft)"><input type="checkbox" id="cOk" style="margin-top:3px"> I understand burned PRISM goes to the burn address and cannot be recovered.</label>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--soft)"><input type="checkbox" id="cOk" style="margin-top:3px"> <span id="cOkT">I understand burned PRISM goes to the burn address and cannot be recovered.</span></label>
       <button class="btn" id="cSign" type="button" style="margin-top:14px" disabled>Sign in my wallet</button>
      </div>
      <div class="msg" id="cMsg"></div>
@@ -360,20 +360,21 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:1
      <div class="kv tx" style="margin-top:12px">
       <div>Check</div><div>PRISM reads your balance and simulates the burn before you sign</div>
       <div>Burn</div><div>your wallet sends PRISM to <span class="mono" id="cBurn">0x0000…dEaD</span>. Nobody holds it</div>
+      <div id="cEthK" hidden>ETH</div><div id="cEthV" hidden>or your wallet pays ETH to <span class="mono" id="cPayTo">–</span>, the PRISM credits address</div>
       <div>Read</div><div>the Console reads the transaction on Robinhood Chain</div>
       <div>Credit</div><div>credits go to the account you are signed in with</div>
-      <div>Refund</div><div>failed calls give the credit back. Burns cannot be undone</div>
+      <div>Refund</div><div>failed calls give the credit back. Burns and payments cannot be undone</div>
       <div>Cap</div><div>set a daily credit cap on each <a class="lk" data-go="keys">API key</a></div>
      </div>
-     <h2 style="margin-top:22px">Claim a burn</h2>
+     <h2 style="margin-top:22px">Claim a burn or payment</h2>
      <div class="d">Closed the page before your credits showed up? Paste the transaction hash.</div>
      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><input type="text" id="cTx" placeholder="0x…" aria-label="Transaction hash"><button class="btn2" id="cClaim" type="button">Claim</button></div>
      <div class="msg" id="cMsg2"></div>
     </div>
    </div>
    <div class="card" style="margin-top:14px">
-    <h2>History</h2><div class="d">Burns added to your account. Times in UTC.</div>
-    <div class="tw"><table><thead><tr><th>Added (UTC)</th><th>PRISM burned</th><th>Credits</th><th>Transaction</th></tr></thead><tbody id="cList"></tbody></table></div>
+    <h2>History</h2><div class="d">Burns and payments added to your account. Times in UTC.</div>
+    <div class="tw"><table><thead><tr><th>Added (UTC)</th><th>Paid</th><th>Credits</th><th>Transaction</th></tr></thead><tbody id="cList"></tbody></table></div>
     <div class="empty" id="cEmpty" hidden>No credits yet.</div>
    </div>
   </section>
@@ -697,18 +698,23 @@ $("mcpUrl").textContent=MCP;mcode();
 
 // credits: burn PRISM from the user's own wallet, then the worker reads the receipt
 const BURN="0x000000000000000000000000000000000000dEaD",EXPL="https://robinhoodchain.blockscout.com",CHAIN="0x1237";
-let CR={price:10},PEND=null;
+let CR={price:10},PEND=null,PAY="prism";
 const toWei=n=>BigInt(n)*BigInt(CR.price)*10n**18n;
 const fmtP=w=>{const s=(w/10n**18n).toString();return s.replace(/\B(?=(\d{3})+(?!\d))/g,",")};
 const cN=()=>{const v=$("cN").value.trim();return /^\d{1,6}$/.test(v)&&+v>0?+v:0};
-function cCost(){const n=cN();$("cCost").textContent=n?fmtP(toWei(n)):"–";$("cReview").hidden=true;PEND=null}
+const ethWei=n=>BigInt(n)*BigInt(CR.eth.wei);
+const fmtE=w=>{const s=w.toString().padStart(19,"0"),i=s.slice(0,-18),f=s.slice(-18).replace(/0+$/,"");return i.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(f?"."+f:"")};
+function cCost(){const n=cN(),e=PAY==="eth"&&CR.eth;$("cCost").textContent=n?(e?fmtE(ethWei(n)):fmtP(toWei(n))):"–";$("cUnit").textContent=e?"ETH paid":"PRISM burned";$("cReview").hidden=true;PEND=null}
+$("cPay").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;PAY=b.dataset.m;document.querySelectorAll("#cPay button").forEach(x=>x.classList.toggle("on",x===b));cm("");cCost()};
 $("cN").oninput=cCost;
 $("cPre").onclick=e=>{const b=e.target.closest("[data-n]");if(b){$("cN").value=b.dataset.n;cCost()}};
 async function loadCredits(){
  CR=await api("/api/console/credits");
  $("cBal").textContent=fmt(CR.balance);$("cBought").textContent=fmt(CR.bought);$("cUsed").textContent=fmt(CR.used);$("cPrice").textContent=fmt(CR.price);
- $("cBurn").textContent=short(BURN);cCost();
- $("cList").innerHTML=CR.payments.map(p=>`<tr><td class="m">${esc(utc(p.claimed))}</td><td class="m">${esc(Number(p.amount).toLocaleString("en-US"))}</td><td class="m">+${fmt(p.credits)}</td><td class="m"><a class="lk" href="${EXPL}/tx/${esc(p.tx)}" target="_blank" rel="noopener">${esc(short(p.tx))} ↗</a></td></tr>`).join("");
+ $("cBurn").textContent=short(BURN);
+ const e=!!CR.eth;$("cPay").hidden=!e;$("cEthK").hidden=!e;$("cEthV").hidden=!e;if(e){$("cPayTo").textContent=short(CR.eth.payTo);$("cPriceN").textContent="burned per credit, or "+CR.eth.price+" ETH"}else{PAY="prism";$("cPriceN").textContent="burned per credit"}
+ cCost();
+ $("cList").innerHTML=CR.payments.map(p=>`<tr><td class="m">${esc(utc(p.claimed))}</td><td class="m">${esc(p.asset==="ETH"?p.amount+" ETH":Number(p.amount).toLocaleString("en-US")+" PRISM")}</td><td class="m">+${fmt(p.credits)}</td><td class="m"><a class="lk" href="${EXPL}/tx/${esc(p.tx)}" target="_blank" rel="noopener">${esc(short(p.tx))} ↗</a></td></tr>`).join("");
  $("cEmpty").hidden=CR.payments.length>0;
 }
 async function wallet(){
@@ -733,6 +739,19 @@ $("cCheck").onclick=async()=>{
  $("cCheck").disabled=true;$("cReview").hidden=true;PEND=null;cm("Checking with your wallet…");
  try{
   const p=await wallet();await onChain(p);
+  if(PAY==="eth"&&CR.eth){
+   const val=ethWei(n),to=CR.eth.payTo,bal=BigInt(await p.request({method:"eth_getBalance",params:[ADDR,"latest"]})||"0x0");
+   const tx={from:ADDR,to,value:"0x"+val.toString(16)};
+   if(bal<val)throw new Error("Not enough ETH. You have "+fmtE(bal)+" ETH and this needs "+fmtE(val)+" ETH plus the network fee.");
+   await p.request({method:"eth_call",params:[tx,"latest"]});
+   const gas=BigInt(await p.request({method:"eth_estimateGas",params:[tx]})),gp=BigInt(await p.request({method:"eth_gasPrice",params:[]})||"0x0");
+   if(bal<val+gas*gp)throw new Error("Not enough ETH for the payment plus the network fee.");
+   PEND={tx:{...tx,gas:"0x"+(gas*12n/10n).toString(16)},n,wei:val};
+   $("cKv").innerHTML=`<div>You pay</div><div>${fmtE(val)} ETH</div><div>Sent to</div><div>${short(to)} (PRISM credits address)</div><div>You get</div><div>${fmt(n)} credits</div><div>Simulation</div><div class="ok">passed · gas ${gas}</div><div>Network fee</div><div>~${fmtE(gas*gp)} ETH</div><div>Network</div><div>Robinhood Chain 4663</div>`;
+   $("cOkT").textContent="I understand this ETH payment buys API credits and cannot be refunded.";
+   $("cOk").checked=false;$("cSign").disabled=true;$("cReview").hidden=false;cm("");$("cCheck").disabled=false;return;
+  }
+  $("cOkT").textContent="I understand burned PRISM goes to the burn address and cannot be recovered.";
   const wei=toWei(n),data="0xa9059cbb"+a64(BURN)+w64(wei);
   const bal=BigInt(await p.request({method:"eth_call",params:[{to:PCA,data:"0x70a08231"+a64(ADDR)},"latest"]})||"0x0");
   if(bal<wei)throw new Error("Not enough PRISM. You have "+fmtP(bal)+" PRISM and this needs "+fmtP(wei)+".");
