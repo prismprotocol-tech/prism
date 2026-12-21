@@ -156,7 +156,7 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:1
 <div class="app" id="app" hidden>
  <aside>
   <a class="brand" href="/"><svg viewBox="0 0 32 32"><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#f3f6fb" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#f3f6fb" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#sg)" stroke-width="1.4"/></svg>PRISM <span class="chip">console</span></a>
-  <div class="acct"><div class="k">Signed in as</div><div class="a" id="aAddr">…</div><div class="s"><span class="dot"></span>Free plan</div></div>
+  <div class="acct"><div class="k">Signed in as</div><div class="a" id="aAddr">…</div><div class="s"><span class="dot"></span><span id="aPlan">Free plan</span></div></div>
   <nav class="nav" id="nav">
    <button data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11 12 4l9 7v9H3z"/></svg>Overview</button>
    <button data-v="keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></svg>API keys</button>
@@ -406,6 +406,7 @@ pre{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:1
     <div class="kv">
      <div>POST /v1/chat/completions</div><div>OpenAI format · Authorization: Bearer</div>
      <div>POST /v1/messages</div><div>Anthropic format · x-api-key or Bearer</div>
+     <div>GET /v1/limits</div><div>your holder tier and what is left today · not counted</div>
      <div>401 · authentication_error</div><div>missing, wrong or revoked key</div>
      <div>400 · invalid_request_error</div><div>bad JSON, unknown model, streaming</div>
      <div>429 · rate_limit_error</div><div>daily limit reached</div>
@@ -428,7 +429,7 @@ const fmt=n=>Number(n||0).toLocaleString("en-US");
 let TOKEN=null,ADDR=null,SIGNER=null;
 try{const s=JSON.parse(localStorage.getItem("prism_console")||"null");if(s&&s.exp>Date.now()){TOKEN=s.token;ADDR=s.addr}}catch{}
 
-function drawTier(t){if(!t)return;const el=$("tTiers");if(!el)return;
+function drawTier(t){if(!t)return;{const ap=$("aPlan");if(ap)ap.textContent=t.tier?"Holder tier "+t.tier:"Free plan";}const el=$("tTiers");if(!el)return;
  el.innerHTML=t.tiers.map(x=>`<div class="tier${x.tier===t.tier?" on":""}"><small>${x.tier?"TIER "+x.tier:"FREE"}</small><b>${x.min?"From "+fmt(x.min)+" PRISM":"Any wallet"}</b><span>${fmt(x.apiPerDay)} API requests · ${fmt(x.mcpPerDay)} MCP calls a day</span></div>`).join("");
  $("tNow").textContent=(t.balance==null?"Your tier: free · balance not read yet":`Your tier: ${t.tier?"Tier "+t.tier:"free"} · ${fmt(t.balance)} PRISM`)+(t.checked?` · checked ${t.checked.slice(11,16)} UTC`:"")+(t.stale?" · chain busy, showing last check":"");
  if($("mcpLim"))$("mcpLim").textContent=fmt(t.mcpPerDay)}
@@ -494,7 +495,7 @@ let ME=null;
 async function load(v){
  try{
   if(v==="overview"){
-   const [me,u]=await Promise.all([api("/api/console/me"),api("/api/console/usage")]);ME=me;
+   const [me,u]=await Promise.all([api("/api/console/me"),api("/api/console/usage")]);ME=me;drawTier(me.holder);
    $("mName").textContent=me.month;
    $("sToday").textContent=fmt(me.today);$("sPerDay").textContent=me.perDay;$("sNote").textContent="Free daily allowance"+(me.holder&&me.holder.tier?" · holder tier "+me.holder.tier:"")+(me.credits?" · "+fmt(me.credits)+" credits left":"");
    $("sMeter").style.width=Math.min(100,me.today/me.perDay*100)+"%";

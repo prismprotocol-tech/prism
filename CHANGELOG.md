@@ -5,6 +5,9 @@ Dates are in UTC.
 ## 2026-12-21
 
 ### Added
+- `GET /v1/limits`: read your holder tier, what is left today and your credits with an API key. It does not count as a request.
+- Docs section "Holder tiers".
+- Console sidebar shows your holder tier instead of always saying "Free plan".
 - **"What is live today"** table on the home and products pages, the same list as this README.
 - Products page now covers all 13 features, including Console, Developer API, MCP for agents, API credits and Models & Trust.
 
@@ -16,6 +19,7 @@ Dates are in UTC.
 - Console sign-in now uses the private Robinhood Chain RPC when it is set, with the public RPC as a fallback.
 
 ### Fixed
+- Docs pages no longer run wider than a phone screen.
 - On phones, the products menu now scrolls to the product you are viewing.
 
 ## 2026-12-20

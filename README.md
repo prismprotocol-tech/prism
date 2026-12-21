@@ -128,6 +128,7 @@ Sign in to the [Console](https://prismprotocol.tech/console/) with your wallet (
 | Chat, OpenAI format | `POST /v1/chat/completions` |
 | Chat, Anthropic format | `POST /v1/messages` |
 | Models | `GET /v1/models` or [the models page](https://prismprotocol.tech/models/) |
+| Your limits | `GET /v1/limits`: holder tier, balance read, what is left today, credits. Not counted as a request |
 | MCP server | `https://prism-ai.prismprotocoltech.workers.dev/mcp` |
 | Auth | `Authorization: Bearer prism_...` (or `x-api-key` for the Anthropic format) |
 
@@ -165,6 +166,11 @@ The server never signs, sends or approves anything. Every tool call is logged in
 | Reset | 00:00 UTC | 00:00 UTC | 00:00 UTC | 00:00 UTC |
 
 Holder tiers use the PRISM balance of the wallet you sign in with, read on Robinhood Chain at sign-in, at most once an hour after that, or when you press Refresh. Nothing is locked or sent.
+
+```bash
+curl https://prism-ai.prismprotocoltech.workers.dev/v1/limits \
+  -H "Authorization: Bearer $PRISM_API_KEY"
+```
 
 Credits are paid by burning PRISM: your own wallet sends it to `0x000000000000000000000000000000000000dEaD`. The Console checks your balance and simulates the burn before you sign, then reads the finished transaction on Robinhood Chain and adds credits to the signed-in account. Each transaction can be claimed once. Failed calls give the credit back. Burns cannot be undone.
 
