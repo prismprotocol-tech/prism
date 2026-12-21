@@ -5,6 +5,8 @@ Dates are in UTC.
 ## 2026-12-21
 
 ### Added
+- Console: **Sign in with PRISM wallet**. The PRISM app opens in a small window on the same site; you unlock your wallet there and confirm every signature and transaction in it. Buying credits works the same way.
+- App: message signing now shows the full message before you confirm.
 - Vault: optional encrypted backup file for the vault key. Your 24 words, locked in the browser with a password (AES-256-GCM, PBKDF2-SHA256, 600,000 rounds), and a matching "Restore from backup file". The file never leaves the browser unless you move it.
 - `GET /v1/limits`: read your holder tier, what is left today and your credits with an API key. It does not count as a request.
 - Docs section "Holder tiers".

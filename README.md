@@ -121,7 +121,7 @@ They compile the contract and run 23 checks in a local EVM with real ML-DSA-44 s
 
 ## For developers
 
-Sign in to the [Console](https://prismprotocol.tech/console/) with your wallet (a free message signature, not a transaction) and create an API key. PRISM keeps only a SHA-256 hash of each key.
+Sign in to the [Console](https://prismprotocol.tech/console/) with a browser wallet or with the wallet you made in the PRISM app (a free message signature, not a transaction) and create an API key. With **Sign in with PRISM wallet**, the app opens in a small window on the same site, and every signature and transaction is confirmed there. PRISM keeps only a SHA-256 hash of each key.
 
 | | |
 |---|---|

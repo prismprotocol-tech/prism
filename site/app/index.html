@@ -124,6 +124,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px rgba(0,0,0,.35);trans
 .card{background:linear-gradient(165deg,rgba(22,32,52,.92),rgba(8,12,20,.92))}
 @media(max-width:900px){.s1{width:80vw;height:40vh;right:-30vw}.s2{width:60vw;height:30vh;left:-25vw}.s3{display:none}.tilt3{transform:rotateX(10deg) scale(.98)}}
 @media(prefers-reduced-motion:reduce){.tilt3{transform:none}}
+.bridge{position:sticky;top:0;z-index:50;background:#0d1a17;border-bottom:1px solid #1f3d33;color:#cfeee2;font-size:14px;line-height:1.45;padding:10px 16px}.bridge b{color:#7dffc4}
+.sigmsg{white-space:pre-wrap;word-break:break-word;background:#060a12;border:1px solid #1c2333;border-radius:10px;padding:10px 12px;font:12.5px 'JetBrains Mono',monospace;color:#c9d1de;max-height:220px;overflow:auto;margin-top:10px}
 </style></head><body>
 <div class="space" id="space"><div class="slab s1" data-z="1"></div><div class="slab s2" data-z="-1"></div><div class="slab s3" data-z=".6"></div><div class="floor"></div></div><canvas id="bg"></canvas><div class="tickA"><div class="tka" id="tka"></div></div>
 <div class="mob"><a class="logo" href="/" style="margin:0">PRISM</a><button id="mnu">Menu</button></div>
@@ -169,7 +171,8 @@ const LP={isPrism:true,on(e,f){(LIS[e]=LIS[e]||[]).push(f)},removeListener(e,f){
   if(method==='wallet_switchEthereumChain'||method==='wallet_addEthereumChain')return null;
   if(method==='eth_sendTransaction'){const t=params[0];const ok=await confirmTx(t);if(!ok)throw Object.assign(new Error('You rejected the request.'),{code:4001});
    const h=await wc().sendTransaction({account:S.acct,to:t.to,data:t.data,value:t.value?BigInt(t.value):0n,gas:t.gas?BigInt(t.gas):undefined});act(h,'Swap / contract call');return h}
-  if(method==='personal_sign'){const m=params[0];if(!await ask('Sign a message','<p class="sub">A page asks your PRISM wallet to sign a message. Signing a message cannot move funds by itself.</p>'))throw Object.assign(new Error('Rejected'),{code:4001});return S.acct.signMessage({message:{raw:m}})}
+  if(method==='personal_sign'){const m=params[0];let txt='';try{txt=/^0x([0-9a-fA-F]{2})*$/.test(m)?td.decode(Uint8Array.from(m.slice(2).match(/../g)||[],h=>parseInt(h,16))):String(m)}catch{txt=String(m)}
+   if(!await ask('Sign a message','<p class="sub">A page asks your PRISM wallet to sign this message. Signing a message cannot move funds by itself.</p><pre class="sigmsg">'+esc(txt.slice(0,800))+'</pre>'))throw Object.assign(new Error('Rejected'),{code:4001});return S.acct.signMessage({message:{raw:m}})}
   return pc.request({method,params})}};
 const emit=(e,v)=>(LIS[e]||[]).forEach(f=>{try{f(v)}catch{}});
 Object.defineProperty(window,'prismWallet',{get:()=>S.mode==='local'?LP:window.ethereum,configurable:true});
@@ -337,6 +340,23 @@ function tickA(){const g=LV.gas==null?'…':(LV.gas<0.01?LV.gas.toFixed(4):LV.ga
 
 go(location.hash.slice(1)||'home');
 window.__prism={S};
+
+/* ---- bridge: lets prismprotocol.tech/console use this wallet in a small window ---- */
+if(new URLSearchParams(location.search).get('bridge')==='console'&&window.opener){
+ const OK=['eth_requestAccounts','eth_accounts','eth_chainId','personal_sign','eth_sendTransaction','wallet_switchEthereumChain'];
+ const post=m=>{try{window.opener.postMessage(m,location.origin)}catch{}};
+ const ban=document.createElement('div');ban.className='bridge';document.body.prepend(ban);
+ let last=null;const tick=()=>{const on=S.mode==='local'&&S.acct?S.addr:null;
+  ban.innerHTML=on?'<b>Connected to PRISM Console</b> as '+esc(short(on))+'. Keep this window open while you use the Console. Every signature asks you first.':(S.mode==='ext'?'<b>PRISM Console</b> needs a wallet saved in this app. Lock the extension wallet, then unlock or create a PRISM wallet.':'<b>PRISM Console</b> is asking to use your PRISM wallet. Unlock it, or create one, to continue.');
+  if(on!==last){last=on;post(on?{type:'prism-bridge-ready',address:on}:{type:'prism-bridge-locked'})}};
+ setInterval(tick,500);tick();
+ window.addEventListener('message',async e=>{if(e.origin!==location.origin||e.source!==window.opener)return;const d=e.data;if(!d||d.type!=='prism-bridge-req'||typeof d.id!=='string')return;
+  const reply=x=>post({type:'prism-bridge-res',id:d.id,...x});
+  if(!(S.mode==='local'&&S.acct))return reply({error:{message:'Unlock your PRISM wallet first.',code:4100}});
+  if(!OK.includes(d.method))return reply({error:{message:'This request is not supported.',code:4200}});
+  try{window.focus();reply({result:await LP.request({method:d.method,params:Array.isArray(d.params)?d.params:[]})})}catch(err){reply({error:{message:err.shortMessage||err.message||'Request failed.',code:err.code||-32603}})}});
+ window.addEventListener('beforeunload',()=>post({type:'prism-bridge-locked'}));
+}
 </script>
 <script type="module">
 /* PRISM · Swap. Uniswap v3 on Robinhood Chain mainnet (4663).
