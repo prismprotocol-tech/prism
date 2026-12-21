@@ -23,6 +23,7 @@
   <a href="https://prismprotocol.tech/app/">Open the app</a> ·
   <a href="https://prismprotocol.tech/docs/">Docs</a> ·
   <a href="https://prismprotocol.tech/vault/">Vault</a> ·
+  <a href="https://prismprotocol.tech/onebit/">One Bit</a> ·
   <a href="https://prismprotocol.tech/console/">Console</a> ·
   <a href="https://prismprotocol.tech/models/">Models</a> ·
   <a href="https://prismprotocol.tech/trust/">Trust</a> ·
@@ -51,6 +52,7 @@ Most wallet losses happen at the moment of signing: a look-alike address, an unl
 | **Bridge** | Route, fee and arrival time first, live checks of the official contracts, then the official bridge. | Live |
 | **Docs** | Fifteen short guides, step by step. | Live |
 | **Vaults** | A vault that only moves with a second, quantum-resistant key (ML-DSA-44) checked on chain. | Live, small limits |
+| **One Bit** | Flip one bit of a real ML-DSA-44 signature in your browser and watch the check fail. | Live |
 | **Console** | Sign in with your wallet, create API keys, see usage and an audit log in UTC. | Live |
 | **Developer API** | Chat models in the OpenAI and Anthropic formats. Free daily allowance. | Live |
 | **MCP for agents** | One server URL with read-only Robinhood Chain tools and unsigned transfer drafts. | Live |

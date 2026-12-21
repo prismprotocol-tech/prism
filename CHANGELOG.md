@@ -5,6 +5,7 @@ Dates are in UTC.
 ## 2026-12-21
 
 ### Added
+- **One Bit** (`/onebit/`): your browser makes a fresh ML-DSA-44 key, signs a payment message, and lets you flip any single bit of the message, signature or public key to watch the check refuse it. Nothing is sent anywhere.
 - Credits paid in ETH: **Pay ETH** in the Console sends ETH from your own wallet to the PRISM credits address, after a balance check and a simulation. The worker reads the payment on Robinhood Chain and adds credits. History shows burns and payments together.
 - Console: **Sign in with PRISM wallet**. The PRISM app opens in a small window on the same site; you unlock your wallet there and confirm every signature and transaction in it. Buying credits works the same way.
 - App: message signing now shows the full message before you confirm.
