@@ -96,6 +96,7 @@ flowchart LR
 ```
 
 - The vault key comes from 24 words that you write on paper. It is only held in the open tab, never sent anywhere.
+- Optional: download an encrypted backup file of the 24 words. It is locked in your browser with a password of 12+ characters (AES-256-GCM, key from PBKDF2-SHA256 with 600,000 rounds) and restored with the same password. Keep the paper words too.
 - Every action has a nonce, a 10-minute deadline and a per-token 24-hour limit.
 - Each person deploys their own vault. There is no shared contract and no admin key.
 
@@ -116,7 +117,7 @@ npm test
 They compile the contract and run 23 checks in a local EVM with real ML-DSA-44 signatures: a valid withdrawal, replay, wrong wallet, changed recipient or amount, wrong key, one flipped bit, expired deadline, the 24-hour limit, tokens and key rotation.
 
 > [!WARNING]
-> Start small. In the app the daily limit is capped at 0.05 ETH and each deposit at 0.1 ETH. Lose the 24 words and the funds in the vault cannot be moved. Practise on testnet first: `/vault/?net=testnet`.
+> Start small. In the app the daily limit is capped at 0.05 ETH and each deposit at 0.1 ETH. Lose the 24 words (and your backup file) and the funds in the vault cannot be moved. Practise on testnet first: `/vault/?net=testnet`.
 
 ## For developers
 

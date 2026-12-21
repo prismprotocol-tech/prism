@@ -5,6 +5,7 @@ Dates are in UTC.
 ## 2026-12-21
 
 ### Added
+- Vault: optional encrypted backup file for the vault key. Your 24 words, locked in the browser with a password (AES-256-GCM, PBKDF2-SHA256, 600,000 rounds), and a matching "Restore from backup file". The file never leaves the browser unless you move it.
 - `GET /v1/limits`: read your holder tier, what is left today and your credits with an API key. It does not count as a request.
 - Docs section "Holder tiers".
 - Console sidebar shows your holder tier instead of always saying "Free plan".

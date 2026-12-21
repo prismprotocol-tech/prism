@@ -25,6 +25,8 @@ h1{font:700 clamp(34px,5vw,56px)/1.04 Unbounded;letter-spacing:-.02em;margin:12p
 .card p{color:var(--soft);margin:6px 0;font-size:15px}.mut{color:var(--mut)!important;font-size:14px}
 button,.btn{font:600 15px Inter;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:linear-gradient(135deg,var(--ice),var(--mint));color:#05070c}
 button.sec{background:transparent;color:var(--ink);border:1px solid var(--ln)}button:disabled{opacity:.4;cursor:not-allowed}
+.bk{margin-top:16px;border:1px dashed var(--ln);border-radius:14px;padding:14px 16px}.bk b{font:600 15px Unbounded;color:var(--ink)}.bk .tag{font:500 11px 'JetBrains Mono';color:var(--mut);border:1px solid var(--ln);border-radius:20px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+input[type=password],input[type=file]{width:100%;background:#060a12;border:1px solid var(--ln);color:var(--ink);border-radius:12px;padding:12px 14px;font:15px 'JetBrains Mono'}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 input[type=text],input[type=number],textarea{width:100%;background:#060a12;border:1px solid var(--ln);color:var(--ink);border-radius:12px;padding:12px 14px;font:15px 'JetBrains Mono'}
 textarea{min-height:88px;resize:vertical}label{display:block;font:600 12px 'JetBrains Mono';letter-spacing:.1em;color:var(--mut);margin:14px 0 6px;text-transform:uppercase}
@@ -53,14 +55,22 @@ textarea{min-height:88px;resize:vertical}label{display:block;font:600 12px 'JetB
   <div class="row"><button id="bConnect">Connect wallet</button></div><div id="m1"></div></section>
 
  <section class="card lock" id="c2"><h2><span class="n">2</span>Vault key</h2>
-  <p>The second key. It is made in this browser from 24 words and is kept only in this tab's memory. Close the tab and it is gone, so the words are the only backup.</p>
-  <div class="row"><button id="bNewKey">Create a new key</button><button class="sec" id="bRestore">Restore from 24 words</button></div>
+  <p>The second key. It is made in this browser from 24 words and is kept only in this tab's memory. Close the tab and it is gone. The 24 words are your main backup. An encrypted backup file is an extra one.</p>
+  <div class="row"><button id="bNewKey">Create a new key</button><button class="sec" id="bRestore">Restore from 24 words</button><button class="sec" id="bRestoreFile">Restore from backup file</button></div>
   <div id="newKey" hidden><div class="words" id="words"></div>
    <label class="chk"><input type="checkbox" id="wrote"> I wrote these 24 words on paper, in order. I did not take a screenshot.</label>
    <label for="wcheck" id="wq">Type word #</label><input type="text" id="wcheck" autocomplete="off" spellcheck="false">
    <div class="row"><button id="bConfirmKey" disabled>Use this key</button></div></div>
   <div id="restoreKey" hidden><label for="rwords">Your 24 words</label><textarea id="rwords" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="bDoRestore">Restore key</button></div></div>
-  <div id="m2"></div></section>
+  <div id="restoreFile" hidden><label for="bfile">Backup file</label><input type="file" id="bfile" accept=".json,application/json">
+   <label for="bpwR">Backup password</label><input type="password" id="bpwR" autocomplete="off">
+   <div class="row"><button id="bDoRestoreFile">Unlock and restore</button></div></div>
+  <div id="m2"></div>
+  <div id="bkBox" hidden><div class="bk"><b>Encrypted backup file <span class="tag">optional</span></b>
+   <p class="mut">Saves your 24 words in a file locked with a password, using AES-256-GCM and a key stretched with PBKDF2 (600,000 rounds). The file never leaves this browser unless you move it. Keep it apart from your paper words, and use a password you do not use anywhere else.</p>
+   <label for="bpw1">Password, 12 characters or more</label><input type="password" id="bpw1" autocomplete="new-password">
+   <label for="bpw2">Repeat password</label><input type="password" id="bpw2" autocomplete="new-password">
+   <div class="row"><button class="sec" id="bBackup" disabled>Download encrypted backup</button></div><div id="mb"></div></div></div></section>
 
  <section class="card lock" id="c3"><h2><span class="n">3</span>Your vault</h2>
   <p>Create a new vault for this key, or open one you made before.</p>
@@ -125,13 +135,38 @@ $("bConnect").onclick=async()=>{try{if(!W())return say("m1","bad","No browser wa
 
 /* 2. key */
 let pendingWords=null,checkIdx=0;
-function setKey(words){const ent=mnemonicToEntropy(words,wordlist);const k=ml_dsa44.keygen(ent);S.sk=k.secretKey;S.pk="0x"+[...k.publicKey].map(b=>b.toString(16).padStart(2,"0")).join("");S.keyHash=keccak256(S.pk);
+function setKey(words){const ent=mnemonicToEntropy(words,wordlist);S.words=words;$("bkBox").hidden=false;$("restoreFile").hidden=true;const k=ml_dsa44.keygen(ent);S.sk=k.secretKey;S.pk="0x"+[...k.publicKey].map(b=>b.toString(16).padStart(2,"0")).join("");S.keyHash=keccak256(S.pk);
  $("sKey").textContent=short(S.keyHash);done("c2");unlock("c3");say("m2","ok","Vault key ready. Key fingerprint "+short(S.keyHash)+". It lives only in this tab.");log("Vault key loaded, fingerprint "+short(S.keyHash))}
 $("bNewKey").onclick=()=>{pendingWords=generateMnemonic(wordlist,256);const w=pendingWords.split(" ");$("words").innerHTML=w.map((x,i)=>`<div><span>${i+1}</span>${x}</div>`).join("");checkIdx=1+Math.floor(Math.random()*24);$("wq").textContent="Type word #"+checkIdx;$("newKey").hidden=false;$("restoreKey").hidden=true;$("wcheck").value="";$("wrote").checked=false;$("bConfirmKey").disabled=true};
 const chkReady=()=>{$("bConfirmKey").disabled=!($("wrote").checked&&$("wcheck").value.trim().toLowerCase()===pendingWords?.split(" ")[checkIdx-1])};$("wrote").onchange=chkReady;$("wcheck").oninput=chkReady;
 $("bConfirmKey").onclick=()=>{setKey(pendingWords);$("words").innerHTML="";$("newKey").hidden=true;pendingWords=null};
 $("bRestore").onclick=()=>{$("restoreKey").hidden=false;$("newKey").hidden=true};
 $("bDoRestore").onclick=()=>{const w=$("rwords").value.trim().toLowerCase().split(/\s+/).join(" ");if(w.split(" ").length!==24||!validateMnemonic(w,wordlist))return say("m2","bad","These are not 24 valid recovery words. Check spelling and order.");$("rwords").value="";$("restoreKey").hidden=true;setKey(w)};
+
+/* 2b. encrypted backup file (AES-256-GCM, PBKDF2-SHA256) */
+const BK_ITER=600000,te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function bkKey(pw,salt,iter){const base=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:iter},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+const bkAad=kh=>te.encode("PRISM vault key backup v1|"+kh);
+const bkReady=()=>{const a=$("bpw1").value,b=$("bpw2").value;$("bBackup").disabled=!(S.words&&a.length>=12&&a===b)};$("bpw1").oninput=bkReady;$("bpw2").oninput=bkReady;
+$("bBackup").onclick=async()=>{const pw=$("bpw1").value;if(!S.words||pw.length<12||pw!==$("bpw2").value)return;$("bBackup").disabled=true;say("mb","","Locking the file…");
+ try{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await bkKey(pw,salt,BK_ITER);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:bkAad(S.keyHash)},k,te.encode(S.words));
+  const file={format:"prism-vault-key-backup",version:1,keyFingerprint:S.keyHash,kdf:{name:"PBKDF2-SHA256",iterations:BK_ITER,salt:b64(salt)},cipher:{name:"AES-256-GCM",iv:b64(iv)},data:b64(ct),created:new Date().toISOString()};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(file,null,1)],{type:"application/json"}));const el=document.createElement("a");el.href=url;el.download="prism-vault-key-"+S.keyHash.slice(2,10)+".json";document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  $("bpw1").value="";$("bpw2").value="";say("mb","ok","Backup file saved. Test it once with Restore from backup file before you rely on it. Without the password the file cannot be opened.");log("Encrypted backup file saved for key "+short(S.keyHash))
+ }catch(e){say("mb","bad","Could not make the backup: "+esc(e.message||e))}finally{bkReady()}};
+$("bRestoreFile").onclick=()=>{$("restoreFile").hidden=false;$("restoreKey").hidden=true;$("newKey").hidden=true};
+$("bDoRestoreFile").onclick=async()=>{const f=$("bfile").files[0],pw=$("bpwR").value;if(!f)return say("m2","bad","Pick your backup file first.");if(!pw)return say("m2","bad","Enter the backup password.");
+ let j;try{if(f.size>20000)throw 0;j=JSON.parse(await f.text())}catch{return say("m2","bad","This is not a PRISM vault key backup file.")}
+ if(j?.format!=="prism-vault-key-backup"||j.version!==1||j.kdf?.name!=="PBKDF2-SHA256"||j.cipher?.name!=="AES-256-GCM"||typeof j.data!=="string"||!/^0x[0-9a-f]{64}$/.test(j.keyFingerprint||""))return say("m2","bad","This is not a PRISM vault key backup file.");
+ const it=+j.kdf.iterations;if(!(it>=100000&&it<=5000000))return say("m2","bad","This backup file has unsupported settings.");
+ say("m2","","Unlocking…");
+ try{const k=await bkKey(pw,unb64(j.kdf.salt),it);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(j.cipher.iv),additionalData:bkAad(j.keyFingerprint)},k,unb64(j.data));
+  const w=td.decode(pt);if(w.split(" ").length!==24||!validateMnemonic(w,wordlist))throw 0;
+  const kh=keccak256("0x"+[...ml_dsa44.keygen(mnemonicToEntropy(w,wordlist)).publicKey].map(b=>b.toString(16).padStart(2,"0")).join(""));if(kh!==j.keyFingerprint)throw 0;
+  $("bpwR").value="";$("bfile").value="";$("restoreFile").hidden=true;setKey(w)
+ }catch{$("bpwR").value="";say("m2","bad","Wrong password, or the file was changed. Nothing was restored.")}};
 
 /* shared: prepare -> simulate -> review -> sign */
 async function prepTx(tx,box,title,lines,onDone){const B=$(box);B.innerHTML=`<div class="rev">Simulating on ${esc(N.name)}…</div>`;
