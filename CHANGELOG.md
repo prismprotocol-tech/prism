@@ -2,6 +2,21 @@
 
 Dates are in UTC.
 
+## 2026-12-22
+
+### Changed
+- **New interface on every page.** Light paper background with a fine grid, ink text and one blue accent, wider pages (up to 1600px) and the Inter Tight typeface for titles. Every word on every page is the same as before; only the look changed.
+- Home: a particle prism with slow orbits in the first screen, and slow orbit lines behind every page.
+- Home: six product cards (PRISM Chain, GPU Compute, PRISM Desktop, Wallet, Console, AI desk), each with its own moving line drawing.
+- AI desk: every model card has its own moving ribbon in its own colour.
+- Cards and panels now have their own tint and a soft light sweep, so they stand out from the page.
+- Titles slide in word by word; the accent line has a slow blue shine.
+- People who turn on "reduce motion" in their system settings get a still page.
+
+### Added
+- `site/theme.css` and `site/theme.js`: the new look as one layer on top of the existing pages. No build step.
+- `site/fx.js` and `site/demo.js`: the shared title motion and the example chat on each page, now in the repo.
+
 ## 2026-12-21
 
 ### Added
