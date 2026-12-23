@@ -1,0 +1,68 @@
+{
+ "abi": [
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "start",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "constructor"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "by",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint256",
+     "name": "count",
+     "type": "uint256"
+    }
+   ],
+   "name": "Bumped",
+   "type": "event"
+  },
+  {
+   "inputs": [],
+   "name": "bump",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "count",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "owner",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  }
+ ],
+ "bytecode": "0x6080604052348015600e575f5ffd5b50604051610196380380610196833981016040819052602b916043565b5f55600180546001600160a01b031916331790556059565b5f602082840312156052575f5ffd5b5051919050565b610130806100665f395ff3fe6080604052348015600e575f5ffd5b5060043610603a575f3560e01c806306661abd14603e57806368110b2f1460585780638da5cb5b146060575b5f5ffd5b60455f5481565b6040519081526020015b60405180910390f35b605e6089565b005b6001546072906001600160a01b031681565b6040516001600160a01b039091168152602001604f565b60015f5f8282546098919060d6565b90915550505f5460405190815233907f5311a32e1bc07c65f9f3c57e845d29af6c46065a94add70de6af009b370c33899060200160405180910390a2565b8082018082111560f457634e487b7160e01b5f52601160045260245ffd5b9291505056fea2646970667358221220a6bf5d3919cc61e214965d968fe65bf7d1615fb22c369439c61c4d707e26834864736f6c634300081c0033"
+}

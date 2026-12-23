@@ -1,7 +1,7 @@
 {
   "name": "prism-builder-kit",
-  "version": "0.1.0",
-  "description": "Build on PRISM: read PRISM Chain, accept PRISM payments, send PRISM, check PRISM Compute.",
+  "version": "0.2.0",
+  "description": "Build on PRISM: read PRISM Chain, accept PRISM payments, send PRISM, check PRISM Compute, deploy contracts and use built-in modules.",
   "type": "module",
   "main": "prism.mjs",
   "license": "MIT",

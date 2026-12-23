@@ -58,7 +58,7 @@ footer{padding:30px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
 <span class="k">Builder Kit</span>
 <h1>Build on <em>PRISM</em></h1>
 <p class="lead">Accept PRISM payments, send PRISM and read PRISM Chain from your own app. Every transaction is signed with ML-DSA-44, blocks come every 5 seconds and are final as soon as they are made.</p>
-<p class="note">PRISM Chain does not run outside smart contracts yet. Today you build around the chain: payments, balances and compute, from your app or server. Opening the chain to outside contracts is planned.</p>
+<p class="note">New: Solidity smart contracts and built-in tokens, escrow and multi-sig are live on PRISM Chain testnet. Mainnet is planned after long, safe testnet runs. Payments, balances and compute work on mainnet today.</p>
 </div>
 <div class="live" id="live"><div class="k" style="margin-bottom:6px"><span class="dot"></span>PRISM Chain mainnet, live</div>
 <div class="r"><span>Chain</span><b id="lc">…</b></div><div class="r"><span>Latest block</span><b id="lh">…</b></div><div class="r"><span>Validators</span><b id="lq">…</b></div><div class="r"><span>Fee per transaction</span><b id="lf">…</b></div><div class="r"><span>Compute</span><b id="lm">…</b></div></div>
@@ -88,6 +88,23 @@ const keys = keysFromWords(process.env.PRISM_WORDS); // 24 words from an env var
 const hash = await chain.send({ keys, to: '0x...', amount: '1.5', memo: 'order-1001' });</code></pre>
 <p>Fee is 0.001 PRISM. Try everything on testnet first; it has a free faucet.</p></section>
 
+<section class="sec"><h2>Smart contracts <span style="font-size:.55em;color:#1f9d6b">testnet</span></h2>
+<p>Write a contract in Solidity, compile it (solc, evmVersion cancun), deploy it with the kit. Gas is paid in PRISM: 1,000,000 gas = 0.01 PRISM, and gas you do not use comes back. Contract chain id on testnet: 46641.</p>
+<pre><code>import { PrismChain, TESTNET, fn, word } from './prism.mjs';
+import { keysFromWords } from './sign.mjs';
+
+const chain = new PrismChain(TESTNET);
+const keys = keysFromWords(process.env.PRISM_WORDS);
+const { contract } = await chain.deploy({ keys, bytecode, args: word(41) });  // Counter(41)
+await chain.call({ keys, to: contract, data: await fn('bump()') });             // signed write
+const count = BigInt(await chain.read({ to: contract, data: await fn('count()') })); // free read: 42</code></pre>
+<p>Real testnet run: Counter deployed at <code>0xd22f0e35536c92ddf5acbf78b935ba21e476ad11</code> in block 27708, fee 0.00184179 PRISM.</p></section>
+
+<section class="sec"><h2>Tokens, escrow, multi-sig <span style="font-size:.55em;color:#1f9d6b">testnet</span></h2>
+<div class="steps"><div class="st"><b>Token</b>Create your own token in one transaction. 0.1 PRISM to create, then send it like PRISM.</div><div class="st"><b>Escrow</b>Lock PRISM for a payee. The payer or an arbiter releases it, or it is refunded after it expires.</div><div class="st"><b>Multi-sig</b>A shared account with 2 to 10 owners. It pays only after enough owners approve.</div></div>
+<pre><code>const t = await chain.createToken({ keys, symbol: 'TEST', name: 'Test token', supply: '1000000', decimals: 2 });
+await chain.sendToken({ keys, token: t.token, to: '0x...', amount: '2500' });</code></pre></section>
+
 <section class="sec"><h2>Endpoints</h2>
 <div class="tw"><table><tr><th>What</th><th>URL</th></tr>
 <tr><td>PRISM Chain mainnet</td><td><code>https://rpc-mainnet.prismprotocol.tech</code></td></tr>
@@ -100,21 +117,32 @@ const hash = await chain.send({ keys, to: '0x...', amount: '1.5', memo: 'order-1
 <tr><td><code>GET /blocks?limit=20</code></td><td>Latest blocks</td></tr>
 <tr><td><code>GET /block/:height</code></td><td>One block with its transactions and signatures</td></tr>
 <tr><td><code>POST /tx</code></td><td>Send a signed transaction</td></tr>
-<tr><td><code>POST /faucet</code></td><td>Testnet only: free test PRISM, once a day</td></tr></table></div>
+<tr><td><code>POST /faucet</code></td><td>Testnet only: free test PRISM, once a day</td></tr>
+<tr><td><code>GET /contracts</code></td><td>Whether contracts are on, gas price and limits</td></tr>
+<tr><td><code>POST /call</code></td><td>Read a contract for free, changes nothing</td></tr>
+<tr><td><code>GET /code/:address</code></td><td>A contract's code</td></tr>
+<tr><td><code>GET /modules</code></td><td>Token, escrow and multi-sig module addresses</td></tr>
+<tr><td><code>GET /token/:id/:address</code></td><td>A token, or one holder's balance</td></tr>
+<tr><td><code>GET /escrow/:id</code></td><td>One escrow and its state</td></tr>
+<tr><td><code>GET /multisig/:id</code></td><td>One multi-sig account, its owners and balance</td></tr></table></div>
 </section>
 
 <section class="sec"><h2>Get the kit</h2>
-<p>One small file for the client, one for signing, and four examples. MIT licensed.</p>
+<p>One small file for the client, one for signing, an example contract and eight examples. MIT licensed.</p>
 <pre><code>npm install
 node examples/chain-status.mjs
 node examples/compute-status.mjs
-node examples/accept-payment.mjs 0xYourAddress order-1001 25</code></pre>
+node examples/accept-payment.mjs 0xYourAddress order-1001 25
+node examples/faucet.mjs 0xYourAddress
+node examples/create-token.mjs TEST "Test token" 1000000 2
+node examples/deploy-counter.mjs
+node examples/call-counter.mjs 0xYourContract</code></pre>
 <p><a href="https://github.com/prismprotocol-tech/prism">Open on GitHub</a></p></section>
 
 <section class="sec"><h2>Road for builders</h2>
 <div class="road"><div class="rd on"><span class="s">LIVE</span><h3>Builder Kit</h3><p>Payments, sending, chain reads and compute status from your own app.</p></div>
-<div class="rd"><span class="s p">PLANNED</span><h3>Built-in modules</h3><p>Ready-made tokens, escrow and multi-signature accounts on PRISM Chain.</p></div>
-<div class="rd"><span class="s p">PLANNED</span><h3>Outside contracts</h3><p>Deploy your own apps on PRISM Chain.</p></div></div></section>
+<div class="rd on"><span class="s">TESTNET</span><h3>Built-in modules</h3><p>Ready-made tokens, escrow and multi-signature accounts. Live on testnet, mainnet planned.</p></div>
+<div class="rd on"><span class="s">TESTNET</span><h3>Smart contracts</h3><p>Deploy your own Solidity apps. Live on testnet, mainnet planned.</p></div></div></section>
 </main>
 <footer><div class="w"><a href="/" title="Home" style="display:inline-flex;align-items:center;gap:7px;color:#121417;font-weight:700;font-size:15px;text-decoration:none;vertical-align:middle"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.6"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="#0f9a62" stroke-width="1.6"/></svg>PRISM</a> · Times in UTC · PRISM Chain signs every transaction with ML-DSA-44 (NIST FIPS 204).</div></footer>
 <script>

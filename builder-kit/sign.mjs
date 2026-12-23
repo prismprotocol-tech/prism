@@ -1,4 +1,4 @@
-// PRISM Chain signing (ML-DSA-44, NIST FIPS 204). Used by PrismChain.send().
+// PRISM Chain: shared primitives. Accounts, transactions, blocks and votes are all signed with ML-DSA-44 (FIPS 204).
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { generateMnemonic, mnemonicToEntropy, validateMnemonic } from '@scure/bip39';
@@ -33,11 +33,15 @@ export function fmtAmt(v) { v = BigInt(v); const i = v / UNIT, f = (v % UNIT).to
 
 // ---------- transactions ----------
 // The signed bytes are a fixed-order string, so every node hashes the same thing.
+// v1: a plain transfer. v2 adds `data` (a module call as JSON, or contract code/input as hex) and `gas`.
 export function txBody(t) {
-  return ['PRISM Chain tx v1', t.chain, t.from, t.to, BigInt(t.amount).toString(), BigInt(t.fee).toString(), String(t.nonce), t.memo || ''].join('|');
+  const base = [t.chain, t.from, t.to, BigInt(t.amount).toString(), BigInt(t.fee).toString(), String(t.nonce), t.memo || ''];
+  if (t.v === 2) return ['PRISM Chain tx v2', ...base, t.data, String(t.gas || 0)].join('|');
+  return ['PRISM Chain tx v1', ...base].join('|');
 }
-export function makeTx({ chain, keys, to, amount, fee, nonce, memo = '' }) {
+export function makeTx({ chain, keys, to, amount, fee, nonce, memo = '', data, gas }) {
   const t = { chain, from: keys.addr, to: to.toLowerCase(), amount: BigInt(amount).toString(), fee: BigInt(fee).toString(), nonce, memo, pk: hex(keys.pk) };
+  if (data !== undefined) { t.v = 2; t.data = typeof data === 'string' ? data : JSON.stringify(data); t.gas = gas || 0; }
   t.sig = hex(sign(txBody(t), keys.sk)); t.hash = txHash(t); return t;
 }
 export const txHash = t => H(txBody(t) + '|' + t.sig);
@@ -49,6 +53,11 @@ export function checkTx(t, chain) {
   if (!/^\d{1,40}$/.test(t.amount) || !/^\d{1,40}$/.test(t.fee)) throw new Error('Bad amount.');
   if (!Number.isSafeInteger(t.nonce) || t.nonce < 0) throw new Error('Bad nonce.');
   if (typeof t.memo !== 'string' || t.memo.length > 140) throw new Error('Memo too long.');
+  if (t.v !== undefined) {
+    if (t.v !== 2) throw new Error('Unknown transaction version.');
+    if (typeof t.data !== 'string' || t.data.length > 100000) throw new Error('Bad data.');
+    if (!Number.isSafeInteger(t.gas) || t.gas < 0 || t.gas > 30000000) throw new Error('Bad gas.');
+  } else if (t.data !== undefined || t.gas !== undefined) throw new Error('Data needs a v2 transaction.');
   const pk = unhex(t.pk); if (pk.length !== 1312) throw new Error('Bad public key.');
   if (addrOf(pk) !== t.from) throw new Error('Key does not match sender.');
   const sig = unhex(t.sig); if (sig.length !== 2420) throw new Error('Bad signature length.');
