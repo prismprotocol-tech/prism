@@ -4,7 +4,7 @@ Build apps that use PRISM. Read PRISM Chain, accept PRISM payments, send PRISM a
 
 PRISM Chain signs every transaction with ML-DSA-44 (NIST FIPS 204), a quantum-resistant signature scheme. Blocks come every 5 seconds and are final once 3 of 4 validators sign them.
 
-> New: Solidity smart contracts and built-in modules (tokens, escrow, multi-sig) are live on PRISM Chain **testnet**. Mainnet is planned after long, safe testnet runs. Payments, balances and compute work on mainnet today.
+> New: Solidity smart contracts and built-in modules (tokens, escrow, multi-sig) are live on PRISM Chain **mainnet** since block 27,050 (23 Dec 2026, 03:56 UTC), and on testnet. Try everything free on testnet first.
 
 ## Install
 
@@ -78,26 +78,23 @@ node examples/compute-status.mjs
 node examples/accept-payment.mjs 0xYourAddress order-1001 25
 PRISM_WORDS="..." node examples/send.mjs 0xTo 1.5 order-1001 testnet
 
-# testnet: contracts and modules
+# contracts and modules (the examples use testnet; switch to MAINNET in the code when ready)
 node examples/faucet.mjs 0xYourAddress
 PRISM_WORDS="..." node examples/create-token.mjs TEST "Test token" 1000000 2
 PRISM_WORDS="..." node examples/deploy-counter.mjs
 PRISM_WORDS="..." node examples/call-counter.mjs 0xYourContract
 ```
 
-## License
 
-MIT
-
-## Smart contracts (testnet)
+## Smart contracts (mainnet and testnet)
 
 - Write contracts in Solidity and compile with `solc` (evmVersion `cancun`). `contracts/Counter.sol` and its compiled `contracts/Counter.json` are included.
 - `chain.deploy({ keys, bytecode, args })` deploys, `chain.call({ keys, to, data })` sends a signed call, `chain.read({ to, data })` reads for free.
-- Gas is paid in PRISM: 1,000,000 gas = 0.01 PRISM. You pay for gas used; the rest comes back. Max 10,000,000 gas per transaction.
-- `msg.sender` is your PRISM Chain address. Contract chain id on testnet: 46641.
+- Gas is paid in PRISM: 1,000,000 gas = 0.01 PRISM. You pay for gas used; the rest comes back. Max 5,000,000 gas per transaction, 10,000,000 per block.
+- `msg.sender` is your PRISM Chain address. Contract chain id: 46640 on mainnet, 46641 on testnet.
 - Sending PRISM to a contract needs a v2 call (`chain.call` with `amount`), plain sends to contracts are refused so funds cannot get stuck.
 
-## Built-in modules (testnet)
+## Built-in modules (mainnet and testnet)
 
 | Module | Address | What it does |
 |---|---|---|
@@ -106,3 +103,25 @@ MIT
 | Multi-sig | `0x0000000000000000000000000000000000005160` | Shared account, pays after enough owners approve |
 
 New routes: `GET /contracts`, `POST /call`, `GET /code/:addr`, `GET /modules`, `GET /token/:id[/:addr]`, `GET /escrow/:id`, `GET /multisig/:id`, `GET /proposal/:id`.
+
+## PRISM Connect (websites)
+
+For a website, add one line instead of handling keys yourself. Users press Connect, then confirm each transaction in a PRISM popup. Their keys stay in their PRISM wallet.
+
+```html
+<script src="https://prismprotocol.tech/connect.js"></script>
+<script>
+  const { address } = await PrismConnect.connect({ network: 'mainnet' }); // or 'testnet'
+  await PrismConnect.call({ to: '0xContract', data: PrismConnect.fn('bump()') });
+</script>
+```
+
+Also built in: `sendPrism`, `createToken`, `sendToken`, `createEscrow`, `createMultisig`, `deploy`, `read`. No-code version: https://prismprotocol.tech/create
+
+## Ideas you can build
+
+Onchain games, voting and polls, marketplaces with escrow, NFTs and collectibles, crowdfunding with automatic refunds, memberships and access. These are ideas to build with your own Solidity contract, not ready-made apps.
+
+## License
+
+MIT
