@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- PRISM starter dapp. Copy this one file, change the contract and the buttons, host it anywhere. MIT. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counter · PRISM starter dapp</title>
+<style>
+  body{margin:0;background:#f6f2e9;color:#121417;font:16px/1.5 system-ui,sans-serif}
+  .app{max-width:520px;margin:48px auto;padding:0 20px}
+  .card{background:#fffdf8;border:1px solid #d6cdbd;border-radius:20px;padding:28px}
+  h1{margin:0 0 4px;font-size:28px}.mut{color:#5c6270;font-size:14px}
+  .count{font:700 72px/1 ui-monospace,monospace;margin:22px 0}
+  button{font:600 16px system-ui;padding:12px 20px;border-radius:999px;border:0;background:#121417;color:#f6f2e9;cursor:pointer}
+  button:disabled{opacity:.5}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  #msg{margin-top:16px;font-size:14px;overflow-wrap:anywhere}
+</style></head><body>
+<div class="app"><div class="card">
+  <h1>Counter</h1>
+  <div class="mut">A tiny dapp on PRISM Chain testnet. Anyone can press +1.</div>
+  <div class="count" id="count">…</div>
+  <div class="row">
+    <button id="connect">Connect PRISM Wallet</button>
+    <button id="bump" disabled>+1</button>
+    <span class="mut" id="me"></span>
+  </div>
+  <div id="msg" class="mut"></div>
+</div>
+<p class="mut">Built with <a href="https://prismprotocol.tech/build/">PRISM Connect</a>. View source to see how.</p></div>
+
+<!-- 1. One line: PRISM Connect -->
+<script src="https://prismprotocol.tech/connect.js"></script>
+<script>
+  // 2. Your contract (this Counter is already deployed on testnet)
+  const COUNTER = '0xd22f0e35536c92ddf5acbf78b935ba21e476ad11';
+  const P = PrismConnect;
+  const $ = id => document.getElementById(id);
+
+  // 3. Read: free, no wallet needed
+  async function refresh() {
+    const ret = await P.read({ to: COUNTER, data: P.fn('count()'), network: 'testnet' });
+    $('count').textContent = P.decodeUint(ret).toString();
+  }
+
+  // 4. Connect: opens the PRISM popup, the user presses Connect
+  $('connect').onclick = async () => {
+    try {
+      const { address } = await P.connect({ network: 'testnet' });
+      $('me').textContent = address.slice(0, 8) + '…' + address.slice(-6);
+      $('connect').textContent = 'Connected';
+      $('bump').disabled = false;
+    } catch (e) { $('msg').textContent = e.message; }
+  };
+
+  // 5. Write: the user sees the call in the PRISM popup and presses Confirm
+  $('bump').onclick = async () => {
+    $('bump').disabled = true; $('msg').textContent = 'Confirm in the PRISM popup…';
+    try {
+      const r = await P.call({ to: COUNTER, data: P.fn('bump()'), gas: 100000 });
+      $('msg').textContent = r.result.status === 'ok'
+        ? 'Done in block ' + r.height + ', fee ' + r.result.fee + ' PRISM'
+        : 'Reverted: ' + (r.result.error || r.result.status);
+      await refresh();
+    } catch (e) { $('msg').textContent = e.message; }
+    $('bump').disabled = false;
+  };
+
+  refresh(); setInterval(refresh, 5000);
+</script>
+</body></html>

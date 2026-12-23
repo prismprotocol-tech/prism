@@ -2,6 +2,21 @@
 
 Dates are in UTC.
 
+## 2026-12-23
+
+### Added
+- **Smart contracts on PRISM mainnet.** Solidity contracts (EVM, Cancun rules) are live on mainnet since block 27,050 (03:56 UTC), and on testnet since block 27,700. Contract chain id: 46640 on mainnet, 46641 on testnet. Gas is paid in PRISM: 1,000,000 gas = 0.01 PRISM, unused gas comes back. Max 5,000,000 gas per transaction and 10,000,000 per block.
+- **Built-in modules on mainnet and testnet:** tokens, escrow and multi-sig accounts, from the same block. Creating a token, an escrow or a multi-sig costs 0.1 PRISM.
+- New RPC routes: `GET /contracts`, `POST /call`, `GET /code/:addr`, `GET /modules`, `GET /token/:id[/:addr]`, `GET /escrow/:id`, `GET /multisig/:id`, `GET /proposal/:id`. Testnet: `POST /faucet`.
+- **PRISM Connect** (`/connect.js`): one script tag gives any website a Connect PRISM Wallet button. Every transaction opens a PRISM popup (`/connect/`) that shows the requesting site, what will happen and the max fee; nothing is sent until the user enters their password and presses Confirm. Keys stay in the PRISM wallet.
+- **Create** (`/create/`): no-code forms to create and send tokens, open escrows and create multi-sig wallets, on testnet or mainnet, with a one-click testnet faucet.
+- **Starter dapp** (`/build/starter/`): one HTML file that connects, reads and writes a contract.
+- Build page and Builder Kit 0.3.0: PRISM Connect docs and ideas you can build with code (games, voting, marketplaces, NFTs, crowdfunding, memberships).
+
+### Checked before switching on
+- Replayed the full history of testnet and mainnet with the new node code: identical state.
+- Total supply checked after every test; refused pushes into the bridge and module addresses; max-gas blocks with all 4 nodes agreeing; a node rebuilt from zero reaches the same state.
+
 ## 2026-12-22
 
 ### Changed

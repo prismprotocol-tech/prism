@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRISM Connect</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f2e9;--ln:#e4ddd0;--ln2:#d6cdbd;--ink:#121417;--mut:#5c6270;--soft:#2e333c;--ice:#2c3ee0;--mint:#0f9a62;--vio:#6a4ff0;--red:#d0112f;--org:#e0761a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100%}
+.w{max-width:460px;margin:0 auto;padding:18px max(5vw,16px) 28px}
+.top{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+.top b{font:700 16px Inter Tight}.top .sp{flex:1}.tag{font:600 11px JetBrains Mono;letter-spacing:.1em;border-radius:999px;padding:4px 10px;border:1px solid var(--ln2)}
+.tag.tn{color:var(--mint);border-color:rgba(15,154,98,.5)}.tag.mn{color:var(--org);border-color:rgba(224,118,26,.5)}
+.site{margin:18px 0 4px;font-size:13px;color:var(--mut)}.site b{display:block;font:600 16px JetBrains Mono;color:var(--ink);overflow-wrap:anywhere;margin-top:2px}
+h1{font:700 26px/1.15 Inter Tight;letter-spacing:-.01em;margin:16px 0 8px}
+p{color:var(--soft);margin:6px 0}
+.box{border:1px solid var(--ln2);border-radius:16px;background:#fffdf8;padding:4px 16px;margin:14px 0}
+.r{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--ln);font-size:14px}.r:last-child{border:0}
+.r span{color:var(--mut);flex:none}.r b{font:600 13.5px JetBrains Mono;text-align:right;overflow-wrap:anywhere;min-width:0}
+.big{font:700 30px Inter Tight;margin:4px 0}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln2);background:#fff;color:var(--ink);font:15px Inter}
+.btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}
+button{font:600 15px Inter;padding:13px 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#f6f2e9;cursor:pointer}
+button.s{background:transparent;color:var(--ink);border-color:var(--ln2)}button:disabled{opacity:.5;cursor:default}
+.msg{margin-top:12px;padding:11px 13px;border-radius:12px;border:1px solid var(--ln2);font-size:14px;overflow-wrap:anywhere}.msg.bad{border-color:rgba(208,17,47,.5);color:var(--red)}.msg.ok{border-color:rgba(15,154,98,.5);color:var(--mint)}
+.warn{border-left:3px solid var(--org);background:rgba(224,118,26,.08);padding:10px 12px;border-radius:0 10px 10px 0;font-size:13.5px;color:var(--soft);margin:12px 0}
+.foot{margin-top:22px;font-size:12.5px;color:var(--mut)}
+code{font:13px JetBrains Mono;overflow-wrap:anywhere}
+</style></head><body><div class="w">
+<div class="top"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.6"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="#0f9a62" stroke-width="1.6"/></svg><b>PRISM Connect</b><span class="sp"></span><span class="tag" id="net">…</span></div>
+<div id="v"><h1>Waiting for the app…</h1><p>This window opens when an app asks to use your PRISM wallet.</p></div>
+<div class="foot">Your keys stay in this browser. Signed with ML-DSA-44 (quantum-safe). Apps never see your 24 words or password.</div>
+</div>
+<script src="/vault/pq.min.js"></script>
+<script>
+(function(){
+const {ml_dsa44,keccak256}=window.PQ;
+const NETS={mainnet:{rpc:'https://rpc-mainnet.prismprotocol.tech',chain:'prism-mainnet-1',label:'MAINNET',sym:'PRISM'},testnet:{rpc:'https://rpc-testnet.prismprotocol.tech',chain:'prism-testnet-1',label:'TESTNET',sym:'test PRISM'}};
+const CREATE='0x0000000000000000000000000000000000000000',TOKEN='0x00000000000000000000000000000000000070ce',ESCROW='0x00000000000000000000000000000000000e5c40',MULTISIG='0x0000000000000000000000000000000000005160';
+const UNIT=10n**18n,te=new TextEncoder(),$=s=>document.querySelector(s),V=$('#v');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const hex=b=>'0x'+[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const short=a=>a?String(a).slice(0,8)+'…'+String(a).slice(-6):'–';
+const H=s=>keccak256(typeof s==='string'?te.encode(s):s);
+const addrOf=pk=>'0x'+keccak256(pk).slice(-40);
+const fmt=v=>{v=BigInt(v);const i=v/UNIT,f=(v%UNIT).toString().padStart(18,'0').replace(/0+$/,'');return i+(f?'.'+f:'')};
+const isAddr=a=>/^0x[0-9a-f]{40}$/.test(a);
+// ---- the wallet saved by /chain/wallet (encrypted with the user's password) ----
+const SK='prism-wallet-v1',CK='prism-connect-v1';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function pwKey(pw,salt){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function unlock(pw){const o=lsGet(SK);if(!o)throw new Error('No wallet is saved in this browser.');let seed;try{seed=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},await pwKey(pw,unb64(o.salt)),unb64(o.ct)))}catch{throw new Error('Wrong password.')}const k=ml_dsa44.keygen(seed);seed.fill(0);return {sk:k.secretKey,pk:k.publicKey,addr:addrOf(k.publicKey)}}
+const known=()=>(lsGet(CK)||{});
+const saveKnown=o=>{try{localStorage.setItem(CK,JSON.stringify(o))}catch{}};
+// ---- talking to the app ----
+let SITE=null,REQ=null,SRC=window.opener;
+function reply(o){if(SRC&&SITE)SRC.postMessage(Object.assign({prism:1,type:'result',id:REQ&&REQ.id},o),SITE)}
+function reject(why){reply({ok:false,error:why||'Rejected in the PRISM wallet.'});setTimeout(()=>window.close(),150)}
+window.addEventListener('beforeunload',()=>{if(REQ&&!REQ.done)reply({ok:false,error:'The PRISM popup was closed.'})});
+window.addEventListener('message',e=>{
+  if(!SRC||e.source!==SRC||REQ)return; const d=e.data; if(!d||d.prism!==1||!d.id)return;
+  SITE=e.origin; REQ=d; const n=NETS[d.network]; if(!n){reject('Unknown network.');return}
+  $('#net').textContent=n.label;$('#net').className='tag '+(d.network==='testnet'?'tn':'mn');
+  if(d.type==='connect')showConnect();else if(d.type==='sign')showSign();else reject('Unknown request.');
+});
+if(!SRC){V.innerHTML='<h1>PRISM Connect</h1><p>Apps open this window to ask your PRISM wallet to connect or to confirm a transaction. There is nothing to do here on its own.</p><p><a href="/build/">How to add PRISM Connect to your app</a></p>'}
+else SRC.postMessage({prism:1,type:'ready'},'*'); // carries nothing secret; the request comes back with its origin
+function siteBox(){return `<div class="site">Request from<b>${esc(SITE)}</b></div>`}
+function noWallet(){
+  V.innerHTML=siteBox()+`<h1>No PRISM wallet in this browser yet</h1><p>Create or import one, choose <b>Save on this device</b> with a password, then come back here.</p>
+  <div class="btns"><button class="s" id="rj">Cancel</button><button id="op">Open PRISM wallet</button></div><button class="s" id="re" style="width:100%;margin-top:10px">I saved it, check again</button>`;
+  $('#rj').onclick=()=>reject();$('#op').onclick=()=>window.open('/chain/wallet/','_blank','noopener');$('#re').onclick=()=>REQ.type==='connect'?showConnect():showSign();
+}
+// ---- connect ----
+function showConnect(){
+  if(!lsGet(SK))return noWallet();
+  const k=known(),addr=k.addr;
+  V.innerHTML=siteBox()+`<h1>Connect your PRISM wallet?</h1><p>This app will see your PRISM Chain address. It cannot move anything without asking you first.</p>
+  ${addr?`<div class="box"><div class="r"><span>Your address</span><b>${esc(short(addr))}</b></div></div>`:`<label for="pw">Wallet password (once, to read your address)</label><input id="pw" type="password" autocomplete="current-password">`}
+  <div class="btns"><button class="s" id="rj">Reject</button><button id="ok">Connect</button></div><div id="m"></div>`;
+  $('#rj').onclick=()=>reject();
+  $('#ok').onclick=async()=>{$('#ok').disabled=true;try{let a=addr;if(!a){$('#m').innerHTML='<div class="msg">Unlocking…</div>';a=(await unlock($('#pw').value)).addr}
+    const kk=known();kk.addr=a;kk.sites=Array.from(new Set([...(kk.sites||[]),SITE]));saveKnown(kk);REQ.done=1;reply({ok:true,address:a});setTimeout(()=>window.close(),150)}
+    catch(e){$('#ok').disabled=false;$('#m').innerHTML=`<div class="msg bad">${esc(e.message)}</div>`}};
+}
+// ---- sign ----
+function describe(t){
+  const rows=[];let title='Send PRISM',warn='';const amt=BigInt(t.amount);let d=null;
+  if(t.data!==undefined&&t.to!==CREATE&&!/^0x/.test(t.data)){try{d=JSON.parse(t.data)}catch{}}
+  if(t.to===TOKEN&&d){if(d.op==='create'){title='Create a token';const dd=BigInt(d.decimals||0),sp=BigInt(d.supply||0),q=10n**dd;rows.push(['Symbol',d.symbol],['Name',d.name],['Supply',(sp/q).toString()+(sp%q?'.'+(sp%q).toString().padStart(Number(dd),'0').replace(/0+$/,''):'')+' '+d.symbol],['Decimals',d.decimals]);rows.push(['Creation fee','0.1 PRISM'])}
+    else if(d.op==='transfer'){title='Send a token';rows.push(['Token',short(d.token)],['To',short(d.to)],['Amount (raw units)',d.amount])}}
+  else if(t.to===ESCROW&&d){if(d.op==='open'){title='Lock PRISM in escrow';rows.push(['Payee',short(d.payee)]);if(d.arbiter)rows.push(['Arbiter',short(d.arbiter)]);rows.push(['Refund possible after',new Date(d.expires).toISOString().replace('T',' ').slice(0,16)+' UTC'])}
+    else{title=d.op==='release'?'Release an escrow':'Refund an escrow';rows.push(['Escrow',short(d.id)])}}
+  else if(t.to===MULTISIG&&d){if(d.op==='create'){title='Create a multi-sig account';rows.push(['Owners',String((d.owners||[]).length)],['Approvals needed',d.need])}
+    else if(d.op==='propose'){title='Propose a multi-sig payment';rows.push(['Account',short(d.account)],['To',short(d.to)],['Amount',d.token?d.amount+' (token units)':fmt(d.amount)+' PRISM'])}
+    else{title='Approve a multi-sig payment';rows.push(['Proposal',short(d.id)])}}
+  else if(t.to===CREATE){title='Deploy a smart contract';rows.push(['Code size',((t.data.length-2)/2)+' bytes'],['Gas limit',t.gas])}
+  else if(t.data!==undefined&&t.data!=='0x'&&t.data!==''){title='Call a smart contract';rows.push(['Contract',short(t.to)],['Function',t.data.slice(0,10)],['Gas limit',t.gas])}
+  else if(t.data!==undefined){title='Send PRISM to a contract';rows.push(['Contract',short(t.to)])}
+  else rows.unshift(['To',short(t.to)]);
+  if(t.memo)rows.push(['Memo',t.memo]);
+  if(BigInt(t.fee)>UNIT)warn='The fee is more than 1 PRISM. Only confirm if you expected this.';
+  return {title,rows,amt,warn};
+}
+function check(t){
+  if(!isAddr(t.to))throw new Error('Bad recipient address.');
+  if(!/^\d{1,40}$/.test(t.amount)||!/^\d{1,40}$/.test(t.fee))throw new Error('Bad amount.');
+  if(String(t.memo||'').length>140)throw new Error('Memo too long.');
+  if(t.data!==undefined){if(typeof t.data!=='string'||t.data.length>100000)throw new Error('Bad data.');if(!Number.isSafeInteger(t.gas)||t.gas<0||t.gas>5000000)throw new Error('Bad gas.')}
+}
+async function showSign(){
+  if(!lsGet(SK))return noWallet();
+  const t=REQ.tx||{},n=NETS[REQ.network],k=known();
+  try{check(t)}catch(e){V.innerHTML=siteBox()+`<h1>This request is not valid</h1><div class="msg bad">${esc(e.message)}</div><div class="btns"><span></span><button id="rj">Close</button></div>`;$('#rj').onclick=()=>reject(e.message);return}
+  if(!k.addr||k.addr!==REQ.address||!(k.sites||[]).includes(SITE)){V.innerHTML=siteBox()+`<h1>Connect first</h1><p>This app is not connected to the wallet saved in this browser. Ask it to connect again.</p><div class="btns"><span></span><button id="rj">Close</button></div>`;$('#rj').onclick=()=>reject('Not connected. Connect again.');return}
+  const D=describe(t);
+  V.innerHTML=siteBox()+`<h1>${esc(D.title)}</h1>
+  ${D.amt>0n?`<div class="big">${esc(fmt(D.amt))} <span style="font-size:18px">${esc(n.sym)}</span></div><p style="margin-top:0">leaves your wallet</p>`:''}
+  <div class="box">${D.rows.map(([a,b])=>`<div class="r"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}
+  <div class="r"><span>Max fee</span><b>${esc(fmt(t.fee))} PRISM</b></div><div class="r"><span>From</span><b>${esc(short(k.addr))}</b></div><div class="r"><span>Network</span><b>${esc(n.chain)}</b></div></div>
+  ${D.warn?`<div class="warn">${esc(D.warn)}</div>`:''}${t.gas?'<p style="font-size:13px">Unused gas is refunded. You pay only for gas used.</p>':''}
+  <label for="pw">Wallet password</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="btns"><button class="s" id="rj">Reject</button><button id="ok">Confirm</button></div><div id="m"></div>`;
+  $('#pw').focus();$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#ok').click()};
+  $('#rj').onclick=()=>reject();
+  $('#ok').onclick=async()=>{$('#ok').disabled=true;$('#rj').disabled=true;const m=$('#m');
+    try{m.innerHTML='<div class="msg">Unlocking…</div>';const kk=await unlock($('#pw').value);if(kk.addr!==k.addr)throw new Error('This password opens a different wallet.');
+      m.innerHTML='<div class="msg">Signing with ML-DSA-44…</div>';
+      const st=await (await fetch(n.rpc+'/status')).json();if(st.chain!==n.chain)throw new Error('Unexpected chain: '+st.chain);
+      const acc=await (await fetch(n.rpc+'/account/'+kk.addr)).json();
+      const x={chain:n.chain,from:kk.addr,to:t.to,amount:t.amount,fee:t.fee,nonce:acc.nonce,memo:t.memo||'',pk:hex(kk.pk)};
+      const base=[x.chain,x.from,x.to,x.amount,x.fee,String(x.nonce),x.memo];
+      let body;if(t.data!==undefined){x.v=2;x.data=t.data;x.gas=t.gas||0;body=['PRISM Chain tx v2',...base,x.data,String(x.gas)].join('|')}else body=['PRISM Chain tx v1',...base].join('|');
+      x.sig=hex(ml_dsa44.sign(te.encode(body),kk.sk));kk.sk.fill(0);x.hash=H(body+'|'+x.sig);
+      const r=await (await fetch(n.rpc+'/tx',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(x)})).json();
+      if(r.error)throw new Error(r.error);
+      REQ.done=1;m.innerHTML='<div class="msg ok">Sent. Waiting for the next block…</div>';reply({ok:true,hash:x.hash});setTimeout(()=>window.close(),900)}
+    catch(e){$('#ok').disabled=false;$('#rj').disabled=false;m.innerHTML=`<div class="msg bad">${esc(e.message)}</div>`}};
+}
+})();
+</script></body></html>

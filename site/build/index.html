@@ -51,14 +51,15 @@ pre{background:#121417;color:#e9edf5;border-radius:14px;padding:18px;overflow-x:
 .road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 30px}.rd{border:1px solid var(--ln2);border-radius:16px;padding:18px}.rd.on{border-color:var(--mint);background:rgba(15,154,98,.06)}.rd .s{font:600 11px JetBrains Mono;letter-spacing:.12em}.rd.on .s{color:var(--mint)}.rd .s.p{color:var(--mut)}.rd h3{font:700 17px Inter Tight;margin:6px 0}.rd p{margin:0;color:var(--soft);font-size:14.5px}
 footer{padding:30px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln);margin-top:30px}
 @media(max-width:860px){.bh,.cards,.steps,.road{grid-template-columns:1fr}}
+</style><style>.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.idea{border:1px solid var(--ln2);border-radius:16px;padding:18px 20px;background:rgba(255,253,248,.85);font-size:15px;color:var(--soft);min-width:0}.idea b{display:block;font:700 18px "Inter Tight";color:var(--ink);margin:6px 0 4px}.idea .it{font:600 11px JetBrains Mono;letter-spacing:.12em;color:#2c3ee0}@media(max-width:800px){.ideas{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="/theme.css"></head><body>
-<nav><div class="w"><a class="logo" href="/" title="Home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="vertical-align:-5px;margin-right:9px"><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#121417" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="#0f9a62" stroke-width="1.4"/></svg>PRISM</a><span class="tag" id="tg">BUILD</span><span class="sp"></span><a class="bk" href="https://github.com/prismprotocol-tech/prism">GitHub</a></div></nav>
+<nav><div class="w"><a class="logo" href="/" title="Home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="vertical-align:-5px;margin-right:9px"><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#121417" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="#0f9a62" stroke-width="1.4"/></svg>PRISM</a><span class="tag" id="tg">BUILD</span><span class="sp"></span><a class="bk" href="/create/">Create, no code</a><a class="bk" href="https://github.com/prismprotocol-tech/prism">GitHub</a></div></nav>
 <main class="w">
 <section class="bh"><div>
 <span class="k">Builder Kit</span>
 <h1>Build on <em>PRISM</em></h1>
 <p class="lead">Accept PRISM payments, send PRISM and read PRISM Chain from your own app. Every transaction is signed with ML-DSA-44, blocks come every 5 seconds and are final as soon as they are made.</p>
-<p class="note">New: Solidity smart contracts and built-in tokens, escrow and multi-sig are live on PRISM Chain testnet. Mainnet is planned after long, safe testnet runs. Payments, balances and compute work on mainnet today.</p>
+<p class="note">New: Solidity smart contracts and built-in tokens, escrow and multi-sig are live on PRISM mainnet since block 27,050 (23 Dec 2026, 03:56 UTC). Try them free on testnet first.</p>
 </div>
 <div class="live" id="live"><div class="k" style="margin-bottom:6px"><span class="dot"></span>PRISM Chain mainnet, live</div>
 <div class="r"><span>Chain</span><b id="lc">…</b></div><div class="r"><span>Latest block</span><b id="lh">…</b></div><div class="r"><span>Validators</span><b id="lq">…</b></div><div class="r"><span>Fee per transaction</span><b id="lf">…</b></div><div class="r"><span>Compute</span><b id="lm">…</b></div></div>
@@ -88,8 +89,30 @@ const keys = keysFromWords(process.env.PRISM_WORDS); // 24 words from an env var
 const hash = await chain.send({ keys, to: '0x...', amount: '1.5', memo: 'order-1001' });</code></pre>
 <p>Fee is 0.001 PRISM. Try everything on testnet first; it has a free faucet.</p></section>
 
-<section class="sec"><h2>Smart contracts <span style="font-size:.55em;color:#1f9d6b">testnet</span></h2>
-<p>Write a contract in Solidity, compile it (solc, evmVersion cancun), deploy it with the kit. Gas is paid in PRISM: 1,000,000 gas = 0.01 PRISM, and gas you do not use comes back. Contract chain id on testnet: 46641.</p>
+<section class="sec" id="connect"><h2>PRISM Connect: wallet button for your dapp <span style="font-size:.55em;color:#1f9d6b">mainnet + testnet</span></h2>
+<p>Add one line to your site. Users press <b>Connect PRISM Wallet</b>, then confirm each transaction in a PRISM popup. Keys stay in their PRISM wallet; your site never sees their 24 words or password.</p>
+<pre><code>&lt;script src="https://prismprotocol.tech/connect.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const { address } = await PrismConnect.connect({ network: 'testnet' });   // popup: Connect
+  const r = await PrismConnect.call({ to: '0xContract', data: PrismConnect.fn('bump()') }); // popup: Confirm
+  const ret = await PrismConnect.read({ to: '0xContract', data: PrismConnect.fn('count()') }); // free read
+&lt;/script&gt;</code></pre>
+<div class="steps"><div class="st"><b>Starter dapp</b>One HTML file: connect, read, write. <a href="/build/starter/">Try it</a> and view source to copy.</div><div class="st"><b>No code</b>Create tokens, escrows and multi-sig wallets with a form. <a href="/create/">Open Create</a></div><div class="st"><b>Also built in</b><code>createToken</code>, <code>sendToken</code>, <code>createEscrow</code>, <code>createMultisig</code>, <code>deploy</code>, <code>sendPrism</code>.</div></div></section>
+
+<section class="sec" id="ideas"><h2>Build anything with code</h2>
+<p>Tokens, escrow and multi-sig are ready-made. With a Solidity smart contract and PRISM Connect you can build your own app on PRISM Chain. A few ideas:</p>
+<div class="ideas">
+<div class="idea"><span class="it">GAME</span><b>Onchain games</b>Scores, items and rewards kept in a contract. Players confirm each move in the PRISM popup.</div>
+<div class="idea"><span class="it">VOTING</span><b>Voting and polls</b>One wallet, one vote. Anyone can count the result from the chain.</div>
+<div class="idea"><span class="it">MARKETPLACE</span><b>Marketplace</b>List items, pay in PRISM, and hold the payment in escrow until delivery.</div>
+<div class="idea"><span class="it">NFT</span><b>NFTs and collectibles</b>Mint unique items with your own contract, own and send them with a PRISM wallet.</div>
+<div class="idea"><span class="it">CROWDFUND</span><b>Crowdfunding</b>Collect PRISM toward a goal. Refund everyone automatically if the goal is not met.</div>
+<div class="idea"><span class="it">MEMBERSHIP</span><b>Memberships and access</b>Hold a token or pay a fee to unlock content, a group or a tool.</div>
+</div>
+<p class="hint" style="margin-top:14px">These are ideas you can build yourself, not ready-made apps. Every transaction is signed with quantum-safe ML-DSA-44. <a href="/build/#connect">Start with PRISM Connect</a> · <a href="/build/starter/">see a starter dapp</a></p></section>
+
+<section class="sec"><h2>Smart contracts <span style="font-size:.55em;color:#1f9d6b">mainnet + testnet</span></h2>
+<p>Write a contract in Solidity, compile it (solc, evmVersion cancun), deploy it with the kit. Gas is paid in PRISM: 1,000,000 gas = 0.01 PRISM, and gas you do not use comes back. Contract chain id: 46640 on mainnet, 46641 on testnet.</p>
 <pre><code>import { PrismChain, TESTNET, fn, word } from './prism.mjs';
 import { keysFromWords } from './sign.mjs';
 
@@ -100,7 +123,7 @@ await chain.call({ keys, to: contract, data: await fn('bump()') });             
 const count = BigInt(await chain.read({ to: contract, data: await fn('count()') })); // free read: 42</code></pre>
 <p>Real testnet run: Counter deployed at <code>0xd22f0e35536c92ddf5acbf78b935ba21e476ad11</code> in block 27708, fee 0.00184179 PRISM.</p></section>
 
-<section class="sec"><h2>Tokens, escrow, multi-sig <span style="font-size:.55em;color:#1f9d6b">testnet</span></h2>
+<section class="sec"><h2>Tokens, escrow, multi-sig <span style="font-size:.55em;color:#1f9d6b">mainnet + testnet</span></h2>
 <div class="steps"><div class="st"><b>Token</b>Create your own token in one transaction. 0.1 PRISM to create, then send it like PRISM.</div><div class="st"><b>Escrow</b>Lock PRISM for a payee. The payer or an arbiter releases it, or it is refunded after it expires.</div><div class="st"><b>Multi-sig</b>A shared account with 2 to 10 owners. It pays only after enough owners approve.</div></div>
 <pre><code>const t = await chain.createToken({ keys, symbol: 'TEST', name: 'Test token', supply: '1000000', decimals: 2 });
 await chain.sendToken({ keys, token: t.token, to: '0x...', amount: '2500' });</code></pre></section>
@@ -141,8 +164,8 @@ node examples/call-counter.mjs 0xYourContract</code></pre>
 
 <section class="sec"><h2>Road for builders</h2>
 <div class="road"><div class="rd on"><span class="s">LIVE</span><h3>Builder Kit</h3><p>Payments, sending, chain reads and compute status from your own app.</p></div>
-<div class="rd on"><span class="s">TESTNET</span><h3>Built-in modules</h3><p>Ready-made tokens, escrow and multi-signature accounts. Live on testnet, mainnet planned.</p></div>
-<div class="rd on"><span class="s">TESTNET</span><h3>Smart contracts</h3><p>Deploy your own Solidity apps. Live on testnet, mainnet planned.</p></div></div></section>
+<div class="rd on"><span class="s">LIVE</span><h3>Built-in modules</h3><p>Ready-made tokens, escrow and multi-signature accounts. Live on mainnet and testnet.</p></div>
+<div class="rd on"><span class="s">LIVE</span><h3>Smart contracts</h3><p>Deploy your own Solidity apps. Live on mainnet and testnet.</p></div></div></section>
 </main>
 <footer><div class="w"><a href="/" title="Home" style="display:inline-flex;align-items:center;gap:7px;color:#121417;font-weight:700;font-size:15px;text-decoration:none;vertical-align:middle"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.6"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="#0f9a62" stroke-width="1.6"/></svg>PRISM</a> · Times in UTC · PRISM Chain signs every transaction with ML-DSA-44 (NIST FIPS 204).</div></footer>
 <script>
