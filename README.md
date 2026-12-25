@@ -30,7 +30,7 @@
   <a href="https://prismprotocol.tech/console/">Console</a> ·
   <a href="https://prismprotocol.tech/trust/">Trust</a> ·
   <a href="https://x.com/prismprotocolhq">X</a> ·
-  <a href="https://t.me/prismprotocol_hq">Telegram</a>
+  <a href="https://t.me/prismquantum_hq">Telegram</a>
 </p>
 
 <p align="center">
