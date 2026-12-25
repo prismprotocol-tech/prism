@@ -1,0 +1,7 @@
+{
+  "name": "prism-compute-contracts",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "build": "node test/build.cjs", "test": "node test/build.cjs && node test/compute.test.mjs" },
+  "devDependencies": { "@ethereumjs/evm": "10.2.0", "@ethereumjs/util": "10.2.0", "@noble/post-quantum": "0.8.0", "ethers": "6.13.4", "solc": "0.8.28" }
+}
