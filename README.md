@@ -5,40 +5,57 @@
 <h1 align="center">PRISM</h1>
 
 <p align="center">
-  <b>See it before you sign.</b><br>
-  A wallet for Robinhood Chain that runs every move on the chain first.
+  <b>Quantum-resistant Layer 1.</b><br>
+  Every transaction and every block on PRISM Chain is signed with ML-DSA-44. The PRISM token lives on Robinhood Chain.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-live-7dffc4" alt="status: live">
-  <img src="https://img.shields.io/badge/chain_id-4663-7fe7ff" alt="chain id 4663">
+  <img src="https://img.shields.io/badge/mainnet-live-7dffc4" alt="mainnet live">
+  <img src="https://img.shields.io/badge/signatures-ML--DSA--44-9d8cff" alt="ML-DSA-44 signatures">
+  <img src="https://img.shields.io/badge/blocks-5_seconds-7fe7ff" alt="5 second blocks">
+  <img src="https://img.shields.io/badge/final_at-3_of_4-7dffc4" alt="final at 3 of 4 validators">
   <img src="https://img.shields.io/badge/license-MIT-7dffc4" alt="license MIT">
   <a href="https://github.com/prismprotocol-tech/prism/actions/workflows/vault-tests.yml"><img src="https://github.com/prismprotocol-tech/prism/actions/workflows/vault-tests.yml/badge.svg" alt="vault tests"></a>
-  <img src="https://img.shields.io/badge/keys-never_leave_your_browser-9d8cff" alt="keys never leave your browser">
   <img src="https://img.shields.io/badge/times-UTC-8b95a7" alt="times in UTC">
 </p>
 
 <p align="center">
   <a href="https://prismprotocol.tech">Website</a> ·
-  <a href="https://prismprotocol.tech/app/">Open the app</a> ·
-  <a href="https://prismprotocol.tech/docs/">Docs</a> ·
-  <a href="https://prismprotocol.tech/vault/">Vault</a> ·
-  <a href="https://prismprotocol.tech/onebit/">One Bit</a> ·
-  <a href="https://prismprotocol.tech/console/">Console</a> ·
-  <a href="https://prismprotocol.tech/models/">Models</a> ·
-  <a href="https://prismprotocol.tech/trust/">Trust</a> ·
+  <a href="https://prismprotocol.tech/chain/">Chain</a> ·
+  <a href="https://prismprotocol.tech/live/">Live</a> ·
+  <a href="https://prismprotocol.tech/stake/">Stake</a> ·
   <a href="https://prismprotocol.tech/bridge/">Bridge</a> ·
-  <a href="https://x.com/prismprotocolhq">X</a>
+  <a href="https://prismprotocol.tech/app/">Wallet</a> ·
+  <a href="https://prismprotocol.tech/docs/">Docs</a> ·
+  <a href="https://prismprotocol.tech/console/">Console</a> ·
+  <a href="https://prismprotocol.tech/trust/">Trust</a> ·
+  <a href="https://x.com/prismprotocolhq">X</a> ·
+  <a href="https://t.me/prismprotocol_hq">Telegram</a>
 </p>
 
 <p align="center">
-  <img src="assets/banner.png" alt="PRISM: see it before you sign" width="100%">
+  <img src="assets/banner.png" alt="PRISM: quantum-resistant Layer 1" width="100%">
 </p>
 
 > [!NOTE]
 > PRISM is live. Start with small amounts. Nothing here is financial advice.
 
-## What it does
+## PRISM Chain
+
+PRISM Chain signs every transaction and every block with ML-DSA-44, a post-quantum signature scheme (public key 1,312 bytes, signature 2,420 bytes). Four validators run on separate servers; a block is final once 3 of 4 have signed it, and a new block comes about every 5 seconds. Mainnet has been live since 21 Dec 2026, 13:10 UTC.
+
+| | |
+|---|---|
+| RPC | `https://rpc.prismprotocol.tech` |
+| Mainnet RPC | `https://rpc-mainnet.prismprotocol.tech` |
+| Testnet RPC | `https://rpc-testnet.prismprotocol.tech` |
+| Status | `/status`, `/genesis`, `/block/:height` on any RPC |
+
+Measured on testnet: 1,000 transactions, all included, about 17 TPS, with blocks staying at about 5 seconds.
+
+PRISM moves 1:1 between Robinhood Chain and PRISM Chain through the [bridge](https://prismprotocol.tech/bridge/).
+
+## Wallet: what it does
 
 Most wallet losses happen at the moment of signing: a look-alike address, an unlimited approval, a fake claim. PRISM puts a check in front of every one of those moments.
 
