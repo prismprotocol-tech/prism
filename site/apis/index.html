@@ -1,0 +1,284 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRISM APIs · Paid APIs for AI agents, settled on PRISM Chain</title>
+<meta name="description" content="PRISM APIs: AI agents pay per call in PRISM. Every call is signed with ML-DSA-44 and every answer comes with a quantum-resistant receipt, rolled up on PRISM Chain.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<style>
+:root{--bg:#f6f2e9;--ln:#e4ddd0;--ln2:#d6cdbd;--ink:#121417;--mut:#5c6270;--soft:#2e333c;--ice:#2c3ee0;--mint:#0f9a62;--vio:#6a4ff0;--red:#e0334f;--org:#e0761a;--card:#fffdf8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+body{background-image:linear-gradient(#ece5d8 1px,transparent 1px),linear-gradient(90deg,#ece5d8 1px,transparent 1px);background-size:40px 40px}
+#porb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+a{color:var(--ice)}.w{max-width:min(1320px,100%);margin:0 auto;padding:0 max(3vw,16px)}
+nav{border-bottom:1px solid var(--ln);position:sticky;top:0;background:rgba(246,242,233,.92);backdrop-filter:blur(8px);z-index:5}
+nav .w{display:flex;align-items:center;gap:14px;height:60px}
+.plogo{display:inline-flex;align-items:center;gap:9px;font:800 15px "Inter Tight",Inter,sans-serif;letter-spacing:.08em;color:var(--ink);text-decoration:none}
+.lsep{color:var(--ln2)}.ttl{font-weight:600}.sp{flex:1}
+.pill{font:600 12px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--mint);border:1px solid #bfe7d6;background:#effaf4;border-radius:999px;padding:6px 12px;display:inline-flex;gap:8px;align-items:center}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.row input{flex:1;min-width:140px;border:1px solid var(--ln2);background:#fff;border-radius:999px;padding:11px 16px;font:13px "JetBrains Mono",monospace;color:var(--ink)}.row input.amt{flex:0 0 110px;min-width:0}
+.watch{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--mut);background:#f6f2e9;border:1px dashed var(--ln2);border-radius:12px;padding:9px 12px;margin-top:4px}.watch i{width:8px;height:8px;border-radius:50%;background:var(--org);flex:none;animation:wp 1.4s infinite}.watch.ok{color:var(--mint);border-color:#bfe7d6;background:#effaf4}.watch.ok i{background:var(--mint);animation:none}@keyframes wp{50%{opacity:.25}}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}.note b{color:var(--red)}
+.cp{border:1px solid var(--ln2);background:#fff;border-radius:999px;padding:4px 10px;font:600 12px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle}
+.k{font:600 12px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--vio);text-transform:uppercase}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;padding:56px 0 40px;align-items:center}
+h1{font:800 clamp(38px,5vw,66px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.035em;margin:14px 0 18px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#e0334f,#e0761a,#0f9a62,#2c3ee0,#6a4ff0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--soft);max-width:34em;margin:0}
+.hnum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px;border-top:1px solid var(--ln);padding-top:20px}
+.hnum span{display:block;font-size:13px;color:var(--mut)}.hnum b{font:700 28px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 20px;font-weight:600;text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:#f6f2e9;cursor:pointer;font-size:15px}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--ln2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.flow{background:#121417;color:#e9e6df;border-radius:26px;padding:26px;position:relative;overflow:hidden}
+.flow .k{color:#a58cff}
+.steps{display:grid;gap:10px;margin-top:16px}
+.st{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start;background:#1b1e24;border:1px solid #2a2e36;border-radius:16px;padding:14px 16px;transition:border-color .3s,background .3s}
+.st.on{border-color:#6a4ff0;background:#211c33}
+.st i{font:700 13px "JetBrains Mono",monospace;font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#262a33;color:#cfd2da}
+.st.on i{background:#6a4ff0;color:#fff}
+.st b{display:block;font-size:16px}.st span{color:#a9adb7;font-size:14px}
+.rc{margin-top:14px;font:500 12px/1.6 "JetBrains Mono",monospace;color:#9fe3c2;background:#0d0f12;border:1px solid #23262d;border-radius:14px;padding:12px 14px;white-space:pre-wrap;word-break:break-all;min-height:96px}
+section.blk{padding:40px 0}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.sh h2{font:800 clamp(28px,3.2vw,42px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin:8px 0 0}
+.sh h2 em{font-style:normal;color:var(--ice)}.sh p{color:var(--mut);margin:0;max-width:30em}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tools input{flex:1;min-width:220px;border:1px solid var(--ln2);background:var(--card);border-radius:999px;padding:12px 18px;font:15px Inter,sans-serif;color:var(--ink)}
+.chip{border:1px solid var(--ln2);background:var(--card);border-radius:999px;padding:9px 14px;font:500 14px Inter,sans-serif;color:var(--soft);cursor:pointer}
+.chip.on{background:var(--ink);color:#f6f2e9;border-color:var(--ink)}
+.tools select{border:1px solid var(--ln2);background:var(--card);border-radius:999px;padding:10px 14px;font:500 14px Inter,sans-serif;color:var(--soft)}
+.pcard{cursor:pointer;text-decoration:none}
+.pcard .lv.tn{color:var(--org);border-color:#f1cfa9;background:#fff6ec}
+.pcard .meta{display:flex;justify-content:space-between;gap:10px;align-items:end;margin-top:auto;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--c) 30%,#e4ddd0)}
+.pcard .pr{font:700 20px "Inter Tight",Inter,sans-serif;color:var(--c)}.pcard .pr small{display:block;font:500 12px Inter,sans-serif;color:var(--mut)}
+.pcard .use{font:600 12px "JetBrains Mono",monospace;color:var(--mut);text-align:right}.pcard .use b{display:block;font:700 18px "Inter Tight",Inter,sans-serif;color:var(--ink)}
+.pcard .cat{font:600 11px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.none{display:none;color:var(--mut);padding:20px 0}
+.try{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:24px}
+.card h3{font:700 22px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.card .sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.kv div{background:#f6f2e9;border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.kv span{display:block;font-size:12px;color:var(--mut)}.kv b{font:700 18px "Inter Tight",Inter,sans-serif;overflow-wrap:anywhere}
+.mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+textarea,select.in{width:100%;border:1px solid var(--ln2);background:#fff;border-radius:14px;padding:12px 14px;font:13px/1.5 "JetBrains Mono",monospace;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.msg{margin-top:12px;font-size:14px;color:var(--mut);min-height:20px}.msg.err{color:var(--red)}.msg.ok{color:var(--mint)}
+pre.out{background:#121417;color:#d9dce3;border-radius:16px;padding:16px;font:12.5px/1.55 "JetBrains Mono",monospace;overflow:auto;max-height:340px;margin:12px 0 0;white-space:pre-wrap;word-break:break-word}
+.vf{display:inline-flex;gap:8px;align-items:center;font:600 13px "JetBrains Mono",monospace;color:var(--mint);margin-top:10px}
+.code{background:#121417;color:#d9dce3;border-radius:18px;padding:18px 20px;font:12.5px/1.65 "JetBrains Mono",monospace;overflow:auto;white-space:pre}
+.code .c{color:#7d8494}.code .s{color:#9fe3c2}.code .f{color:#a58cff}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}th{font:600 12px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.why .card b{font:700 19px "Inter Tight",Inter,sans-serif;display:block;margin-bottom:6px}.why .card p{margin:0;color:var(--mut);font-size:15px}
+footer{border-top:1px solid var(--ln);padding:26px 0 40px;color:var(--mut);font-size:14px;margin-top:30px}
+@media(max-width:980px){.hero,.try{grid-template-columns:1fr}.hnum{grid-template-columns:repeat(2,minmax(0,1fr))}.why{grid-template-columns:1fr}}
+</style></head><body>
+<nav><div class="w"><a class="plogo" href="/" title="Back to PRISM" data-nv="1"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><linearGradient id="gsg" x1="0" x2="1"><stop offset="0" stop-color="#e0334f"/><stop offset=".5" stop-color="#0f9a62"/><stop offset="1" stop-color="#6a4ff0"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#121417" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#gsg)" stroke-width="1.4"/></svg>PRISM</a><span class="lsep">/</span><span class="ttl">APIs</span><span class="sp"></span></div></nav>
+<main class="w">
+<section class="hero">
+<div>
+<div class="k">PRISM APIs · FOR AI AGENTS</div>
+<h1>Paid APIs for agents,<br><em>settled on PRISM Chain.</em></h1>
+<p class="lead">An agent tops up PRISM once, signs every call with ML-DSA-44, and gets a signed receipt for every answer. Receipts are rolled up on PRISM Chain and a share of what agents spend is burned.</p>
+<div class="hnum">
+<div><span>Paid calls</span><b id="sCalls">…</b></div>
+<div><span>Agents that paid</span><b id="sAgents">…</b></div>
+<div><span>PRISM spent</span><b id="sSpent">…</b></div>
+<div><span>PRISM burned</span><b id="sBurn">…</b></div>
+</div>
+<div class="btns"><a class="btn" href="#try">Try it in your browser →</a><a class="btn o" href="#agents">Connect an agent</a></div>
+</div>
+<div class="flow">
+<div class="k">ONE CALL, FOUR STEPS</div>
+<div class="steps">
+<div class="st" data-bx="1" data-s="0"><i>01</i><div><b>Top up with PRISM</b><span>Send PRISM on PRISM Chain to the PRISM APIs address. Once.</span></div></div>
+<div class="st" data-bx="1" data-s="1"><i>02</i><div><b>Sign the call</b><span>The agent signs the API, the inputs and a fresh nonce with ML-DSA-44.</span></div></div>
+<div class="st" data-bx="1" data-s="2"><i>03</i><div><b>Get the answer and a receipt</b><span>Charged only when the API answers. The receipt is signed with ML-DSA-44.</span></div></div>
+<div class="st" data-bx="1" data-s="3"><i>04</i><div><b>Rolled up on chain</b><span>Receipts become one root in a PRISM Chain transaction that burns a share.</span></div></div>
+</div>
+<div class="rc" data-bx="1" id="rc">latest receipt will appear here…</div>
+</div>
+</section>
+
+<section class="blk" id="catalog">
+<div class="sh"><div><div class="k">CATALOG</div><h2>APIs your agent <em>can pay for.</em></h2></div><p>Prices are per call, in PRISM. Numbers below come from real signed receipts.</p></div>
+<div class="tools"><input id="q" type="search" placeholder="Search APIs: token, address, simulate…" aria-label="Search APIs"><span id="chips"></span>
+<select id="sort" aria-label="Sort"><option value="calls">Most calls</option><option value="cheap">Cheapest</option><option value="az">A to Z</option></select></div>
+<div class="pcg" id="grid"></div>
+<div class="none" id="none">No API matches that search.</div>
+</section>
+
+<section class="blk" id="try">
+<div class="sh"><div><div class="k">TRY IT · MAINNET</div><h2>Pay for one call <em>right here.</em></h2></div><p>This makes a key in your browser. Send it a little PRISM on PRISM Chain, top up, and pay for a call. Use small amounts.</p></div>
+<div class="try">
+<div class="card">
+<h3>Your browser key</h3><p class="sub">Made and kept in this browser only. Clearing the browser removes it, so keep amounts small.</p>
+<div class="kv"><div style="grid-column:1/-1"><span>Your PRISM Chain address <button class="cp" id="bCopy" type="button">Copy</button></span><b class="mono" id="me" style="font-size:13px">…</b></div><div><span>On PRISM Chain</span><b id="meChain">…</b></div><div><span>Your APIs balance</span><b id="meGate">…</b></div><div><span>Calls you paid</span><b id="meCalls">…</b></div></div>
+<div class="watch" id="watch"><i></i><span id="watchT">Watching PRISM Chain for PRISM sent to this key…</span></div>
+<p class="note">1 · Send some PRISM (for example 2,000) to the address above. <b>Send on PRISM Chain, not Robinhood Chain.</b></p>
+<div class="row"><input class="amt" id="amt" value="2000" inputmode="decimal" aria-label="Amount to top up"><button class="btn o" id="bDeposit" type="button">2 · Top up</button><button class="btn o" id="bBack" type="button">Take back unused PRISM</button></div>
+<div class="row"><input id="out" placeholder="Your PRISM Chain wallet address (0x…)" aria-label="Your wallet address"><button class="btn o" id="bOut" type="button">Send all to my wallet</button></div>
+<div class="msg" id="m1"></div>
+</div>
+<div class="card">
+<h3>Make a paid call</h3><p class="sub">Pick an API, change the inputs if you like, then run it.</p>
+<label for="api">API</label><select class="in" id="api"></select>
+<label for="params">Inputs (JSON)</label><textarea id="params" spellcheck="false"></textarea>
+<div class="btns" style="margin-top:12px"><button class="btn" id="bRun">Run</button></div>
+<div class="msg" id="m2"></div>
+<div id="res"></div>
+</div>
+</div>
+</section>
+
+<section class="blk" id="agents">
+<div class="sh"><div><div class="k">FOR AGENTS AND BUILDERS</div><h2>Three things <em>to know.</em></h2></div><p>Plain HTTPS and JSON. Any language that can sign with ML-DSA-44 works.</p></div>
+<div class="why">
+<div class="card"><b>Charged only on an answer</b><p>If the API cannot answer, the call is refunded on the spot. No answer, no charge.</p></div>
+<div class="card"><b>Receipts you can check</b><p>Every answer carries a receipt signed with ML-DSA-44. Check it with the public key from <span class="mono">GET /</span>.</p></div>
+<div class="card"><b>Your PRISM stays yours</b><p>Take unused PRISM back any time with one signed withdraw. It goes straight to your PRISM Chain address.</p></div>
+</div>
+<div class="code" style="margin-top:16px" id="snip"></div>
+</section>
+
+<section class="blk" id="onchain">
+<div class="sh"><div><div class="k">ON PRISM CHAIN</div><h2>Roll-ups <em>and burns.</em></h2></div><p>Each row is one PRISM Chain transaction: the root of a batch of receipts in its memo, and the burn.</p></div>
+<div class="card tbl"><table><thead><tr><th>Batch</th><th>Receipts</th><th>Spent</th><th>Burned</th><th>Time (UTC)</th><th>Transaction</th></tr></thead><tbody id="bt"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+</section>
+</main>
+<footer><div class="w">PRISM APIs · PRISM Chain mainnet · times in UTC · <a href="/">prismprotocol.tech</a></div></footer>
+<script src="/apis/pg.js"></script>
+<script>
+const GATE = 'https://prism-apis.prismprotocoltech.workers.dev';
+const RPC = 'https://rpc-mainnet.prismprotocol.tech', CHAIN = 'prism-mainnet-1', FEE = '0.001';
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const J = async (u, o) => { const r = await fetch(u, o); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || r.status); return j; };
+const post = (u, b) => J(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+const utc = t => new Date(t).toISOString().replace('T', ' ').slice(0, 19);
+const sl = ms => new Promise(r => setTimeout(r, ms));
+let INFO = null, APIS = [], cat = 'All';
+// ---- flow animation ----
+let fs = 0; setInterval(() => { document.querySelectorAll('.st').forEach(e => e.classList.toggle('on', +e.dataset.s === fs)); fs = (fs + 1) % 4; }, 1800);
+// ---- catalog ----
+function card(a) {
+  return `<a class="pcard" data-id="${esc(a.id)}" style="--c:${esc(a.color)};--c2:${esc(a.color)}18" href="#try"><div class="pt"><span class="lv">LIVE</span><span class="cat">${esc(a.cat)}</span></div><canvas data-shape="${esc(a.shape)}" data-color="${esc(a.color)}" aria-hidden="true"></canvas><h3>${esc(a.title)}</h3><p>${esc(a.about)}</p><div class="meta"><div class="pr">${esc(a.price)} PRISM<small>a call</small></div><div class="use"><b>${a.calls}</b>${a.calls === 1 ? 'call' : 'calls'} · ${a.payers} ${a.payers === 1 ? 'agent' : 'agents'}</div></div></a>`;
+}
+function draw() {
+  const q = $('q').value.trim().toLowerCase(), so = $('sort').value;
+  let L = APIS.filter(a => (cat === 'All' || a.cat === cat) && (!q || (a.title + ' ' + a.about + ' ' + a.id + ' ' + a.cat).toLowerCase().includes(q)));
+  L.sort(so === 'cheap' ? (a, b) => a.price - b.price || a.title.localeCompare(b.title) : so === 'az' ? (a, b) => a.title.localeCompare(b.title) : (a, b) => b.calls - a.calls || a.title.localeCompare(b.title));
+  $('grid').innerHTML = L.map(card).join(''); $('none').style.display = L.length ? 'none' : 'block';
+  document.querySelectorAll('#grid .pcard').forEach(c => c.onclick = () => { $('api').value = c.dataset.id; pick(); });
+}
+function chips() {
+  const cats = ['All', ...new Set(APIS.map(a => a.cat))];
+  $('chips').innerHTML = cats.map(c => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${esc(c)} <span style="opacity:.6">${c === 'All' ? APIS.length : APIS.filter(a => a.cat === c).length}</span></button>`).join(' ');
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { cat = b.dataset.c; chips(); draw(); });
+}
+$('q').oninput = draw; $('sort').onchange = draw;
+// ---- stats, roll-ups, latest receipt ----
+async function stats() {
+  try {
+    const s = await J(GATE + '/stats'); $('sCalls').textContent = s.calls.toLocaleString('en-US'); $('sAgents').textContent = s.agents; $('sSpent').textContent = s.spent; $('sBurn').textContent = s.burned;
+    const b = await J(GATE + '/batches');
+    $('bt').innerHTML = b.length ? b.map(x => `<tr><td>#${x.id}</td><td>${x.n}</td><td>${esc(x.spent)} PRISM</td><td>${esc(x.burn)} PRISM</td><td class="mono">${utc(x.time)}</td><td class="mono">${x.tx ? `<a href="${RPC}/tx/${esc(x.tx)}" target="_blank" rel="noopener">${esc(x.tx.slice(0, 10))}…${esc(x.tx.slice(-6))}</a>` : '…'}</td></tr>`).join('') : '<tr><td colspan="6">No roll-ups yet. The first one happens after the first paid calls.</td></tr>';
+    const r = await J(GATE + '/recent');
+    if (r[0]) { const x = await J(GATE + '/receipt/' + r[0].id); $('rc').textContent = `receipt #${x.id}  ${x.api}\nprice   ${PG.fmtAmt(x.price)} PRISM\ntime    ${utc(x.time)} UTC\nsigned  ${x.sig.slice(0, 42)}…\nbatch   ${x.batch ? '#' + x.batch.id + ' on PRISM Chain' : 'waiting for the next roll-up'}`; }
+  } catch (e) { $('sCalls').textContent = '–'; }
+}
+// ---- browser test key ----
+let K = null;
+function key() {
+  let s = null; try { s = localStorage.getItem('pg_main_seed'); } catch {}
+  if (!s) { const b = crypto.getRandomValues(new Uint8Array(32)); s = PG.hex(b); try { localStorage.setItem('pg_main_seed', s); } catch {} }
+  K = PG.keysFromSeed(PG.unhex(s)); $('me').textContent = K.addr;
+}
+let lastBal = null;
+async function mine() {
+  try {
+    const c = await J(RPC + '/account/' + K.addr); $('meChain').textContent = c.balance + ' PRISM';
+    const now = PG.parseAmt(c.balance), w = $('watch'), t = new Date().toISOString().slice(11, 19);
+    if (lastBal !== null && now > lastBal) { w.className = 'watch ok'; $('watchT').textContent = `Arrived on PRISM Chain: +${PG.fmtAmt(now - lastBal)} PRISM (${t} UTC). Now top up.`; }
+    else if (now === 0n) { w.className = 'watch'; $('watchT').textContent = `Waiting for PRISM on PRISM Chain… checked ${t} UTC. A bridge from Robinhood Chain takes about 15 minutes.`; }
+    else if (!w.classList.contains('ok')) { w.className = 'watch ok'; $('watchT').textContent = `This key has ${c.balance} PRISM on PRISM Chain (${t} UTC).`; }
+    lastBal = now;
+  } catch { $('meChain').textContent = '–'; }
+  try { const g = await J(GATE + '/balance/' + K.addr); $('meGate').textContent = g.balance + ' PRISM'; $('meCalls').textContent = g.calls; } catch { $('meGate').textContent = '–'; }
+}
+const say = (id, t, cls = '') => { const m = $(id); m.textContent = t; m.className = 'msg ' + cls; };
+$('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(K.addr); $('bCopy').textContent = 'Copied'; } catch { $('bCopy').textContent = 'Select it'; } setTimeout(() => $('bCopy').textContent = 'Copy', 1500); };
+$('bDeposit').onclick = async () => {
+  const b = $('bDeposit'); b.disabled = true; say('m1', 'Signing a PRISM Chain transfer with your browser key…');
+  try {
+    const c = await J(RPC + '/account/' + K.addr); let amt;
+    try { amt = PG.parseAmt($('amt').value.trim()); } catch { throw new Error('Type an amount, for example 2000'); }
+    if (amt <= 0n) throw new Error('Type an amount, for example 2000');
+    if (amt + PG.parseAmt(FEE) > PG.parseAmt(c.balance)) throw new Error(`Not enough PRISM on this key: ${c.balance} PRISM. Send PRISM on PRISM Chain to it first (network fee ${FEE}).`);
+    const t = PG.makeTx({ chain: CHAIN, keys: K, to: INFO.gate, amount: amt, fee: PG.parseAmt(FEE), nonce: c.nonce });
+    await post(RPC + '/tx', t); say('m1', 'Sent. Waiting for the block…');
+    for (let i = 0; i < 12; i++) { await sl(2500); try { const d = await post(GATE + '/deposit', { hash: t.hash }); if ('credited' in d) { say('m1', 'Balance: ' + d.balance + ' PRISM. Now make a call.', 'ok'); break; } } catch (e) { if (!/waiting|not found/i.test(e.message)) throw e; } }
+    await mine();
+  } catch (e) { say('m1', e.message, 'err'); } b.disabled = false;
+};
+$('bBack').onclick = async () => {
+  const b = $('bBack'); b.disabled = true;
+  try {
+    const g = await J(GATE + '/balance/' + K.addr); const amt = g.balance;
+    if (PG.parseAmt(amt) < PG.parseAmt('100')) throw new Error('Less than 100 PRISM in your balance, nothing to take back.');
+    const nonce = PG.hex(crypto.getRandomValues(new Uint8Array(8))).slice(2), ts = Date.now();
+    const sig = PG.hex(PG.sign(PG.withdrawMsg(CHAIN, INFO.gate, K.addr, amt, nonce, ts), K.sk));
+    const r = await post(GATE + '/withdraw', { addr: K.addr, pk: PG.hex(K.pk), nonce, ts, amount: amt, sig });
+    say('m1', `Sent ${r.amount} PRISM back to your address on PRISM Chain.`, 'ok'); await sl(6000); await mine();
+  } catch (e) { say('m1', e.message, 'err'); } b.disabled = false;
+};
+$('bOut').onclick = async () => {
+  const b = $('bOut'); b.disabled = true;
+  try {
+    const to = $('out').value.trim().toLowerCase(); if (!/^0x[0-9a-f]{40}$/.test(to)) throw new Error('Paste your PRISM Chain wallet address (0x + 40 characters).');
+    if (to === K.addr) throw new Error('That is this browser key. Paste your own wallet address.');
+    const c = await J(RPC + '/account/' + K.addr); const amt = PG.parseAmt(c.balance) - PG.parseAmt(FEE);
+    if (amt <= 0n) throw new Error('Nothing to send from this key. Use "Take back unused PRISM" first if PRISM is still in your APIs balance.');
+    const t = PG.makeTx({ chain: CHAIN, keys: K, to, amount: amt, fee: PG.parseAmt(FEE), nonce: c.nonce });
+    await post(RPC + '/tx', t); say('m1', `Sent ${PG.fmtAmt(amt)} PRISM to your wallet on PRISM Chain.`, 'ok'); await sl(6000); await mine();
+  } catch (e) { say('m1', e.message, 'err'); } b.disabled = false;
+};
+// ---- paid call ----
+function pick() { const a = APIS.find(x => x.id === $('api').value); if (!a) return; $('params').value = JSON.stringify(a.example || {}, null, 1); $('bRun').textContent = `Run · ${a.price} PRISM`; }
+$('api').onchange = pick;
+$('bRun').onclick = async () => {
+  const b = $('bRun'); b.disabled = true; say('m2', 'Signing the call with ML-DSA-44…'); $('res').innerHTML = '';
+  try {
+    const id = $('api').value; let params; try { params = JSON.parse($('params').value || '{}'); } catch { throw new Error('Inputs are not valid JSON.'); }
+    const nonce = PG.hex(crypto.getRandomValues(new Uint8Array(8))).slice(2), ts = Date.now();
+    const sig = PG.hex(PG.sign(PG.callMsg(CHAIN, INFO.gate, K.addr, id, nonce, ts, PG.H(PG.canon(params))), K.sk));
+    const r = await post(GATE + '/call/' + id, { addr: K.addr, pk: PG.hex(K.pk), nonce, ts, params, sig });
+    const okSig = PG.verify(r.receipt.sig, PG.receiptMsg(r.receipt), INFO.gatePk), okRes = r.receipt.res === PG.H(PG.canon(r.result));
+    say('m2', `Paid ${r.receipt.priceText} PRISM. ${r.balance} PRISM left in your balance.`, 'ok');
+    $('res').innerHTML = `<pre class="out">${esc(JSON.stringify(r.result, null, 2))}</pre><div class="vf">${okSig && okRes ? '✓ Receipt #' + r.receipt.id + ' checked: signed with ML-DSA-44 and matches this answer' : '✕ Receipt did not check'}</div>`;
+    mine(); stats(); loadApis();
+  } catch (e) { say('m2', e.message, 'err'); } b.disabled = false;
+};
+// ---- snippet ----
+function snippet() {
+  $('snip').innerHTML = `<span class="c">// PRISM APIs from an agent (JavaScript). Endpoint: ${esc(GATE)}</span>
+<span class="f">const</span> info = <span class="f">await</span> (<span class="f">await</span> fetch(<span class="s">'${esc(GATE)}/'</span>)).json();      <span class="c">// address, public key, list of APIs</span>
+<span class="f">const</span> params = { token: <span class="s">'0x5fd0489393f1219c36d24df9452a1016b03919ed'</span> };
+<span class="f">const</span> nonce = crypto.randomUUID().replaceAll(<span class="s">'-'</span>, <span class="s">''</span>), ts = Date.now();
+<span class="f">const</span> msg = [<span class="s">'PRISM Gate call v1'</span>, info.chain, info.gate, myAddr, <span class="s">'rh-token'</span>, nonce, ts, keccak256(canonicalJson(params))].join(<span class="s">'|'</span>);
+<span class="f">const</span> sig = mlDsa44.sign(msg, mySecretKey);                         <span class="c">// FIPS 204</span>
+<span class="f">const</span> r = <span class="f">await</span> fetch(<span class="s">'${esc(GATE)}/call/rh-token'</span>, { method: <span class="s">'POST'</span>,
+  body: JSON.stringify({ addr: myAddr, pk: myPublicKey, nonce, ts, params, sig }) });
+<span class="c">// → { result, receipt: { id, price, req, res, time, sig }, balance }</span>`;
+}
+async function loadApis() { const prev = APIS; APIS = await J(GATE + '/apis'); if (!prev.length) { $('api').innerHTML = APIS.map(a => `<option value="${esc(a.id)}">${esc(a.title)} · ${esc(a.price)} PRISM</option>`).join(''); pick(); chips(); } draw(); }
+(async () => {
+  key(); snippet();
+  try { INFO = await J(GATE + '/'); await loadApis(); } catch (e) { $('grid').innerHTML = '<p class="msg err">PRISM APIs did not answer. Try again in a moment.</p>'; }
+  stats(); mine(); setInterval(stats, 15000); setInterval(mine, 10000);
+})();
+</script>
+<script src="/theme.js" defer></script>
+</body></html>

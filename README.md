@@ -270,21 +270,18 @@ The PRISM Chain node, the API server and the GPU rental service are not public.
 ## Repository layout
 
 ```text
-site/
-  index.html        the website: home, products, lab, AI desk, how it works, bridge, docs
-  app/index.html    the wallet app
-  vault/            the vault page (index.html, pq.min.js, vault-artifact.js)
-  console/          the developer Console: keys, usage, MCP, credits, audit log
-  models/           every model with its price
-  trust/            where your data goes, and what PRISM does not do
-contracts/
-  PQVault.sol       the vault contract (Solidity 0.8.28)
-  vendor/           ML-DSA verifier library, MIT, with its license file
-  test/             a small token used only in tests
+site/               every page of prismprotocol.tech, one folder per section
+  chain/            PRISM Chain: explorer, blocks, transactions, validators, wallet, faucet
+  live/ stake/ bridge/ compute/ desk/ connect/ create/ build/ gate/ apis/ mind/ verify/
+  app/ vault/ console/ models/ trust/ onebit/ docs/
+  connect.js        PRISM Connect library for dapps
+contracts/          PQVault.sol, the ML-DSA verifier library and a test token
 test/               build script and vault tests (npm test)
 bridge/             PrismBridge contract and tests
 staking/            PrismStaking contract and tests
 compute/            PrismCredit and ComputeEscrow contracts and tests
+builder-kit/        build on PRISM Chain from Node.js, with examples
+mind/               PRISM Mind: a small model stored on PRISM Chain
 .github/            test workflow and issue templates
 assets/             logo and banner
 ```

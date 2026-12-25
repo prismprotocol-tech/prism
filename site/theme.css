@@ -66,3 +66,38 @@ h1 em .tw-w{animation:twshine 6s linear infinite;background-size:220% 100%!impor
 .pbx2{background-color:rgba(255,255,255,.75)!important;border-color:color-mix(in srgb,var(--bc,#2c3ee0) 22%,#e4ddd0)!important}
 .pbx2:hover{border-color:var(--bc,#2c3ee0)!important}
 @media(prefers-reduced-motion:reduce){.pcard::after,#ag .card::after,.pbx::after{animation:none;display:none}}
+/* menu: each link its own colour, letters wave on hover, a light sweep runs across */
+nav a.nvl{position:relative;transition:color .25s;animation:nvin .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--nd)}
+@keyframes nvin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+nav a.nvl nv-c{display:inline-block;white-space:pre;transition:transform .35s cubic-bezier(.3,1.6,.5,1),color .25s;transition-delay:calc(var(--li)*22ms);background:linear-gradient(100deg,currentColor 40%,var(--nc) 50%,currentColor 60%) 0 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:nvsw 7s ease-in-out infinite;animation-delay:calc(var(--ns) + var(--li)*30ms)}
+@keyframes nvsw{0%,80%{background-position:100% 0;-webkit-text-fill-color:currentColor}86%{-webkit-text-fill-color:transparent}92%{background-position:0 0;-webkit-text-fill-color:transparent}100%{background-position:0 0;-webkit-text-fill-color:currentColor}}
+nav a.nvl:hover,nav a.nvl:focus-visible{color:var(--nc)!important}
+nav a.nvl:hover nv-c,nav a.nvl:focus-visible nv-c{transform:translateY(-3px);animation:none;-webkit-text-fill-color:var(--nc)}
+nav a.nvl::after{content:'';position:absolute;left:50%;right:50%;bottom:2px;height:2px;border-radius:2px;background:var(--nc);transition:left .3s cubic-bezier(.2,.8,.2,1),right .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+nav a.nvl:hover::after,nav a.nvl:focus-visible::after{left:12%;right:12%}
+nav a.nvl.on,nav a.nvl[aria-current]{color:var(--nc)!important}
+nav a.nvl.on::before,nav a.nvl[aria-current]::before{content:'';position:absolute;left:50%;bottom:-3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--nc);animation:nvdot 1.8s ease-in-out infinite}
+@keyframes nvdot{0%,100%{box-shadow:0 0 0 0 var(--nc)}50%{box-shadow:0 0 0 4px transparent}}
+@media(prefers-reduced-motion:reduce){nav a.nvl,nav a.nvl nv-c,nav a.nvl::before{animation:none!important;transition:none!important}nav a.nvl:hover nv-c{transform:none}}
+/* one background for every page: orbits only */
+#fxbg{display:none!important}
+/* PRISM Chain hero uses the same particle prism as home */
+.hero canvas.pc-in{display:block;width:100%;height:min(460px,60vw)}
+.fx-space{display:none!important}
+/* PRISM Chain menu: same look as the home menu */
+nav:has(.netsw) .logo{font-weight:800!important;letter-spacing:.16em!important}
+nav:has(.netsw) .links{display:flex;align-items:center;gap:2px}
+nav:has(.netsw) .links>a,nav:has(.netsw) .more>summary{font:400 13.5px Inter,system-ui,sans-serif!important;color:#5c6270!important;padding:9px 9px!important;border-radius:999px!important;transition:.2s;white-space:nowrap}
+nav:has(.netsw) .links>a:hover,nav:has(.netsw) .more>summary:hover{color:#121417!important}
+nav:has(.netsw) .links>a.on{color:var(--nc,#121417)!important;background:rgba(18,20,23,.06)!important}
+nav:has(.netsw) .more[open]>summary{background:rgba(18,20,23,.06)!important;color:#121417!important}
+nav .csoc{display:flex;gap:8px;align-items:center;margin:0 10px 0 14px}
+nav .csoc a{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid rgba(18,20,23,.14);color:#2e333c;background:rgba(18,20,23,.03);transition:.2s}
+nav .csoc a:hover{color:#121417;border-color:#2c3ee0;background:rgba(44,62,224,.08)}
+nav .csoc svg{width:16px;height:16px}
+nav:has(.netsw) .wbtn{position:relative;padding:11px 18px!important;border-radius:999px!important;font:600 13px 'JetBrains Mono',monospace!important;color:#121417!important;background:#f6f2e9!important;letter-spacing:normal!important;gap:8px}
+nav:has(.netsw) .wbtn::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(90deg,#e0334f,#e0761a,#b88a00,#0f9a62,#2c3ee0,#6a4ff0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+nav:has(.netsw) .wbtn:hover{background:#fffdf8!important}
+@media(max-width:700px){nav .csoc{display:none}}
+
+.pcard.pwide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr auto;column-gap:32px;row-gap:6px}.pcard.pwide .pt{grid-column:1/-1}.pcard.pwide canvas{grid-column:2;grid-row:2/5;height:170px}.pcard.pwide h3,.pcard.pwide p,.pcard.pwide .go{grid-column:1}.pcard.pwide h3{align-self:end;font-size:26px}@media(max-width:700px){.pcard.pwide{display:flex}.pcard.pwide canvas{height:150px}}

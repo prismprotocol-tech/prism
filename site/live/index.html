@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRISM Live · PRISM Chain mainnet, block by block</title>
+<meta name="description" content="Watch PRISM Chain mainnet live: every block, every signer, every 5 seconds. Quantum-resistant Layer 1 with ML-DSA-44 signatures.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f2e9;--ln:#e4ddd0;--ln2:#d6cdbd;--ink:#121417;--mut:#5c6270;--soft:#2e333c;--ice:#2c3ee0;--mint:#0f9a62;--vio:#6a4ff0;--red:#e0334f;--org:#e0761a;--card:#fffdf8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+body{background-image:linear-gradient(#ece5d8 1px,transparent 1px),linear-gradient(90deg,#ece5d8 1px,transparent 1px);background-size:40px 40px}
+a{color:var(--ice)}.w{max-width:min(1480px,100%);margin:0 auto;padding:0 max(3vw,16px)}
+nav{border-bottom:1px solid var(--ln);position:sticky;top:0;background:rgba(246,242,233,.92);backdrop-filter:blur(8px);z-index:5}
+nav .w{display:flex;align-items:center;gap:14px;height:60px}
+.plogo{display:inline-flex;align-items:center;gap:9px;font:800 15px "Inter Tight",Inter,sans-serif;letter-spacing:.08em;color:var(--ink);text-decoration:none}.plogo:hover{color:var(--ice)}
+.lsep{color:#b9b1a2;font-size:18px}.ttl{font:700 15px "Inter Tight"}.sp{flex:1}
+.live{display:inline-flex;align-items:center;gap:8px;font:600 12px JetBrains Mono;letter-spacing:.12em;color:var(--mint);border:1px solid rgba(15,154,98,.4);border-radius:999px;padding:5px 12px;background:var(--card)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(15,154,98,.5);animation:pu 2s infinite}@keyframes pu{70%{box-shadow:0 0 0 8px rgba(15,154,98,0)}100%{box-shadow:0 0 0 0 rgba(15,154,98,0)}}
+.live.off{color:var(--red);border-color:rgba(224,51,79,.4)}.live.off .dot{background:var(--red);animation:none}
+.k{font:600 12px JetBrains Mono;letter-spacing:.14em;color:var(--vio)}
+.hero{padding:40px 0 22px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px;align-items:stretch}
+h1{font:700 clamp(38px,5vw,62px)/1.02 "Inter Tight";letter-spacing:-.025em;margin:12px 0 14px}h1 em{font-style:normal;background:linear-gradient(90deg,var(--red),var(--mint),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--soft);font-size:17px;max-width:520px;margin:0 0 22px}
+.hnum{border-top:1px solid var(--ln2);padding-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.hnum span{display:block;font-size:12px;color:var(--mut)}.hnum b{display:block;font:700 34px/1.05 "Inter Tight";letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hnum b.g{color:var(--mint)}
+.stage{position:relative;background:#0e1014;border-radius:26px;min-height:560px;overflow:hidden;color:#f6f2e9;cursor:grab;touch-action:none}
+.stage:active{cursor:grabbing}.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .ov{position:absolute;left:22px;top:20px;right:22px;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+.stage .ov .k{color:#b8b0ff}.stage .hint{position:absolute;left:22px;bottom:18px;font:500 12px JetBrains Mono;color:#8a8f99;pointer-events:none}
+.stage .blk{position:absolute;right:22px;bottom:16px;text-align:right;pointer-events:none}
+.stage .blk b{display:block;font:700 30px "Inter Tight";font-variant-numeric:tabular-nums}.stage .blk span{font:500 12px JetBrains Mono;color:#8a8f99}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding:12px 0 40px}
+.card{background:var(--card);border:1px solid var(--ln2);border-radius:20px;padding:22px 24px;min-width:0}
+.card h2{font:700 20px "Inter Tight";letter-spacing:-.01em;margin:0 0 2px}.card .mut{color:var(--mut);font-size:14px;margin:0 0 14px}
+.val{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.val .nm{font:700 15px "Inter Tight"}.val .ad{font:12px JetBrains Mono;color:var(--mut)}.val .ct{font:600 13px JetBrains Mono;text-align:right;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:6px;border-radius:9px;background:var(--ln);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ice),var(--vio));transition:width .6s}
+.val.prop .nm{color:var(--org)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.facts div{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;background:var(--bg)}.facts span{font-size:12px;color:var(--mut)}.facts b{display:block;overflow-wrap:anywhere;font:700 18px "Inter Tight";font-variant-numeric:tabular-nums}
+.log{font:12.5px/1.75 JetBrains Mono,monospace;height:396px;overflow:auto;border:1px solid var(--ln);border-radius:14px;background:#0e1014;color:#c9ccd4;padding:12px 14px}
+.log div{white-space:nowrap}.log .t{color:#6f7682}.log .h{color:#8b9bff}.log .p{color:#f0a25a}.log .s{color:#4fd39b}.log .x{color:#e8e3d8}
+.log div.new{animation:fl 1.2s}@keyframes fl{from{background:rgba(139,155,255,.18)}to{background:transparent}}
+.stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.stk div{border:1px solid var(--ln);border-radius:14px;padding:12px 14px}.stk span{font-size:12px;color:var(--mut)}.stk b{display:block;font:700 20px "Inter Tight";font-variant-numeric:tabular-nums}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pl span,.pl a{font-size:13px;border:1px solid var(--ln2);border-radius:999px;padding:6px 12px;color:var(--soft);background:var(--card);text-decoration:none}.pl a{background:var(--ink);color:#f6f2e9;border-color:var(--ink)}
+.btn{display:inline-block;margin-top:14px;font:600 14px Inter;padding:10px 18px;border-radius:999px;background:var(--ink);color:#f6f2e9;text-decoration:none}
+#porb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+footer{border-top:1px solid var(--ln);padding:22px 0 40px;color:var(--mut);font-size:13px}
+@media(max-width:1100px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3 .lg{grid-column:1/-1}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.stage{min-height:420px}.grid3{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<nav><div class="w"><a class="plogo" href="/" title="Back to PRISM" data-nv="1"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><linearGradient id="lsg" x1="0" x2="1"><stop offset="0" stop-color="#e0334f"/><stop offset=".5" stop-color="#0f9a62"/><stop offset="1" stop-color="#6a4ff0"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#121417" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lsg)" stroke-width="1.4"/></svg>PRISM</a><span class="lsep">/</span><span class="ttl">Live</span><span class="sp"></span><span class="live" id="lv"><i class="dot"></i><span id="lvT">CONNECTING</span></span></div></nav>
+<main class="w">
+<section class="hero">
+<div>
+<div class="k">PRISM CHAIN · MAINNET · v5</div>
+<h1>Watch the chain,<br><em>block by block.</em></h1>
+<p class="lead">Every block on PRISM Chain is proposed by one of four validators and final once 3 of 4 sign it with ML-DSA-44, a quantum-resistant signature. This page reads it live.</p>
+<div class="hnum">
+<div><span>Block height</span><b id="hH">…</b></div>
+<div><span>Last block</span><b id="hAgo">…</b></div>
+<div><span>Average block time, last 30</span><b id="hAvg">…</b></div>
+<div><span>Finality</span><b class="g" id="hQ">3 of 4</b></div>
+</div>
+<div class="pl"><span>ML-DSA-44 signatures</span><span>5 second blocks</span><span>Final at 3 of 4</span><a href="/chain/explorer/">Open explorer →</a></div>
+</div>
+<div class="stage" id="stage"><canvas id="cv"></canvas>
+<div class="ov"><div class="k">PRISM CHAIN · 4 VALIDATORS</div><div class="k" id="ovR"></div></div>
+<div class="hint">Drag to turn · orange = proposer · green = signed</div>
+<div class="blk"><b id="sH">…</b><span id="sP">waiting for the next block</span></div>
+</div>
+</section>
+<section class="grid3">
+<div class="card"><h2>Validators</h2><p class="mut">Signatures in the last 30 blocks. A block needs 3 of 4.</p><div id="vals"></div></div>
+<div class="card"><h2>Chain</h2><p class="mut">Read from the PRISM Chain mainnet node.</p>
+<div class="facts">
+<div><span>Chain</span><b id="fC">…</b></div>
+<div><span>Block every</span><b id="fB">…</b></div>
+<div><span>Mempool</span><b id="fM">…</b></div>
+<div><span>Fees burned</span><b id="fBu">…</b></div>
+<div><span>Live since</span><b id="fG">…</b></div>
+<div><span>Signatures</span><b>ML-DSA-44</b></div>
+</div>
+<h2 style="margin-top:22px">Staking</h2><p class="mut" style="margin:0">PRISM staked on Robinhood Chain mainnet.</p>
+<div class="stk"><div><span>PRISM staked</span><b id="kS">…</b></div><div><span>Wallets staking</span><b id="kW">…</b></div></div>
+<a class="btn" href="/stake/">Stake PRISM</a>
+</div>
+<div class="card lg"><h2>Live log</h2><p class="mut">New blocks as they land. Times in UTC.</p><div class="log" id="log"></div></div>
+</section>
+</main>
+<footer><div class="w">PRISM · live · times in UTC · data from rpc-mainnet.prismprotocol.tech and Robinhood Chain</div></footer>
+<script>
+const API='https://rpc-mainnet.prismprotocol.tech',EVM='https://rpc.mainnet.chain.robinhood.com',STK='0xd39F4D67BE110FfB95689432f2a76fE1f48c4b52';
+const $=i=>document.getElementById(i);const sh=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
+const pad=n=>String(n).padStart(2,'0');const utc=t=>{const d=new Date(t);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())};
+const fmt=n=>Number(n).toLocaleString('en-US');
+async function F(u,o,tries=4){for(let i=0;i<tries;i++){try{const r=await fetch(u,o);if(r.ok)return await r.json()}catch(e){}await new Promise(r=>setTimeout(r,600*(i+1)))}throw new Error('fetch failed')}
+const api=p=>F(API+p);
+let VAL=[],NAME={},last=null,lastT=0,seen=new Set(),first=true;
+/* ---------- 3D stage ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function rs(){DPR=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);
+let yaw=.5,pitch=-.32,vy=.0022,drag=null;
+const st=$('stage');st.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.008;pitch=Math.max(-1.1,Math.min(.6,drag.pitch+(e.clientY-drag.y)*.006))});
+st.addEventListener('pointerup',()=>drag=null);st.addEventListener('pointercancel',()=>drag=null);
+// prism geometry: triangle (front/back), height along z
+const T=[[0,-1.05],[0.95,0.6],[-0.95,0.6]],DZ=.75;
+const PV=[];T.forEach(([x,y])=>{PV.push([x,y,-DZ]);PV.push([x,y,DZ])});
+const PE=[[0,2],[2,4],[4,0],[1,3],[3,5],[5,1],[0,1],[2,3],[4,5]];
+// particle cloud inside prism
+const PTS=[];for(let i=0;i<900;i++){let a=Math.random(),b=Math.random();if(a+b>1){a=1-a;b=1-b}const x=T[0][0]+a*(T[1][0]-T[0][0])+b*(T[2][0]-T[0][0]),y=T[0][1]+a*(T[1][1]-T[0][1])+b*(T[2][1]-T[0][1]);PTS.push([x*.96,y*.96,(Math.random()*2-1)*DZ*.96,Math.random()])}
+const COL=['#e0334f','#e0761a','#0f9a62','#2c3ee0','#6a4ff0'];
+const NODES=[0,1,2,3].map(i=>({a:i*Math.PI/2+Math.PI/4,flash:0,sign:0}));
+let beams=[],shards=[];
+function P3(p){let [x,y,z]=p;const cy=Math.cos(yaw),sy=Math.sin(yaw);let X=x*cy+z*sy,Z=-x*sy+z*cy;const cp=Math.cos(pitch),sp=Math.sin(pitch);let Y=y*cp-Z*sp;Z=y*sp+Z*cp;const f=3.6/(3.6+Z),s=Math.min(W,H)*.24;return[W/2+X*s*f,H/2+Y*s*f+10,f,Z]}
+function nodePos(n,t){const a=n.a+t*.00012;return[Math.cos(a)*1.9,.15+Math.sin(a*2)*.08,Math.sin(a)*1.9]}
+function onBlock(b){const pi=VAL.indexOf(b.proposer);const now=performance.now();
+ NODES.forEach((n,i)=>{const s=(b.signers||[]).includes(VAL[i]);if(s){n.sign=1;beams.push({i,t0:now+ (i===pi?0:260),c:i===pi?'#f0a25a':'#4fd39b'})}});
+ if(pi>=0)NODES[pi].flash=1;for(let k=0;k<5;k++)shards.push({t0:now+700,c:COL[k],k})}
+function draw(t){if(!W)rs();cx.clearRect(0,0,W,H);if(!drag)yaw+=vy;
+ // orbit ring
+ cx.strokeStyle='rgba(139,155,255,.22)';cx.lineWidth=1;cx.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=.05){const q=P3([Math.cos(a)*1.9,.15,Math.sin(a)*1.9]);a?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}cx.stroke();
+ // particles
+ for(const p of PTS){const q=P3(p);const tw=.35+.35*Math.sin(t*.002+p[3]*20);cx.fillStyle=`hsla(${232+p[3]*40},90%,72%,${(tw*q[2]).toFixed(3)})`;const r=2*q[2];cx.fillRect(q[0]-r/2,q[1]-r/2,r,r)}
+ // prism edges
+ const pp=PV.map(P3);cx.lineWidth=1.6;cx.strokeStyle='rgba(246,242,233,.85)';cx.beginPath();for(const[a,b]of PE){cx.moveTo(pp[a][0],pp[a][1]);cx.lineTo(pp[b][0],pp[b][1])}cx.stroke();
+ // spectrum out of the right face
+ const out=P3([1.05,0,0]);
+ // beams node -> prism center
+ const c0=P3([0,0,0]);const now=performance.now();
+ beams=beams.filter(bm=>{const e=(now-bm.t0)/700;if(e<0)return true;if(e>1)return false;const q=P3(nodePos(NODES[bm.i],t));const x=q[0]+(c0[0]-q[0])*e,y=q[1]+(c0[1]-q[1])*e;cx.strokeStyle=bm.c;cx.globalAlpha=1-e*.6;cx.lineWidth=2;cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(x,y);cx.stroke();cx.globalAlpha=1;cx.fillStyle=bm.c;cx.beginPath();cx.arc(x,y,3.5,0,7);cx.fill();return true});
+ shards=shards.filter(s=>{const e=(now-s.t0)/1600;if(e<0)return true;if(e>1)return false;const ang=(s.k-2)*.16;const q=P3([1.0+e*1.4,Math.sin(ang)*e*1.4,0]);cx.strokeStyle=s.c;cx.globalAlpha=1-e;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(out[0],out[1]);cx.lineTo(q[0],q[1]);cx.stroke();cx.globalAlpha=1;return true});
+ // nodes
+ NODES.forEach((n,i)=>{const q=P3(nodePos(n,t));n.flash*=.965;n.sign*=.975;const r=6+n.flash*8;
+  if(n.flash>.05){cx.fillStyle=`rgba(240,162,90,${n.flash*.35})`;cx.beginPath();cx.arc(q[0],q[1],r+12,0,7);cx.fill()}
+  cx.fillStyle=n.sign>.05?'#4fd39b':'#8b9bff';cx.beginPath();cx.arc(q[0],q[1],r*q[2],0,7);cx.fill();
+  cx.fillStyle='#c9ccd4';cx.font='600 12px JetBrains Mono';cx.fillText(VAL[i]?(NAME[VAL[i]]||'m'+i):'m'+i,q[0]+12,q[1]+4)});
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+/* ---------- data ---------- */
+function logLine(b){const L=$('log');const d=document.createElement('div');d.className='new';
+ const s=(b.signers||[]).length;d.innerHTML='';const add=(c,t)=>{const e=document.createElement('span');e.className=c;e.textContent=t;d.appendChild(e)};
+ add('t',utc(b.time)+' UTC  ');add('h','block '+fmt(b.height));add('x','  by ');add('p',NAME[b.proposer]||sh(b.proposer));add('x','  signed ');add('s',s+' of 4');add('x','  '+(b.ntx??0)+' tx');
+ L.prepend(d);while(L.children.length>120)L.lastChild.remove()}
+function renderVals(v,prop){const box=$('vals');box.textContent='';v.validators.forEach(x=>{const r=document.createElement('div');r.className='val'+(x.addr===prop?' prop':'');
+ const n=document.createElement('span');n.className='nm';n.textContent=x.name;const a=document.createElement('span');a.className='ad';a.textContent=sh(x.addr);
+ const c=document.createElement('span');c.className='ct';c.textContent=x.signed+' / '+v.blocks.length+' signed · '+x.proposed+' proposed';
+ const bar=document.createElement('div');bar.className='bar';const i=document.createElement('i');i.style.width=(100*x.signed/Math.max(1,v.blocks.length))+'%';bar.appendChild(i);
+ r.append(n,a,c,bar);box.appendChild(r)})}
+async function tick(){try{const s=await api('/status');$('lv').className='live';$('lvT').textContent='MAINNET LIVE';
+ VAL=s.validators;$('fC').textContent=s.chain;$('fB').textContent=(s.blockMs/1000)+' s';$('fM').textContent=fmt(s.mempool);$('fBu').textContent=s.burned+' PRISM';$('hQ').textContent=s.quorum;
+ if(s.height!==last){const v=await api('/validators?blocks=30');v.validators.forEach(x=>NAME[x.addr]=x.name);renderVals(v,v.blocks[0]&&v.blocks[0].proposer);
+  const bl=v.blocks.slice().sort((a,b)=>a.height-b.height);
+  if(bl.length>1){const avg=(bl[bl.length-1].time-bl[0].time)/(bl.length-1)/1000;$('hAvg').textContent=avg.toFixed(2)+' s'}
+  const nb=bl.filter(b=>!seen.has(b.height));nb.forEach(b=>{seen.add(b.height);logLine(b)});
+  const top=bl[bl.length-1];if(top){if(!first)onBlock(top);$('sH').textContent='#'+fmt(top.height);$('sP').textContent='proposed by '+(NAME[top.proposer]||sh(top.proposer))+' · signed '+(top.signers||[]).length+' of 4';lastT=top.time}
+  first=false;last=s.height;$('hH').textContent=fmt(s.height)}
+ }catch(e){$('lv').className='live off';$('lvT').textContent='RECONNECTING'}}
+setInterval(()=>{if(lastT){const a=Math.max(0,(Date.now()-lastT)/1000);$('hAgo').textContent=a.toFixed(1)+' s ago'}},100);
+tick();setInterval(tick,2000);
+api('/genesis').then(g=>{const d=new Date(g.time);$('fG').textContent=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}).catch(()=>{});
+async function ecall(data){const j=await F(EVM,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:STK,data},'latest']})});return BigInt(j.result)}
+async function stake(){try{const [t,n]=await Promise.all([ecall('0x817b1cd2'),ecall('0xfed1252a')]);$('kS').textContent=fmt(Number(t/10n**16n)/100);$('kW').textContent=fmt(n)}catch(e){}}
+stake();setInterval(stake,30000);
+</script>
+<script src="/theme.js" defer></script>
+</body></html>

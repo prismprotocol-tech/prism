@@ -180,9 +180,39 @@ footer a{color:var(--soft)}
    <details><summary>Does PRISM hide my identity on chain?</summary>
     <p><span class="no">NO</span>Robinhood Chain is public. Any transaction you sign shows your address, like on any public chain. PRISM does not offer private transactions.</p></details>
    <details><summary>Can I check this myself?</summary>
-    <p><span class="yes">YES</span>The code is public on <a href="https://github.com/prismprotocol-tech/prism">GitHub</a>, with tests that run on every push. You can read what runs and run the tests yourself.</p></details>
+    <p><span class="yes">YES</span>The source code of every PRISM contract on Robinhood Chain is verified on the explorer, so you can read exactly what runs on chain. Part of the PRISM code is on <a href="https://github.com/prismprotocol-tech/prism">GitHub</a>. The chain node and server code are not public.</p></details>
   </div>
  </section>
+<section class="teamw" id="team-wallets" aria-label="Team wallets">
+ <style>
+ .teamw{margin:56px 0 8px}
+ .teamw .th{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+ .teamw h2{margin:0}
+ .teamw .th p{margin:0;max-width:560px;color:#5c6270}
+ .teamw .tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:22px}
+ .teamw .tc{border:1px solid #d9cfbd;border-radius:18px;padding:22px;background:#fffdf8;min-width:0}
+ .teamw .tc h3{margin:0 0 6px;font-size:18px}
+ .teamw .tc p{margin:0 0 14px;color:#2e333c;font-size:15px;line-height:1.5}
+ .teamw .ad{font:500 13px 'JetBrains Mono',ui-monospace,monospace;word-break:break-all;background:rgba(18,20,23,.04);border-radius:10px;padding:10px 12px;color:#121417}
+ .teamw .rw{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:14px}
+ .teamw .bal{font:600 15px 'JetBrains Mono',ui-monospace,monospace}
+ .teamw .rw a{color:#2c3ee0}
+ .teamw .nt{margin-top:16px;font-size:14px;color:#5c6270}
+ </style>
+ <div class="th"><h2>Team wallets.</h2><p>Wallets run by the PRISM team on Robinhood Chain. The PRISM balance is read live from the chain each time you open this page. Anyone can follow them in the explorer.</p></div>
+ <div class="tg">
+  <div class="tc"><h3>Dev wallet</h3><p>Owns the bridge and escrow contracts and receives USDG paid for GPU Compute and PRISM Desktop credits.</p><div class="ad">0x96d32aef1a95a0fa59566ab23da1854b7df9aef3</div><div class="rw"><span>PRISM balance: <span class="bal" data-bal="0x96d32aef1a95a0fa59566ab23da1854b7df9aef3">…</span></span><a href="https://robinhoodchain.blockscout.com/address/0x96d32aef1a95a0fa59566ab23da1854b7df9aef3" target="_blank" rel="noopener">View in explorer ↗</a></div></div>
+  <div class="tc"><h3>Team test wallet</h3><p>Used by the team for live tests, including the first GPU and PRISM Desktop rentals. It bought PRISM at launch and sold about 10 minutes later.</p><div class="ad">0x99b88d4a178607c9f6841baea7bb175efc5162d1</div><div class="rw"><span>PRISM balance: <span class="bal" data-bal="0x99b88d4a178607c9f6841baea7bb175efc5162d1">…</span></span><a href="https://robinhoodchain.blockscout.com/address/0x99b88d4a178607c9f6841baea7bb175efc5162d1" target="_blank" rel="noopener">View in explorer ↗</a></div></div>
+  <div class="tc"><h3>Team holding fomo wallet</h3><p>Received 5,106,082 PRISM from the team test wallet on 2026-12-20 08:48 UTC. It has not sent a single transaction since.</p><div class="ad">0x6e78d863feaa89789e752ff050192ede2171446d</div><div class="rw"><span>PRISM balance: <span class="bal" data-bal="0x6e78d863feaa89789e752ff050192ede2171446d">…</span></span><a href="https://robinhoodchain.blockscout.com/address/0x6e78d863feaa89789e752ff050192ede2171446d" target="_blank" rel="noopener">View in explorer ↗</a></div></div>
+ </div>
+ <p class="nt">If a team wallet is added or changes role, this list changes with it.</p>
+ <script>
+ (()=>{const T='0x5fd0489393f1219c36d24df9452a1016b03919ed',R='https://rpc.mainnet.chain.robinhood.com';
+ const call=d=>fetch(R,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:T,data:d},'latest']})}).then(r=>r.json()).then(j=>j.result);
+ const fail=()=>document.querySelectorAll('.teamw [data-bal]').forEach(el=>el.textContent='could not load');
+ call('0x313ce567').then(dh=>{const dec=parseInt(dh,16)||18;document.querySelectorAll('.teamw [data-bal]').forEach(el=>{call('0x70a08231'+el.dataset.bal.slice(2).padStart(64,'0')).then(h=>{const v=BigInt(h||'0x0'),b=10n**BigInt(dec),w=v/b,f=(v%b)*100n/b;el.textContent=Number(w).toLocaleString('en-US')+(f?'.'+String(f).padStart(2,'0'):'')+' PRISM'}).catch(()=>{el.textContent='could not load'})})}).catch(fail);})();
+ </script>
+</section>
 </main>
 
 <footer><div class="w">

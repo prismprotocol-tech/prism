@@ -37,13 +37,18 @@
   /* ---------- hero particle prism (home only) ---------- */
   let pc = null, px, PW, PH; const P = [];
   const hero = document.querySelector('header.hero[data-page~="home"]');
-  if (hero) {
-    pc = document.createElement('canvas'); pc.id = 'pc'; pc.setAttribute('aria-hidden', 'true');
-    hero.appendChild(pc); px = pc.getContext('2d');
+  function genP() {
+    if (P.length) return;
     const tri = [[0, -1], [.92, .62], [-.92, .62]], inn = [[0, -.36], [.5, .4], [-.5, .4]];
     const inT = (p, t) => { const s = (a, b, c) => (a[0] - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (a[1] - c[1]); const d1 = s(p, t[0], t[1]), d2 = s(p, t[1], t[2]), d3 = s(p, t[2], t[0]); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
     let n = 0;
     while (P.length < 2200 && n < 90000) { n++; const p = [Math.random() * 2 - 1, Math.random() * 2 - 1]; if (inT(p, tri) && !inT(p, inn)) { const e = Math.random(); P.push({ x: p[0], y: p[1], z: (Math.random() - .5) * .28, r: .5 + Math.random() * 1.25, ph: Math.random() * 6.28, c: e < .08 ? '#e0761a' : e < .14 ? '#0f9a62' : '#2c3ee0' }); } }
+  }
+  if (hero) { genP(); pc = document.createElement('canvas'); pc.id = 'pc'; pc.setAttribute('aria-hidden', 'true'); hero.appendChild(pc); px = pc.getContext('2d'); }
+  function chainHero() {
+    if (pc || !/^\/chain\/?(index\.html)?$/.test(location.pathname)) return;
+    const sv = document.querySelector('main .hero > div > svg'); if (!sv) return;
+    genP(); sv.style.display = 'none'; pc = document.createElement('canvas'); pc.className = 'pc-in'; pc.setAttribute('aria-hidden', 'true'); sv.parentElement.appendChild(pc); px = pc.getContext('2d'); psize();
   }
   const PO = [{ a: 1.42, b: .5, tx: 1.15, tz: .35, sp: .11 }, { a: 1.5, b: .58, tx: 1.0, tz: -.55, sp: -.08 }, { a: 1.32, b: .44, tx: 1.3, tz: 1.45, sp: .14 }];
   function psize() { if (!pc) return; const d = DPR(), r = pc.getBoundingClientRect(); PW = r.width; PH = r.height; pc.width = PW * d; pc.height = PH * d; px.setTransform(d, 0, 0, d, 0, 0); }
@@ -152,7 +157,7 @@
   const BOXC = ['#2c3ee0', '#e0761a', '#0f9a62', '#8b5cf6', '#e8487a', '#0ea5b7']; let boxN = 0;
   function scanBoxes() {
     document.querySelectorAll('div,a,section,article,li,aside,form,details').forEach(el => {
-      if (el.dataset.bx || el.closest('nav,header.hero,.pdemo,#porb')) return;
+      if (el.dataset.bx || el.closest('nav,header.hero,.pdemo,#porb,.fx-space')) return;
       const cs = getComputedStyle(el), r = el.getBoundingClientRect();
       if (!r.width || r.width < 150 || r.height < 56) return;
       const bw = parseFloat(cs.borderTopWidth), rad = parseFloat(cs.borderTopLeftRadius);
@@ -163,12 +168,39 @@
       if (!inner) { el.style.setProperty('--bc', BOXC[boxN % BOXC.length]); el.style.setProperty('--sd', (boxN % 6) * 1.1 + 's'); boxN++; } else { let q = el.parentElement; while (q && !q.classList.contains('pbx')) q = q.parentElement; if (q) el.style.setProperty('--bc', q.style.getPropertyValue('--bc')); }
     });
   }
+  /* ---------- menu: coloured, letter wave, sweep ---------- */
+  const NAVC = ['#2c3ee0', '#e0761a', '#0f9a62', '#8b5cf6', '#e8487a', '#0ea5b7', '#c99000', '#4f46e5'];
+  function liveMenu() {
+    let k = 0;
+    const top = document.querySelector('nav');
+    document.querySelectorAll('nav a').forEach(a => {
+      if (a.closest('nav') !== top || a.closest('.dtoc,[class*="toc"],aside')) return;
+      if (a.dataset.nv || a.matches('.logo,.brand') || a.closest('.logo,.brand')) return;
+      const r = a.getBoundingClientRect(); if (!r.width) return;
+      const bg = getComputedStyle(a).backgroundColor; if (a.matches('.wbtn,.cta,button') || (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && !a.matches('.on'))) { a.dataset.nv = 1; return; }
+      a.dataset.nv = 1; a.classList.add('nvl');
+      a.style.setProperty('--nc', NAVC[k % NAVC.length]); a.style.setProperty('--nd', (k * 70) + 'ms'); a.style.setProperty('--ns', (k * .35) + 's'); k++;
+      let i = 0;
+      [...a.childNodes].forEach(n => {
+        if (n.nodeType !== 3 || !n.textContent.trim()) return;
+        const f = document.createDocumentFragment();
+        for (const ch of n.textContent) { const sp = document.createElement('nv-c'); sp.textContent = ch; sp.style.setProperty('--li', i++); f.appendChild(sp); }
+        n.replaceWith(f);
+      });
+    });
+  }
+  /* ---------- PRISM Chain nav: same as home (X, GitHub) ---------- */
+  function chainNav() {
+    const nav = document.querySelector('nav'); if (!nav || !nav.querySelector('.netsw') || nav.querySelector('.csoc')) return;
+    const w = nav.querySelector('.wbtn'); if (!w) return;
+    w.insertAdjacentHTML('beforebegin', "<span class=\"csoc\"><a href=\"https://x.com/prismprotocolhq\" target=\"_blank\" rel=\"noopener\" aria-label=\"PRISM on X\" title=\"X\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z\"/></svg></a><a href=\"https://github.com/prismprotocol-tech/prism\" target=\"_blank\" rel=\"noopener\" aria-label=\"PRISM on GitHub\" title=\"GitHub\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z\"/></svg></a></span>");
+  }
   /* ---------- run ---------- */
   function sizeAll() { osize(); psize(); }
   addEventListener('resize', sizeAll);
   let pending = false;
-  new MutationObserver(() => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; scanArt(); scanText(); scanBoxes(); psize(); }); }).observe(document.body, { childList: true, subtree: true });
-  sizeAll(); scanArt(); scanText(); setTimeout(scanBoxes, 300);
+  new MutationObserver(() => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; scanArt(); scanText(); scanBoxes(); liveMenu(); chainHero(); chainNav(); psize(); }); }).observe(document.body, { childList: true, subtree: true });
+  sizeAll(); scanArt(); scanText(); setTimeout(scanBoxes, 300); chainNav(); setTimeout(liveMenu, 120); chainHero();
   function frame(ms) {
     const t = ms / 1000;
     odraw(t); pdraw(t); arts.forEach(it => adraw(it, t));

@@ -1,0 +1,222 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check the chain · PRISM</title>
+<meta name="description" content="Your browser downloads a PRISM Chain block and checks it itself: block hash, link to the block before, and every validator's ML-DSA-44 signature.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* VOICE work-grade, calm and exact
+   IDEA a notary's desk: the block arrives, each validator's seal is checked in front of you
+   PICTURE a large block card with four seals that turn green one by one as your browser checks each ML-DSA-44 signature
+   COLOUR cream ground, ink, mint for valid, red for broken, spectrum only on the title
+   TYPE Inter Tight display + Inter text + JetBrains Mono data
+   LAYOUT laptop: title and controls left, block card right; checks list full width below; phone: title, card, controls */
+:root{--bg:#f6f2e9;--ln:#e4ddd0;--ln2:#d6cdbd;--ink:#121417;--mut:#5c6270;--soft:#2e333c;--ice:#2c3ee0;--mint:#0f9a62;--vio:#6a4ff0;--red:#e0334f;--card:#fffdf8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+body{background-image:linear-gradient(#ece5d8 1px,transparent 1px),linear-gradient(90deg,#ece5d8 1px,transparent 1px);background-size:40px 40px}
+#porb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+a{color:var(--ice)}.w{max-width:min(1240px,100%);margin:0 auto;padding:0 max(4vw,16px)}
+nav{border-bottom:1px solid var(--ln);position:sticky;top:0;background:rgba(246,242,233,.92);backdrop-filter:blur(8px);z-index:5}
+nav .w{display:flex;align-items:center;gap:14px;height:60px}
+.plogo{display:inline-flex;align-items:center;gap:9px;font:800 15px "Inter Tight",Inter,sans-serif;letter-spacing:.08em;color:var(--ink);text-decoration:none}
+.lsep{color:var(--ln2)}.ttl{font-weight:600}.sp{flex:1}
+.k{font:600 12px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--vio);text-transform:uppercase}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;padding:52px 0 36px;align-items:start}
+h1{font:800 clamp(38px,5vw,64px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.035em;margin:14px 0 18px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#e0334f,#e0761a,#0f9a62,#2c3ee0,#6a4ff0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--soft);max-width:34em;margin:0}
+.ctl{margin-top:26px;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.seg{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;padding:3px;background:#fff}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font:600 13px Inter;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row input[type=number]{flex:1;min-width:120px;border:1px solid var(--ln2);background:#fff;border-radius:999px;padding:11px 16px;font:500 15px "JetBrains Mono",monospace}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 18px;font:600 14px Inter;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--ln2)}.btn:disabled{opacity:.5;cursor:wait}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft);margin-top:12px;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--mint)}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+/* block card */
+.blk{background:#131418;color:#f6f2e9;border-radius:26px;padding:26px;min-width:0;box-shadow:0 30px 60px -30px rgba(18,20,23,.45)}
+.bh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.bh .t{font:600 12px "JetBrains Mono";letter-spacing:.16em;color:#8b8f98}
+.bh b{font:800 clamp(30px,3.6vw,46px) "Inter Tight";letter-spacing:-.03em}
+.hx{font:500 13px "JetBrains Mono";color:#c9ccd2;word-break:break-all;margin-top:6px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.meta div{background:#1c1e23;border-radius:12px;padding:10px 12px;min-width:0}
+.meta span{display:block;font-size:11px;color:#8b8f98;letter-spacing:.06em}.meta i{font:600 14px "JetBrains Mono";font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.seals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.seal{border:1.5px solid #2c2f36;border-radius:18px;padding:16px 10px 14px;text-align:center;transition:.3s;min-width:0}
+.seal .c{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font:800 24px "Inter Tight";border:2px dashed #3a3e46;color:#5b606b;transition:.3s}
+.seal .n{font:700 15px "Inter Tight"}.seal .s{font-size:12px;color:#8b8f98;margin-top:2px}
+.seal.ok{border-color:#1f6b4a;background:#10261c}.seal.ok .c{border:2px solid #3ddc97;background:#3ddc97;color:#0c1d15}
+.seal.bad{border-color:#7a2232;background:#2a1117}.seal.bad .c{border:2px solid #ff5d73;background:#ff5d73;color:#2a1117}
+.seal.run .c{border-color:#f6f2e9;animation:sp 1s linear infinite}
+.seal.off{opacity:.55}
+@keyframes sp{to{transform:rotate(360deg)}}
+.verdict{margin-top:18px;border-radius:14px;padding:14px 16px;font:700 18px "Inter Tight";background:#1c1e23;color:#c9ccd2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.verdict.ok{background:#123d2b;color:#3ddc97}.verdict.bad{background:#3d1220;color:#ff8c9c}
+.verdict small{font:500 13px "JetBrains Mono";opacity:.8;align-self:center}
+/* checks */
+h2{font:800 clamp(26px,3vw,36px)/1.1 "Inter Tight";letter-spacing:-.025em;margin:0 0 6px}
+.sec{padding:30px 0}.sub{color:var(--mut);margin:0 0 18px;max-width:46em}
+.steps{background:var(--card);border:1px solid var(--ln);border-radius:20px;overflow:hidden}
+.st{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 20px;border-top:1px solid var(--ln)}
+.st:first-child{border-top:0}
+.st .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px Inter;background:#efeae0;color:var(--mut)}
+.st.ok .ic{background:#dff5ea;color:var(--mint)}.st.bad .ic{background:#fde3e7;color:var(--red)}
+.st b{font:700 16px "Inter Tight"}.st p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.st code{font:500 12.5px "JetBrains Mono";background:#f1ece2;border-radius:6px;padding:1px 6px;word-break:break-all}
+.st .ms{font:500 13px "JetBrains Mono";color:var(--mut);white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:22px;min-width:0}
+.card h3{font:800 22px "Inter Tight";letter-spacing:-.02em;margin:0 0 6px}
+.card p{margin:0 0 14px;color:var(--soft);font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts div{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;background:#fff}
+.facts span{display:block;font-size:12px;color:var(--mut)}.facts b{font:800 22px "Inter Tight";letter-spacing:-.02em}
+.code{overflow-x:auto;background:#131418;color:#e6e2d8;border-radius:14px;padding:16px;font:500 13px/1.6 "JetBrains Mono";margin:0}
+.code .c1{color:#8b8f98}.code .c2{color:#3ddc97}
+footer{border-top:1px solid var(--ln);padding:26px 0 40px;color:var(--mut);font-size:14px;margin-top:30px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:26px;padding-top:34px}.blk{order:-1}.hero>div:first-child{display:contents}.hero .intro{order:-2}.ctl{order:0}.two{grid-template-columns:1fr}}
+@media(max-width:560px){.seals{grid-template-columns:repeat(2,minmax(0,1fr))}.meta{grid-template-columns:repeat(2,minmax(0,1fr))}.meta div:first-child{grid-column:1/-1}.st{grid-template-columns:32px minmax(0,1fr)}.st .ms{grid-column:2}}
+</style></head><body>
+<nav><div class="w"><a class="plogo" href="/" title="Back to PRISM" data-nv="1"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><linearGradient id="gsg" x1="0" x2="1"><stop offset="0" stop-color="#e0334f"/><stop offset=".5" stop-color="#0f9a62"/><stop offset="1" stop-color="#6a4ff0"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#121417" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#gsg)" stroke-width="1.4"/></svg>PRISM</a><span class="lsep">/</span><span class="ttl">Check the chain</span><span class="sp"></span></div></nav>
+<main class="w">
+<section class="hero">
+<div>
+<div class="intro"><div class="k">Verify · ML-DSA-44 · in your browser</div>
+<h1>Don't trust us.<br><em>Check the chain.</em></h1>
+<p class="lead">Your browser downloads a block from PRISM Chain and checks it with its own code: the block hash, the link to the block before it, and every validator's ML-DSA-44 signature. The node only sends data. Every check runs here.</p></div>
+<div class="ctl">
+<div class="seg" id="net"><button data-n="mainnet" class="on">Mainnet</button><button data-n="testnet">Testnet</button></div>
+<div class="row"><input type="number" id="h" min="1" placeholder="Block height (empty = latest)"><button class="btn" id="go">Check block</button><button class="btn o" id="last">Latest</button></div>
+<label class="chk"><input type="checkbox" id="follow"> Check every new block as it lands (about every 5 seconds)</label>
+<p class="note" id="nst">Reads from rpc-mainnet.prismprotocol.tech. Times in UTC.</p>
+</div>
+</div>
+<div class="blk" aria-live="polite">
+<div class="bh"><span class="t" id="bnet">PRISM CHAIN · MAINNET</span><b id="bH">Block …</b></div>
+<div class="hx" id="bHash">loading…</div>
+<div class="meta"><div><span>TIME (UTC)</span><i id="mT">…</i></div><div><span>PROPOSER</span><i id="mP">…</i></div><div><span>TRANSACTIONS</span><i id="mN">…</i></div></div>
+<div class="seals" id="seals"></div>
+<div class="verdict" id="vd"><span>Waiting for a block…</span><small></small></div>
+</div>
+</section>
+
+<section class="sec">
+<h2>What your browser just checked</h2>
+<p class="sub">Five checks, in order. If any one fails, the block is not accepted. The same rules run on every PRISM Chain validator.</p>
+<div class="steps" id="steps"></div>
+</section>
+
+<section class="sec two">
+<div class="card">
+<h3>Try to break it</h3>
+<p>Change one tiny thing in the block you just downloaded, then run the same checks again. A changed block cannot keep valid signatures.</p>
+<div class="row" style="margin-top:0"><button class="btn o" id="t1">Flip 1 bit in a signature</button><button class="btn o" id="t2">Change the time by 1 ms</button><button class="btn o" id="t3">Swap who proposed it</button><button class="btn" id="t0">Back to the real block</button></div>
+<p class="note" id="tst">Nothing is sent anywhere. The change is only in your browser.</p>
+</div>
+<div class="card">
+<h3>The numbers behind it</h3>
+<p>ML-DSA-44 is the quantum-resistant signature standard (FIPS 204) that PRISM Chain uses for every payment, every block and every vote.</p>
+<div class="facts"><div><span>Public key</span><b>1,312 bytes</b></div><div><span>Signature</span><b>2,420 bytes</b></div><div><span>Validators</span><b>4</b></div><div><span>Final at</span><b>3 of 4</b></div></div>
+</div>
+</section>
+
+<section class="sec two">
+<div class="card">
+<h3>Do it in your own code</h3>
+<p>The same check in a few lines of JavaScript, with the open-source <code>@noble/post-quantum</code> library.</p>
+<pre class="code"><span class="c1">// npm i @noble/post-quantum</span>
+import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js';
+const hex = h =&gt; Uint8Array.from(Buffer.from(h.slice(2), 'hex'));
+const R = 'https://rpc-mainnet.prismprotocol.tech';
+const g = await (await fetch(R + '/genesis')).json();
+const { height } = await (await fetch(R + '/status')).json();
+const { block: b } = await (await fetch(R + '/block/' + height)).json();
+for (const c of b.commit) {
+  const v = g.validators.find(x =&gt; x.addr === c.v);
+  const msg = `PRISM Chain precommit v2|${b.chain}|${b.height}|${c.r}|${b.hash}`;
+  console.log(v.name, ml_dsa44.verify(hex(c.sig), new TextEncoder().encode(msg), hex(v.pk)));
+}
+<span class="c2">// m0 true · m1 true · m2 true</span></pre>
+</div>
+<div class="card">
+<h3>Make your own key</h3>
+<p>Want to see a signature made from scratch? One Bit makes a fresh ML-DSA-44 key in your browser, signs a payment message, and lets you flip any bit to watch the check refuse it.</p>
+<div class="row" style="margin-top:0"><a class="btn" href="/onebit/">Open One Bit ›</a><a class="btn o" href="/live/">Watch blocks live ›</a><a class="btn o" href="/chain/">PRISM Chain ›</a></div>
+</div>
+</section>
+</main>
+<footer><div class="w">Check the chain · PRISM Chain · times in UTC · <a href="/">prismprotocol.tech</a></div></footer>
+<script src="/vault/pq.min.js"></script>
+<script>
+(()=>{
+const NETS={mainnet:'https://rpc-mainnet.prismprotocol.tech',testnet:'https://rpc-testnet.prismprotocol.tech'};
+const $=s=>document.querySelector(s),te=new TextEncoder(),ml=PQ.ml_dsa44;
+const unhex=h=>{if(typeof h!=='string'||!/^0x([0-9a-f]{2})*$/i.test(h))throw new Error('bad hex');const o=new Uint8Array((h.length-2)/2);for(let i=0;i<o.length;i++)o[i]=parseInt(h.substr(2+i*2,2),16);return o};
+const kh=b=>PQ.keccak256(b).toLowerCase(),H=s=>kh(te.encode(s));
+const addrOf=pk=>'0x'+kh(pk).slice(26);
+const mintRoot=ms=>H(ms.map(m=>[m.id,m.to,m.amount,m.src].join(':')).join(','));
+const header=b=>{const h=['PRISM Chain block v1',b.chain,b.height,b.round,b.prev,b.time,b.proposer,b.txRoot];if(b.mints&&b.mints.length)h.push('mints:'+mintRoot(b.mints));return h.join('|')};
+const txRoot=txs=>H(txs.map(t=>t.hash).join(','));
+const sh=a=>a?a.slice(0,8)+'…'+a.slice(-6):'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const utc=t=>{const d=new Date(t);return d.toISOString().slice(0,10)+' '+d.toISOString().slice(11,19)};
+let NET='mainnet',G=null,REAL=null,PREV=null,busy=false,timer=null,lastH=0;
+const j=async p=>{const r=await fetch(NETS[NET]+p,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const STEPS=[
+ ['Validator keys','Each validator address must equal the last 20 bytes of keccak256(public key).'],
+ ['Transactions root','The txRoot in the header must match the hashes of the transactions in the block.'],
+ ['Block hash','keccak256 of the block header must equal the block hash.'],
+ ['Linked to the block before','prev must equal the hash of the block one height lower.'],
+ ['Validator signatures','Each precommit is an ML-DSA-44 signature over the block hash. A block is final with 3 of 4 valid signatures in one round.']];
+function drawSteps(st){$('#steps').innerHTML=STEPS.map(([t,d],i)=>{const s=st[i]||{};return '<div class="st '+(s.ok===true?'ok':s.ok===false?'bad':'')+'"><div class="ic">'+(s.ok===true?'✓':s.ok===false?'✕':i+1)+'</div><div><b>'+esc(t)+'</b><p>'+esc(d)+(s.d?'<br><code>'+esc(s.d)+'</code>':'')+'</p></div><div class="ms">'+(s.ms!=null?s.ms.toFixed(1)+' ms':'')+'</div></div>'}).join('')}
+function drawSeals(st){$('#seals').innerHTML=(G?G.validators:[{name:'m0'},{name:'m1'},{name:'m2'},{name:'m3'}]).map((v,i)=>{const s=st[i]||'';const lab={ok:'signature valid',bad:'signature invalid',run:'checking…',off:'vote not in this block'}[s]||'waiting';return '<div data-bx="1" class="seal '+s+'"><div class="c">'+(s==='ok'?'✓':s==='bad'?'✕':esc(v.name))+'</div><div class="n">'+esc(v.name)+'</div><div class="s">'+lab+'</div></div>'}).join('')}
+async function check(b,prev,tag){
+ const st=[],seal=G.validators.map(()=>'');drawSteps(st);drawSeals(seal);
+ $('#bH').textContent='Block #'+Number(b.height).toLocaleString('en-US');$('#bHash').textContent=b.hash;
+ $('#mT').textContent=utc(b.time);$('#mP').textContent=(G.validators.find(v=>v.addr===b.proposer)||{}).name||sh(b.proposer);$('#mN').textContent=b.txs.length;
+ const vd=$('#vd');vd.className='verdict';vd.innerHTML='<span>Checking…</span><small></small>';
+ const T0=performance.now();let t=performance.now(),ok=true;
+ const keysOk=G.validators.every(v=>addrOf(unhex(v.pk))===v.addr);st[0]={ok:keysOk,ms:performance.now()-t,d:G.validators.map(v=>v.name+' '+sh(v.addr)).join(' · ')};ok&&=keysOk;drawSteps(st);await tick();
+ t=performance.now();const tr=txRoot(b.txs),trOk=tr===b.txRoot;st[1]={ok:trOk,ms:performance.now()-t,d:sh(tr)+(trOk?' = ':' ≠ ')+sh(b.txRoot)};ok&&=trOk;drawSteps(st);await tick();
+ t=performance.now();const bh=H(header(b)),hOk=bh===b.hash;st[2]={ok:hOk,ms:performance.now()-t,d:sh(bh)+(hOk?' = ':' ≠ ')+sh(b.hash)};ok&&=hOk;drawSteps(st);await tick();
+ t=performance.now();const pOk=!!prev&&prev.hash===b.prev;st[3]={ok:pOk,ms:performance.now()-t,d:'prev '+sh(b.prev)+(pOk?' = ':' ≠ ')+'block #'+(b.height-1)+' '+sh(prev&&prev.hash)};ok&&=pOk;drawSteps(st);await tick();
+ const rounds={};let good=0;t=performance.now();
+ G.validators.forEach((v,i)=>{if(!b.commit.some(c=>c.v===v.addr))seal[i]='off'});drawSeals(seal);
+ for(const c of b.commit){const i=G.validators.findIndex(v=>v.addr===c.v);if(i<0)continue;seal[i]='run';drawSeals(seal);await tick();await new Promise(r=>setTimeout(r,160));
+  const msg=c.r===undefined?'PRISM Chain vote v1|'+b.chain+'|'+b.height+'|'+b.hash:'PRISM Chain precommit v2|'+b.chain+'|'+b.height+'|'+c.r+'|'+b.hash;
+  let v=false;try{v=ml.verify(unhex(c.sig),te.encode(msg),unhex(G.validators[i].pk))}catch{v=false}
+  seal[i]=v?'ok':'bad';if(v){rounds[c.r]=(rounds[c.r]||0)+1}drawSeals(seal)}
+ good=Math.max(0,...Object.values(rounds));const sOk=good>=3;
+ st[4]={ok:sOk,ms:performance.now()-t-160*b.commit.length,d:good+' of 4 valid in one round'+(b.commit.length<4?' · '+(4-b.commit.length)+' vote arrived after the block was final':'')};ok&&=sOk;drawSteps(st);
+ const ms=performance.now()-T0-160*b.commit.length;
+ vd.className='verdict '+(ok?'ok':'bad');vd.innerHTML='<span>'+(ok?'✓ Final. '+good+' of 4 signatures valid.':'✕ Rejected. This block does not pass.')+'</span><small>'+esc(tag)+' · checked in '+ms.toFixed(0)+' ms</small>';
+ return ok}
+async function load(h){
+ if(busy)return;busy=true;$('#go').disabled=$('#last').disabled=true;
+ try{if(!G)G=await j('/genesis');const s=await j('/status');const H0=h||s.height;if(H0<2||H0>s.height)throw new Error('Pick a height from 2 to '+s.height.toLocaleString('en-US')+'.');
+  const [a,p]=await Promise.all([j('/block/'+H0),j('/block/'+(H0-1))]);if(!a.block)throw new Error('Block not found.');
+  REAL=a.block;PREV=p.block;lastH=H0;$('#nst').textContent='Downloaded block #'+H0.toLocaleString('en-US')+' and #'+(H0-1).toLocaleString('en-US')+' from '+NETS[NET].replace('https://','')+'. Times in UTC.';
+  $('#tst').textContent='Nothing is sent anywhere. The change is only in your browser.';
+  await check(REAL,PREV,'real block')}
+ catch(e){$('#nst').textContent='Could not check: '+e.message}
+ finally{busy=false;$('#go').disabled=$('#last').disabled=false}}
+function tamper(kind){if(!REAL||busy)return;const b=JSON.parse(JSON.stringify(REAL));let what='';
+ if(kind===1){const c=b.commit[0];const by=parseInt(c.sig.substr(200,2),16)^1;c.sig=c.sig.slice(0,200)+by.toString(16).padStart(2,'0')+c.sig.slice(202);what='Flipped 1 bit in '+((G.validators.find(v=>v.addr===c.v)||{}).name||'a validator')+"'s signature."}
+ if(kind===2){b.time=b.time+1;what='Changed the block time by 1 ms. The hash was left as it was.'}
+ if(kind===3){const o=G.validators.find(v=>v.addr!==b.proposer);b.proposer=o.addr;what='Said '+o.name+' proposed it.'}
+ $('#tst').textContent=what+' Running the same checks…';busy=true;check(b,PREV,'changed copy').finally(()=>{busy=false})}
+$('#go').onclick=()=>{const v=parseInt($('#h').value,10);load(Number.isFinite(v)?v:0)};
+$('#h').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#last').onclick=()=>{$('#h').value='';load(0)};
+$('#t1').onclick=()=>tamper(1);$('#t2').onclick=()=>tamper(2);$('#t3').onclick=()=>tamper(3);
+$('#t0').onclick=()=>{if(REAL&&!busy){$('#tst').textContent='Back to the real block.';busy=true;check(REAL,PREV,'real block').finally(()=>{busy=false})}};
+$('#net').onclick=e=>{const n=e.target.dataset&&e.target.dataset.n;if(!n||n===NET)return;NET=n;G=null;[...$('#net').children].forEach(x=>x.classList.toggle('on',x.dataset.n===n));$('#bnet').textContent='PRISM CHAIN · '+n.toUpperCase();$('#nst').textContent='Reads from '+NETS[n].replace('https://','')+'. Times in UTC.';load(0)};
+$('#follow').onchange=e=>{clearInterval(timer);if(e.target.checked){timer=setInterval(async()=>{if(busy||document.hidden)return;try{const s=await j('/status');if(s.height>lastH){$('#h').value='';load(s.height)}}catch{}},5000)}};
+drawSteps([]);drawSeals([]);load(0);
+})();
+</script>
+<script src="/theme.js" defer></script>
+</body></html>
