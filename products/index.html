@@ -1,0 +1,784 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRISM · Quantum-resistant Layer 1</title><meta name="description" content="PRISM Chain: a quantum-resistant layer 1 signed with ML-DSA-44, plus a wallet, swap, safety lab and AI models on Robinhood Chain.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion-grade product site, calm and exact
+   IDEA a glass prism: one opaque transaction goes in as white light, comes out split into the six things you should see before signing
+   PICTURE live canvas prism with a white beam that follows the cursor and fans into six labelled colour rays
+   COLOUR near-black ground, white ink, spectrum used only for light (rays, rules, page accents)
+   TYPE Inter Tight display + Inter text + JetBrains Mono labels
+   LAYOUT home: text left, prism right, rays run to the edge; inner pages: a ray header then the tool full width; phone: picture on top, text below */
+:root{--bg:#f6f2e9;--bg2:#fffdf8;--bg3:#fbf8f1;--ln:rgba(18,20,23,.08);--ln2:rgba(18,20,23,.16);--ink:#121417;--mut:#5c6270;--soft:#2e333c;
+--r1:#e0334f;--r2:#e0761a;--r3:#b88a00;--mint:#0f9a62;--ice:#2c3ee0;--vio:#6a4ff0;
+--spec:linear-gradient(90deg,#e0334f,#e0761a,#b88a00,#0f9a62,#2c3ee0,#6a4ff0)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.w{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+[data-page]{display:none!important}.hero.show{display:flex!important}[data-page].show:not(.hero){display:block!important}
+/* nav */
+nav{position:sticky;top:0;z-index:30;background:rgba(246,242,233,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--ln)}
+nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--spec);opacity:.55}
+nav .w{display:flex;align-items:center;height:70px;gap:28px}
+.logo{display:flex;align-items:center;gap:12px;font:800 18px Inter Tight;letter-spacing:.16em}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:6px;margin-left:auto}
+.links a{font-size:14px;color:var(--mut);padding:9px 14px;border-radius:999px;transition:.2s;white-space:nowrap}@media(max-width:1180px){.nsoc{display:none!important}}@media(max-width:1700px){.links{gap:0}.links a{padding:9px 9px;font-size:13.5px}nav .w{gap:18px}}
+.links a:hover{color:var(--ink)}.links a.on{color:var(--ink);background:rgba(18,20,23,.06)}
+.cta{position:relative;padding:11px 18px;border-radius:999px;font:600 13px 'JetBrains Mono';color:var(--ink);background:var(--bg);white-space:nowrap}
+.cta::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:var(--spec);-webkit-mask:linear-gradient(#f6f2e9 0 0) content-box,linear-gradient(#f6f2e9 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.mb{display:none;margin-left:auto;background:none;border:1px solid var(--ln2);color:var(--ink);width:42px;height:42px;border-radius:12px;font-size:18px;cursor:pointer}
+.mm{display:none}
+/* hero */
+.hero{position:relative;min-height:calc(100vh - 70px);min-height:calc(100svh - 70px);display:flex;align-items:center;overflow:hidden;padding-top:72px;padding-bottom:48px;box-sizing:border-box}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.hero .w{position:relative;width:100%;pointer-events:none}.hero .w *{pointer-events:auto}
+.tag{font:600 12px 'JetBrains Mono';letter-spacing:.26em;color:var(--mint);display:flex;align-items:center;gap:10px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+h1{font:800 clamp(44px,6.4vw,92px)/.96 Inter Tight;letter-spacing:-.035em;margin:24px 0 24px;max-width:640px}
+h1 em{font-style:normal;background:var(--spec);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;line-height:1.6;color:var(--soft);max-width:500px}
+.btns{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.b1{background:var(--ink);color:#f6f2e9;padding:16px 26px;border-radius:14px;font-weight:600;transition:.2s}.b1:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(44,62,224,.25)}
+.b2{border:1px solid var(--ln2);padding:16px 26px;border-radius:14px;font-weight:600;background:rgba(246,242,233,.6)}.b2:hover{border-color:var(--soft)}
+.hint{margin-top:18px;font:13px 'JetBrains Mono';color:var(--mut)}
+/* strip */
+.strip{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);background:var(--bg2)}
+.strip .w{display:grid;grid-template-columns:repeat(4,1fr)}
+.st{padding:26px 22px;border-left:1px solid var(--ln)}.st:first-child{border-left:0;padding-left:0}
+.st small{display:block;font:11px 'JetBrains Mono';letter-spacing:.22em;color:var(--mut);margin-bottom:10px}
+.st b{font:600 26px Inter Tight}.live{color:var(--mint)}
+section{padding:110px 0}
+.num{font:600 12px 'JetBrains Mono';letter-spacing:.24em;color:var(--ice)}
+h2{font:600 clamp(34px,4.6vw,60px)/1.04 Inter Tight;letter-spacing:-.02em;margin-top:14px}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:48px;flex-wrap:wrap}
+.sh p{color:var(--mut);max-width:420px;line-height:1.6}
+/* decode */
+.dec{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1.25fr);gap:0;align-items:center}
+.raw{border:1px solid var(--ln);border-radius:22px;padding:26px;background:var(--bg2);font:13px/1.8 'JetBrains Mono';color:var(--soft);overflow-wrap:anywhere}
+.raw small{display:block;font-size:11px;letter-spacing:.2em;color:var(--mut);margin-bottom:12px}
+.raw .hx{color:#121417;opacity:.85}
+.pz{display:flex;justify-content:center}.pz svg{width:96px;height:96px}
+.outs{display:grid;gap:10px}
+.out{display:grid;grid-template-columns:14px 130px minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px;border:1px solid var(--ln);border-radius:16px;background:linear-gradient(90deg,rgba(18,20,23,.03),transparent)}
+.out i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 14px currentColor;background:currentColor}
+.out b{font:600 14px Inter}.out span{color:var(--mut);font-size:14px;line-height:1.5}
+.ex{font:11px 'JetBrains Mono';letter-spacing:.16em;color:var(--mut);margin-top:16px}
+/* explore tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{position:relative;border:1px solid var(--ln);border-radius:22px;padding:26px;min-height:300px;display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;transition:.3s}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.tile::after{content:"";position:absolute;width:260px;height:260px;right:-120px;bottom:-140px;border-radius:50%;background:radial-gradient(var(--c),transparent 70%);opacity:.18;transition:.4s}
+.tile:hover{transform:translateY(-4px);border-color:var(--ln2)}.tile:hover::after{opacity:.35}
+.tile .k{font:600 56px Inter Tight;letter-spacing:-.03em;color:var(--c)}
+.tile small{font:11px 'JetBrains Mono';letter-spacing:.2em;color:var(--mut)}
+.tile h3{font:600 22px Inter Tight;margin-top:auto}.tile p{color:var(--mut);font-size:14px;line-height:1.55;margin-top:8px}
+.tile .go{position:absolute;top:24px;right:24px;color:var(--mut)}
+.band{position:relative;border:1px solid var(--ln);border-radius:28px;padding:64px 48px;overflow:hidden;background:var(--bg2);display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
+.band::before{content:"";position:absolute;inset:auto 0 0 0;height:2px;background:var(--spec)}
+.band h2{margin:0;max-width:640px}
+/* page header */
+.ph{position:relative;overflow:hidden;border-bottom:1px solid var(--ln);padding:110px 0 80px}
+.ph canvas{position:absolute;inset:0;width:100%;height:100%}
+.ph .w{position:relative;pointer-events:none}.ph .w *{pointer-events:auto}
+.ph+section{padding-top:56px}.ph h1{font-size:clamp(40px,5.6vw,80px);max-width:820px;margin:18px 0 18px}
+.ph .lead{max-width:560px}
+.phs{display:flex;gap:40px;margin-top:34px;flex-wrap:wrap}
+.phs div small{display:block;font:11px 'JetBrains Mono';letter-spacing:.2em;color:var(--mut);margin-bottom:6px}
+.phs div b{font:600 28px Inter Tight}
+/* products / lab (kept) */
+.prod{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+.plist{display:grid;gap:8px;align-content:start}
+.pi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;border:1px solid var(--ln);border-radius:14px;background:var(--bg2);color:var(--soft);cursor:pointer;font:600 15px Inter;text-align:left}
+.pi.on{border-color:var(--ice);color:var(--ink);background:var(--bg3)}
+.tag2{font:600 10px 'JetBrains Mono';letter-spacing:.14em;padding:4px 8px;border-radius:999px;border:1px solid var(--ln2);color:var(--mut);white-space:nowrap}
+.st-s{padding:40px 0 100px}.stw{overflow-x:auto;border:1px solid var(--ln);border-radius:20px;background:rgba(246,242,233,.7)}.stt{width:100%;border-collapse:collapse;min-width:620px}.stt th,.stt td{text-align:left;padding:15px 20px;border-bottom:1px solid var(--ln);vertical-align:top;line-height:1.55}.stt thead th{font:600 11px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}.stt tbody th{font:600 15px Inter;color:var(--ink);white-space:nowrap}.stt td{color:var(--soft);font-size:15px}.stt td:last-child{white-space:nowrap}.stt tbody tr:last-child>*{border-bottom:0}.stt tbody tr:hover{background:rgba(18,20,23,.02)}
+@media(max-width:640px){.stt{min-width:0}.stt thead{display:none}.stt tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:16px 18px;border-bottom:1px solid var(--ln)}.stt tbody tr:last-child{border-bottom:0}.stt th,.stt td{padding:0;border:0}.stt td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:14px}.stt td:last-child{grid-column:2;grid-row:1}}
+.tag2.live{color:var(--mint);border-color:#e0f4ed}.tag2.soon{color:var(--vio);border-color:#dad8ed}
+.pdet{border:1px solid var(--ln);border-radius:22px;padding:32px;background:linear-gradient(160deg,var(--bg3),var(--bg2));min-width:0}
+.pdet h3{font:600 clamp(30px,4vw,48px) Inter Tight;margin:12px 0}
+.pdet>p{color:var(--soft);font-size:17px;line-height:1.6;max-width:640px}
+.p3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.p3 div{border:1px solid var(--ln);border-radius:14px;padding:16px;font-size:14px;line-height:1.55;color:var(--soft)}
+.p3 small{display:block;font:600 10px 'JetBrains Mono';letter-spacing:.18em;color:var(--ice);margin-bottom:8px}
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+.ltabs{display:grid;gap:8px;align-content:start}
+.lt{padding:15px 16px;border:1px solid var(--ln);border-radius:14px;background:var(--bg2);color:var(--soft);cursor:pointer;text-align:left}
+.lt b{display:block;font:600 15px Inter;color:var(--ink)}.lt span{font-size:13px;color:var(--mut)}.lt.on{border-color:var(--vio);background:var(--bg3)}
+.lt small{font:600 10px 'JetBrains Mono';letter-spacing:.18em;color:var(--vio)}
+.lstage{border:1px solid var(--ln);border-radius:22px;padding:30px;background:var(--bg2);min-height:440px;min-width:0;position:relative}
+.sim{position:absolute;top:18px;right:20px;font:600 10px 'JetBrains Mono';letter-spacing:.2em;color:#d07511;border:1px solid #f0e5da;border-radius:999px;padding:4px 9px}
+.lstage h4{font:600 24px Inter Tight;margin:6px 0 8px;padding-right:110px}.lstage>p{color:var(--soft);line-height:1.6;max-width:620px}
+.opts{display:grid;gap:10px;margin:20px 0}
+.opt{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font:15px 'JetBrains Mono';text-align:left;overflow-wrap:anywhere}
+.opt:hover{border-color:var(--ln2)}.opt.good{border-color:var(--mint)}.opt.bad{border-color:#bc4424}
+.res{border-radius:14px;padding:16px;line-height:1.6;font-size:15px;margin-top:6px}.res.good{background:#ecf8f3;border:1px solid #e0f4ed;color:#11d077}.res.bad{background:#f9efec;border:1px solid #f4dfda;color:#d03e11}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.mini div{border:1px solid var(--ln);border-radius:10px;padding:9px;font:13px 'JetBrains Mono';color:var(--soft)}
+.lri{background:var(--bg);border:1px solid var(--ln2);color:var(--ink);border-radius:10px;padding:11px;font:14px 'JetBrains Mono';width:100%}
+.lb{background:var(--ink);color:#f6f2e9;border:0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer;margin-right:8px;margin-top:8px}.lb.o{background:transparent;color:var(--ink);border:1px solid var(--ln2)}
+/* ai */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{position:relative;background:linear-gradient(160deg,var(--bg3),var(--bg2));border:1px solid var(--ln);border-radius:20px;padding:22px;display:flex;flex-direction:column;overflow:hidden;transition:.3s}
+.card:hover{border-color:var(--ln2);transform:translateY(-3px)}
+.card canvas{width:100%;height:120px;margin:10px 0 16px}
+.st2{font:11px 'JetBrains Mono';letter-spacing:.2em;display:flex;align-items:center;gap:8px;color:var(--mut)}
+.st2 i{width:7px;height:7px;border-radius:50%;background:#ad9b77}.st2.on{color:var(--mint)}.st2.on i{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.card .ar{position:absolute;top:20px;right:20px;color:var(--mut)}
+.mc{cursor:pointer;min-height:250px}.mc h3{font:600 19px Inter Tight;margin-top:auto}.mc .meta{font:12px 'JetBrains Mono';color:var(--mut);margin-top:8px}
+.mc .mk{font:11px 'JetBrains Mono';letter-spacing:.16em;color:var(--vio);margin-top:6px;text-transform:uppercase}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filt button{background:transparent;border:1px solid var(--ln2);color:var(--mut);padding:8px 14px;border-radius:999px;font:500 13px Inter;cursor:pointer}
+.filt button.on{border-color:var(--ice);color:var(--ice)}
+.note{color:var(--mut);font:13px 'JetBrains Mono';margin-top:22px}
+[hidden]{display:none!important}
+.chat{position:fixed;inset:0;z-index:50;background:rgba(246,242,233,.7);backdrop-filter:blur(6px);display:flex;justify-content:flex-end}
+.cbox{width:min(520px,100%);height:100%;background:var(--bg2);border-left:1px solid var(--ln);display:flex;flex-direction:column;position:relative}
+.cbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(var(--r1),var(--r3),var(--mint),var(--ice),var(--vio))}
+.chd{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--ln)}
+.chd small{display:block;font:11px 'JetBrains Mono';letter-spacing:.2em;color:var(--vio)}.chd b{font:600 18px Inter Tight}
+.chd button{background:none;border:1px solid var(--ln2);color:var(--ink);width:36px;height:36px;border-radius:10px;cursor:pointer}
+.cms{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:85%;padding:12px 15px;border-radius:14px;line-height:1.55;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:#e5eff7}.m.a{background:var(--bg3);border:1px solid var(--ln)}.m.s{color:var(--mut);font:13px 'JetBrains Mono';align-self:center;text-align:center}
+#cf{display:flex;gap:10px;padding:16px;border-top:1px solid var(--ln);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#cf input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--ln2);color:var(--ink);border-radius:12px;padding:13px 14px;font:15px Inter}
+#cf button{background:var(--ink);color:#f6f2e9;border:0;border-radius:12px;padding:0 18px;font-weight:600;cursor:pointer}
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stp{position:relative;border:1px solid var(--ln);border-radius:22px;padding:30px;background:var(--bg2);overflow:hidden}
+.stp::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.stp .n{font:800 64px Inter Tight;letter-spacing:-.04em;color:var(--c);opacity:.9}
+.stp b{display:block;font:600 24px Inter Tight;margin-top:18px}.stp p{color:var(--mut);margin-top:10px;line-height:1.6}
+.stp ul{margin-top:16px;list-style:none;display:grid;gap:8px}.stp li{font:13px 'JetBrains Mono';color:var(--soft);padding-left:16px;position:relative}.stp li::before{content:"›";position:absolute;left:0;color:var(--c)}
+.where{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.wh{border:1px solid var(--ln);border-radius:22px;padding:28px;background:var(--bg2)}
+.wh small{font:600 11px 'JetBrains Mono';letter-spacing:.2em;color:var(--c)}
+.wh h3{font:600 22px Inter Tight;margin:12px 0 14px}
+.wh .row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--ln);font-size:14px;color:var(--soft)}
+.wh .row b{font:600 12px 'JetBrains Mono';white-space:nowrap}.y{color:var(--mint)}.no{color:var(--r1)}
+.faq{display:grid;gap:10px;max-width:880px}
+.faq details{border:1px solid var(--ln);border-radius:16px;background:var(--bg2);padding:0 22px}
+.faq summary{cursor:pointer;list-style:none;padding:20px 0;font:600 17px Inter;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";color:var(--ice);font:400 22px Inter;line-height:1}.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--soft);line-height:1.65;padding-bottom:20px;max-width:760px}
+.alt{background:var(--bg2);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.alt .stp,.alt .wh,.alt .faq details{background:var(--bg)}
+
+.tick{border-bottom:1px solid var(--ln);overflow:hidden;white-space:nowrap;background:var(--bg)}
+.tk{display:inline-block;padding:13px 0;font:12px 'JetBrains Mono';color:var(--mut);animation:tk 60s linear infinite}
+.tk span{margin:0 28px}.tk b{color:var(--ink);font-weight:600}.tk i{color:var(--mint);font-style:normal}
+@keyframes tk{to{transform:translateX(-50%)}}
+.strip .w{grid-template-columns:repeat(5,1fr)}
+.tight{padding-top:56px}
+.hh{margin-bottom:40px}
+.pc{min-height:300px}.pc h3{font:600 22px Inter Tight;margin-top:auto}.pc p{color:var(--mut);font-size:14px;line-height:1.5;margin-top:8px}
+.stp canvas{width:100%;height:90px;margin-bottom:6px}
+.band{min-height:300px}.bandc{position:absolute;inset:0;width:100%;height:100%;opacity:.8}.band h2,.band a{position:relative}
+.ph .lead,.ph h1,.ph .phs{position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+
+/* motion */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body{background:transparent}html{background:var(--bg)}
+h1 em,h2 em,.tile .k{background-size:200% 100%!important;animation:sh 6s linear infinite}
+h1 em{background:linear-gradient(90deg,#e0334f,#e0761a,#b88a00,#0f9a62,#2c3ee0,#6a4ff0,#e0334f);-webkit-background-clip:text;background-clip:text}
+@keyframes sh{to{background-position:-200% 0}}
+nav::after{background:linear-gradient(90deg,#e0334f,#e0761a,#b88a00,#0f9a62,#2c3ee0,#6a4ff0,#e0334f);background-size:200% 100%;animation:sh 5s linear infinite}
+.ln{display:block;overflow:hidden;padding-bottom:.06em}.ln>span{display:inline-block;transform:translateY(110%);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.go-in .ln>span{transform:none}
+.rv{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.type{margin-top:18px;font:600 15px 'JetBrains Mono';color:var(--soft)}.type b{color:var(--mint)}.type i{color:var(--ice);animation:bl 1s steps(1) infinite;font-style:normal}
+@keyframes bl{50%{opacity:0}}
+.card,.tile,.stp{transform-style:preserve-3d;will-change:transform}
+.tag i{animation:pu 2s ease-in-out infinite}@keyframes pu{50%{opacity:.5;transform:scale(1.3)}}
+.b1{position:relative;overflow:hidden}.b1::after{content:"";position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(44,62,224,.55),transparent);transform:skewX(-20deg);animation:sw 3.5s ease-in-out infinite}
+@keyframes sw{0%,60%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(330%) skewX(-20deg)}}
+.st2.on i{animation:pu 2s ease-in-out infinite}
+.scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:24px;height:38px;border:1.5px solid var(--ln2);border-radius:14px;z-index:2}.scroll::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--ice);animation:sc 1.6s ease-in-out infinite}
+@keyframes sc{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.ln>span{transform:none}}
+
+/* ===== 3D space ===== */
+html,body{overflow-x:clip}
+.st b{font-size:clamp(18px,1.8vw,26px);white-space:nowrap}
+.alt,.strip{background:rgba(246,242,233,.62)!important}
+.space{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 70% 0%,#eae9f7 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#eaf3fa 0%,transparent 60%),#f6f2e9;perspective:1100px}
+.floor{position:absolute;left:-50%;right:-50%;bottom:-38vh;height:90vh;transform:rotateX(76deg);transform-origin:50% 100%;
+background-image:linear-gradient(rgba(44,62,224,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(44,62,224,.16) 1px,transparent 1px);background-size:70px 70px;
+-webkit-mask:linear-gradient(transparent,#f6f2e9 45%);mask:linear-gradient(transparent,#f6f2e9 45%)}
+@keyframes fl3{to{background-position:0 70px}}
+.slab{position:absolute;border:1px solid rgba(18,20,23,.09);border-radius:28px;background:linear-gradient(140deg,rgba(18,20,23,.06),rgba(18,20,23,.01) 60%);
+box-shadow:inset 0 1px 0 rgba(18,20,23,.08),0 30px 60px rgba(246,242,233,.35);transform-style:flat;will-change:transform}
+.slab::before{content:"";position:absolute;inset:18px;border-radius:18px;background-image:linear-gradient(rgba(18,20,23,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(18,20,23,.05) 1px,transparent 1px);background-size:34px 34px}
+@keyframes gl{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+.s1{width:46vw;height:62vh;right:-12vw;top:8vh}.s2{width:30vw;height:40vh;left:-10vw;top:46vh}.s3{width:22vw;height:26vh;right:20vw;top:70vh;opacity:.7}
+.stage{perspective:1400px}
+.tilt3{transform:rotateX(16deg) translateY(30px) scale(.96);transform-origin:50% 0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.tilt3.up{transform:none}
+.card,.tile,.stp,.wh,.pdet,.lstage,.band{box-shadow:inset 0 1px 0 rgba(18,20,23,.07),0 1px 0 rgba(246,242,233,.6),0 18px 40px -12px rgba(246,242,233,.7),0 40px 80px -30px rgba(216,213,244,.35)}
+.card{background:linear-gradient(165deg,rgba(237,240,247,.92),rgba(246,242,233,.92))}
+@media(max-width:900px){.s1{width:80vw;height:40vh;right:-30vw}.s2{width:60vw;height:30vh;left:-25vw}.s3{display:none}.tilt3{transform:rotateX(10deg) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.tilt3{transform:none}}
+
+/* ===== product showcase ===== */
+.ptrack{padding:0}.psticky{padding:110px 0 80px}
+@media(min-width:901px){.ptrack{height:calc(100vh + 13 * 30vh)}.psticky{position:sticky;top:70px;min-height:calc(100vh - 70px);display:flex;align-items:center;padding:40px 0}.psticky>.w{width:100%}[data-only].hide+.pshow{margin-top:0}}
+.pshow{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
+.pnav{border:1px solid var(--ln);border-radius:20px;padding:8px;background:rgba(246,242,233,.7);box-shadow:inset 0 1px 0 rgba(18,20,23,.06),0 20px 50px -20px rgba(246,242,233,.8)}
+.pn{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:7px 12px;color:var(--mut);cursor:pointer;transition:.25s}
+.pn small{font:600 11px 'JetBrains Mono';color:var(--mut)}.pn b{font:600 15px Inter;color:var(--soft)}
+.pn .tag2{justify-self:end;font-size:9px;padding:2px 7px}
+.pn.on{background:linear-gradient(135deg,rgba(44,62,224,.1),rgba(106,79,240,.06));border-color:rgba(44,62,224,.35)}.pn.on b{color:var(--ink)}.pn:hover b{color:var(--ink)}
+.phint{font:600 10px 'JetBrains Mono';letter-spacing:.2em;color:var(--mut);margin:14px 6px}
+.ppanel{position:relative;border:1px solid var(--ln);border-radius:26px;padding:34px;background:linear-gradient(160deg,rgba(237,240,247,.95),rgba(246,242,233,.95));min-width:0;overflow:hidden;
+box-shadow:inset 0 1px 0 rgba(18,20,23,.08),0 30px 80px -30px rgba(246,242,233,.9),0 50px 100px -40px rgba(206,199,241,.35)}
+.ppanel::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(18,20,23,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(18,20,23,.025) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+.ppanel>*{position:relative}
+.pp-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.pp-n{font:600 12px 'JetBrains Mono';color:var(--mut);letter-spacing:.1em}
+.pp-t{font:800 clamp(40px,5vw,72px)/.98 Inter Tight;letter-spacing:-.035em;margin:14px 0 16px}
+.pp-k{display:inline-block;font:600 10px 'JetBrains Mono';letter-spacing:.16em;color:var(--c);border:1px solid var(--ln2);border-radius:8px;padding:6px 10px;margin-bottom:16px;text-transform:uppercase}
+.pp-d{color:var(--soft);font-size:17px;line-height:1.6}
+.dgm{border:1px solid var(--ln);border-radius:20px;background:rgba(246,242,233,.75);padding:14px;box-shadow:inset 0 1px 0 rgba(18,20,23,.05)}
+.dgm svg{width:100%;height:auto;display:block}
+.dgm .an{animation:dash 2.4s linear infinite;stroke-dasharray:5 6}@keyframes dash{to{stroke-dashoffset:-22}}
+.dgm .pl{animation:pz 2s ease-in-out infinite}@keyframes pz{50%{opacity:.35}}
+.pp3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 20px}
+.pp3 div{border:1px solid var(--ln);border-radius:16px;padding:16px;background:rgba(246,242,233,.55);font-size:14px;line-height:1.55;color:var(--soft)}
+.pp3 small{display:block;font:600 10px 'JetBrains Mono';letter-spacing:.18em;color:var(--mut);margin-bottom:8px}
+.pp-f{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.pp-f .chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.ppanel.sw .pp-top,.ppanel.sw .pp3{animation:psw .55s cubic-bezier(.2,.8,.2,1)}@keyframes psw{from{opacity:0;transform:translateY(14px)}}
+.pshow>*,.pp-top>*{min-width:0}
+/* ===== lab board ===== */
+.board{position:relative;border:1px solid var(--ln);border-radius:28px;padding:22px;display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:auto auto;gap:14px;
+background:rgba(246,242,233,.7);box-shadow:inset 0 1px 0 rgba(18,20,23,.06),0 40px 90px -40px rgba(246,242,233,.9)}
+.board::before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:linear-gradient(rgba(44,62,224,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(44,62,224,.04) 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
+.ex{font-family:Inter,sans-serif;position:relative;text-align:left;cursor:pointer;border:1px solid var(--ln2);border-radius:20px;padding:22px;color:var(--ink);background:linear-gradient(160deg,rgba(237,240,247,.95),rgba(246,242,233,.95));display:flex;flex-direction:column;gap:6px;min-height:240px;
+box-shadow:inset 0 1px 0 rgba(18,20,23,.08),0 22px 40px -18px rgba(246,242,233,.9);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.ex:hover{transform:translateY(-6px) rotateX(4deg);border-color:var(--c)}
+.ex small{font:600 10px 'JetBrains Mono';letter-spacing:.18em;color:var(--c)}.ex b{font:700 26px Inter Tight;letter-spacing:-.02em}.ex span.q{color:var(--mut);font-size:15px}
+.ex .go{position:absolute;top:20px;right:20px;font:600 10px 'JetBrains Mono';letter-spacing:.14em;color:var(--mut)}.ex:hover .go{color:var(--c)}
+.ex svg{margin-top:auto;width:100%;max-width:260px;height:auto}
+.ex.big{grid-row:span 2;min-height:500px}.ex.wide{grid-column:span 2}
+.bcap{grid-column:1/-1;display:flex;justify-content:space-between;font:600 10px 'JetBrains Mono';letter-spacing:.18em;color:var(--mut);padding:4px 4px 0;flex-wrap:wrap;gap:8px}
+.back{background:none;border:1px solid var(--ln2);color:var(--ink);border-radius:12px;padding:10px 14px;font:600 13px Inter;cursor:pointer;margin-bottom:10px;width:100%}
+@media(max-width:900px){.pshow{grid-template-columns:1fr}.pnav{display:flex;overflow-x:auto;gap:6px;scroll-snap-type:x mandatory}.pn{min-width:150px;scroll-snap-align:start}.phint{display:none}
+.pp-top{grid-template-columns:1fr}.pp3{grid-template-columns:1fr}.ppanel{padding:22px}
+.board{grid-template-columns:1fr;padding:14px}.ex.big{grid-row:auto;min-height:260px}.ex.wide{grid-column:auto}}
+
+
+
+
+.hgh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;max-width:620px;padding:14px 18px;border:1px solid var(--ln);border-radius:16px;background:linear-gradient(135deg,rgba(237,240,247,.85),rgba(246,242,233,.85));color:var(--ink);transition:border-color .25s,transform .25s}
+.hgh:hover{border-color:var(--ice);transform:translateY(-2px)}
+.hgi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ink);color:#f6f2e9;flex:none}
+.hgt{display:grid;min-width:0}.hgt small{font:600 10px 'JetBrains Mono';letter-spacing:.18em;color:var(--mint)}.hgt b{font:600 15px 'JetBrains Mono';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hgb{display:flex;gap:6px}.hgb u{text-decoration:none;font:600 11px 'JetBrains Mono';padding:3px 8px;border-radius:6px;border:1px solid var(--ln);color:var(--soft)}
+.hga{margin-left:auto;font:600 14px Inter;color:var(--ice)}
+@media(max-width:600px){.hgb{display:none}.hga{margin-left:0;width:100%}}
+/* github section */
+.gh-s .gr{background:linear-gradient(90deg,var(--vio),var(--ice),var(--mint));-webkit-background-clip:text;color:transparent;font-style:normal}
+.ghg{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}.ghg>*,.ghr>*{min-width:0}
+.ghc,.ghflow,.ghst{border:1px solid var(--ln);border-radius:22px;background:linear-gradient(160deg,rgba(237,240,247,.92),rgba(246,242,233,.92));box-shadow:inset 0 1px 0 rgba(18,20,23,.06),0 30px 60px -30px rgba(246,242,233,.8)}
+.ghc{padding:26px}.ghh{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--ice);flex-wrap:wrap}.ghh svg{color:var(--ink)}.ghh b{color:var(--ink)}
+.ghh i{font:500 11px Inter;font-style:normal;border:1px solid var(--ln);border-radius:99px;padding:2px 9px;color:var(--mut)}
+.ghd{color:var(--soft);margin:12px 0 14px;line-height:1.6}
+.ghb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}.bd{display:inline-flex;font:600 11px 'JetBrains Mono';border-radius:5px;overflow:hidden}.bd s{text-decoration:none;background:#cabfa8;color:#41659f;padding:4px 7px}.bd u{text-decoration:none;color:#121417;padding:4px 7px}
+.ghf{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:rgba(246,242,233,.55)}
+.ghbr{display:flex;justify-content:space-between;padding:10px 14px;font:12px 'JetBrains Mono';color:var(--mut);border-bottom:1px solid var(--ln)}.ghbr span{color:var(--ink)}
+.gf{display:grid;grid-template-columns:22px 120px minmax(0,1fr);gap:8px;align-items:center;padding:10px 14px;border-top:1px solid rgba(228,221,208,.6);font-size:14px}.gf:first-of-type{border-top:0}
+.gf .gi{color:var(--mut);display:flex}.gf .gi.d{color:var(--ice)}.gf b{font-weight:500;color:var(--ink)}.gf em{font-style:normal;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghbtn{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:12px 18px;border-radius:12px;background:var(--ink);color:#f6f2e9;font-weight:600}.ghbtn:hover{transform:translateY(-1px)}
+.ghr{display:grid;gap:18px}.ghflow,.ghst{padding:22px}.ghk{font:600 11px 'JetBrains Mono';letter-spacing:.18em;color:var(--mut);margin-bottom:14px}
+.gsw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+.gs{position:relative;border:1px solid var(--ln);border-radius:14px;padding:12px;background:rgba(246,242,233,.5);animation:gsp 4.2s var(--d) infinite}
+.gs span{font:600 11px 'JetBrains Mono';color:var(--ice)}.gs b{display:block;font:600 15px Inter Tight;margin:6px 0 4px}.gs em{font-style:normal;font-size:13px;color:var(--mut);line-height:1.4;display:block}
+@keyframes gsp{0%,100%{border-color:var(--ln);box-shadow:none}8%,18%{border-color:var(--mint);box-shadow:0 0 0 1px rgba(15,154,98,.35),0 0 24px -6px rgba(15,154,98,.5)}}
+.gfail{grid-column:1/-1;font-size:13.5px;color:#d06311;border:1px dashed #f0e5da;border-radius:12px;padding:10px 12px}.gfail b{color:#e0761a;font-weight:600}
+.gst{display:grid;gap:6px}.gst div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;background:rgba(246,242,233,.45);font-size:14px}
+.gst i{font:600 10px 'JetBrains Mono';letter-spacing:.12em;font-style:normal;padding:3px 8px;border-radius:99px;color:var(--mint);border:1px solid #e0f4ed}.gst i.p{color:var(--mut);border-color:var(--ln)}
+@media(max-width:900px){.ghg{grid-template-columns:1fr}.gsw{grid-template-columns:repeat(2,1fr)}.gf{grid-template-columns:22px 1fr}.gf em{display:none}}
+@media(prefers-reduced-motion:reduce){.gs{animation:none}}
+/* bridge */
+.brg{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}.brg>*,.brg2>*{min-width:0}
+.route{border:1px solid var(--ln);border-radius:22px;padding:28px;background:linear-gradient(160deg,rgba(237,240,247,.92),rgba(246,242,233,.92));box-shadow:inset 0 1px 0 rgba(18,20,23,.06)}
+.rt-h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.rt-h b{font:600 20px Inter Tight}
+.rt-h .tag{font:600 11px 'JetBrains Mono';letter-spacing:.16em;color:#f6f2e9;background:var(--mint);padding:5px 9px;border-radius:7px}.route.wd .tag{background:var(--r2)}
+.rt-svg{width:100%;height:auto;margin:18px 0 8px}.sv1{font:600 13px 'JetBrains Mono';fill:#1168d0;letter-spacing:.1em}.sv2{font:12px Inter;fill:#526b8f}
+.flow{animation:fl 1.2s linear infinite}@keyframes fl{to{stroke-dashoffset:-12}}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 18px}.facts div{border:1px solid var(--ln);border-radius:14px;padding:14px;background:rgba(246,242,233,.5)}
+.facts dt{font:600 11px 'JetBrains Mono';letter-spacing:.14em;color:var(--ice);text-transform:uppercase}.facts dd{margin:6px 0 0;color:var(--soft);line-height:1.55;font-size:14.5px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.acts .btn{display:inline-flex;padding:12px 18px;border-radius:12px;border:1px solid var(--ln);color:var(--ink);font-weight:600}
+.acts .btn.pri{background:linear-gradient(135deg,var(--ice),var(--mint));color:#f6f2e9;border:0}
+.brg2{display:grid;grid-template-columns:1fr 1.35fr;gap:18px;margin-top:18px}
+.chk{border:1px solid var(--ln);border-radius:22px;padding:28px;background:rgba(246,242,233,.8)}.chk h3{font:600 20px Inter Tight;margin:0 0 12px}.chk .mut{color:var(--mut);font-size:14px;line-height:1.6}
+.bt td{vertical-align:middle}.bt td:first-child{width:auto}.bt a{color:var(--ice)}.lay{font:600 10px 'JetBrains Mono';letter-spacing:.1em;padding:3px 7px;border-radius:6px;white-space:nowrap}.lay.l1{color:#2911d0;background:rgba(106,79,240,.12)}.lay.l2{color:#11d07b;background:rgba(15,154,98,.1)}
+.bk{white-space:nowrap;font:12px 'JetBrains Mono';color:var(--mut)}.bk i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b1a07e;margin-right:6px}.bk.ok{color:var(--mint)}.bk.ok i{background:var(--mint);box-shadow:0 0 8px var(--mint)}.bk.bad{color:#d0112b}.bk.bad i{background:#e0334f}
+@media(max-width:900px){.brg,.brg2{grid-template-columns:1fr}.facts{grid-template-columns:1fr}.route,.chk{padding:20px}}
+/* docs */
+.docs{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;align-items:start}
+.dtoc{position:sticky;top:96px;display:grid;gap:2px;border:1px solid var(--ln);border-radius:18px;padding:8px;background:rgba(246,242,233,.7)}
+.dtoc a{display:flex;gap:10px;padding:9px 12px;border-radius:10px;color:var(--mut);font-size:14px}.dtoc a span{font:600 11px 'JetBrains Mono';padding-top:2px}
+.dtoc a:hover{color:var(--ink)}.dtoc a.on{color:var(--ink);background:rgba(44,62,224,.08)}.dtoc a.on span{color:var(--ice)}
+.dbody{display:grid;gap:18px;max-width:780px}
+.dsec{border:1px solid var(--ln);border-radius:22px;padding:30px;background:linear-gradient(160deg,rgba(237,240,247,.9),rgba(246,242,233,.9));scroll-margin-top:96px;box-shadow:inset 0 1px 0 rgba(18,20,23,.06)}
+.dn{font:600 12px 'JetBrains Mono';color:var(--ice)}.dsec h3{font:600 26px Inter Tight;margin:8px 0 14px}.dsec h4{font:600 17px Inter Tight;margin:22px 0 6px;color:var(--ink)}
+.dsec p{color:var(--soft);line-height:1.7;margin:10px 0}.dsec a{color:var(--ice)}
+.dsteps{list-style:none;counter-reset:s;display:grid;gap:10px;margin:14px 0}
+.dsteps li{counter-increment:s;position:relative;padding:12px 14px 12px 50px;border:1px solid var(--ln);border-radius:12px;color:var(--soft);line-height:1.55;background:rgba(246,242,233,.5)}
+.dsteps li::before{content:counter(s);position:absolute;left:12px;top:11px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:600 12px 'JetBrains Mono';color:#f6f2e9;background:linear-gradient(135deg,var(--ice),var(--vio))}
+.dlist{display:grid;gap:8px;margin:12px 0;list-style:none}.dlist li{padding-left:18px;position:relative;color:var(--soft);line-height:1.6}.dlist li::before{content:"›";position:absolute;left:0;color:var(--mint)}
+.call{border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.55;font-size:15px}.call b{display:block;font:600 10px 'JetBrains Mono';letter-spacing:.18em;margin-bottom:4px;text-transform:uppercase}
+.call.ok{background:rgba(15,154,98,.06);border:1px solid #e0f4ed;color:#11d077}.call.ok b{color:var(--mint)}
+.call.wr{background:rgba(224,118,26,.06);border:1px solid #f0e5da;color:#d07211}.call.wr b{color:#e0761a}
+.dtw{overflow-x:auto}.dt{width:100%;border-collapse:collapse;font-size:14px}.dt td{padding:11px 12px;border-top:1px solid var(--ln);color:var(--soft)}.dt td:first-child{color:var(--mut);font:12px 'JetBrains Mono';width:120px}.dt td:last-child{font-family:'JetBrains Mono';overflow-wrap:anywhere}
+@media(max-width:900px){.docs{grid-template-columns:minmax(0,1fr)}.dbody{min-width:0;grid-template-columns:minmax(0,1fr)}.dsec{overflow-wrap:anywhere}.dtoc{position:static;display:flex;overflow-x:auto}.dtoc a{white-space:nowrap}.dsec{padding:20px}}
+/* footer */
+footer{border-top:1px solid var(--ln);padding:56px 0 40px}
+.fg{display:grid;grid-template-columns:1.6fr repeat(5,1fr);gap:26px}
+.fg p{color:var(--mut);font-size:14px;line-height:1.6;max-width:340px;margin-top:14px}
+.fg h5{font:600 11px 'JetBrains Mono';letter-spacing:.2em;color:var(--mut);margin-bottom:14px}
+.fg a{display:block;color:var(--soft);font-size:14px;padding:5px 0}.fg a:hover{color:var(--ink)}
+.fb{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:44px;padding-top:22px;border-top:1px solid var(--ln);font:12px 'JetBrains Mono';color:var(--mut)}
+@media(max-width:1000px){.tiles{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.links,nav .cta{display:none}.nsoc{display:none}.mb{display:block}
+.mm.open{display:grid;position:fixed;top:70px;left:0;right:0;z-index:29;background:rgba(246,242,233,.97);border-bottom:1px solid var(--ln);padding:12px max(5vw,16px) 22px;gap:4px}
+.mm a{padding:14px 4px;font:600 18px Inter;border-bottom:1px solid var(--ln)}.mm a.on{color:var(--ice)}.mm .cta{margin-top:14px;text-align:center;border-bottom:0}
+.hero{align-items:flex-end;padding-bottom:56px;padding-top:0}.hero .w{padding-top:44vh}
+.strip .w{grid-template-columns:1fr 1fr}.st{border-left:0;padding-left:0;border-top:1px solid var(--ln)}.st:nth-child(-n+2){border-top:0}
+.dec{grid-template-columns:1fr}.pz{padding:18px 0}.pz svg{transform:rotate(90deg)}
+.prod,.lab{grid-template-columns:1fr}.plist,.ltabs{grid-template-columns:1fr 1fr}.p3{grid-template-columns:1fr}
+.steps,.where{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.fg{grid-template-columns:1fr 1fr}.fg>div:first-child{grid-column:1/-1}
+section{padding:80px 0}.ph{padding:80px 0 60px}.band{padding:40px 24px}}
+@media(max-width:600px){.tiles,.plist,.ltabs,.grid{grid-template-columns:1fr}.pdet,.lstage{padding:20px}.mini{grid-template-columns:1fr 1fr}
+.out{grid-template-columns:12px minmax(0,1fr);row-gap:4px}.out span{grid-column:2}.lstage h4{padding-right:0;margin-top:30px}.lead{font-size:17px}.st b{font-size:22px}}
+.soc{display:flex;gap:8px;align-items:center}.soc a{display:grid;place-items:center;width:38px;height:38px;padding:0!important;border-radius:50%;border:1px solid rgba(18,20,23,.14);color:var(--soft);background:rgba(18,20,23,.03);transition:.2s}.soc a:hover{color:var(--ink);border-color:var(--ice);background:rgba(44,62,224,.08)}.fsoc{margin-top:18px}.fsoc a{width:42px;height:42px}.msoc{margin-top:12px;border-bottom:0!important}.msoc a{border-bottom:1px solid rgba(18,20,23,.14)!important}.hca{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;max-width:720px;padding:12px 14px 12px 18px;border:1px solid rgba(224,118,26,.4);border-radius:16px;background:linear-gradient(135deg,rgba(248,242,236,.6),rgba(246,242,233,.85))}.hcl{font:600 11px 'JetBrains Mono';letter-spacing:.2em;color:#d06111}.hcv{font:500 13px 'JetBrains Mono';color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:700px){.hca{gap:10px}.hcv{flex:1 0 100%;order:3;white-space:normal;overflow-wrap:anywhere;font-size:13.5px}.hcl{flex:1}}.cab{font:600 12px 'JetBrains Mono';letter-spacing:.08em;padding:8px 14px;border-radius:999px;border:1px solid rgba(18,20,23,.18);background:rgba(18,20,23,.05);color:var(--ink);cursor:pointer}.cab:hover{border-color:var(--mint)}.cab.done{color:var(--mint);border-color:var(--mint)}.hce{font:600 12px 'JetBrains Mono';color:var(--ice)}.fca{margin-top:18px;max-width:360px}.fca small{display:block;font:600 11px 'JetBrains Mono';letter-spacing:.2em;color:var(--mut)}.fca code{display:block;font:500 12.5px 'JetBrains Mono';color:var(--soft);margin:8px 0 10px;overflow-wrap:anywhere}@media(max-width:1300px){.links a[href="/onebit/"],.links a[href="/trust/"],.links a[href="/how/"]{display:none}}@media(max-width:1300px){.links a{padding:9px 7px;font-size:13px}}@media(max-width:1140px){.links a[href="/models/"],.links a[href="/console/"]{display:none}}@media(max-width:1000px){.links a[href="/lab/"],.links a[href="/desk/"]{display:none}}
+/* grouped menu */
+.links .dd{position:relative}
+.links .ddb,.links .ddl{font:500 14px Inter,system-ui,sans-serif;color:var(--mut);background:none;border:0;padding:9px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;display:inline-flex!important}
+.links .ddb i{font-style:normal;font-size:10px;opacity:.6;transition:transform .2s}
+.links .ddb:hover,.links .ddl:hover,.links .dd:focus-within .ddb,.links .dd.open .ddb{color:var(--ink);background:rgba(18,20,23,.06)}
+.links .dd.open .ddb i,.links .dd:hover .ddb i{transform:rotate(180deg)}
+.links .ddm{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%) translateY(6px);min-width:300px;background:#fffdf8;border:1px solid var(--ln);border-radius:18px;padding:8px;box-shadow:0 24px 60px rgba(18,20,23,.14);opacity:0;visibility:hidden;transition:.18s;z-index:40}
+.links .dd:hover .ddm,.links .dd:focus-within .ddm,.links .dd.open .ddm{opacity:1;visibility:visible;transform:translateX(-50%)}
+.links .dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px}
+.links .ddm a{display:block!important;padding:10px 14px!important;border-radius:12px;color:var(--ink);font-size:14px!important;white-space:normal}
+.links .ddm a:hover,.links .ddm a.on{background:rgba(18,20,23,.05)}
+.links .ddm b{display:block;font-weight:600}.links .ddm small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.links .ddb,.links .ddl{letter-spacing:0!important;text-transform:none!important}
+.links .ddl{display:inline-block!important}
+.mm.open{background:#f6f2e9;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto;gap:0}
+/* moving menu letters for group buttons */
+nav .ddb.nvl{position:relative;transition:color .25s;animation:nvin .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--nd)}
+@keyframes nvin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+nav .ddb.nvl nv-c{display:inline-block;white-space:pre;transition:transform .35s cubic-bezier(.3,1.6,.5,1),color .25s;transition-delay:calc(var(--li)*22ms);background:linear-gradient(100deg,currentColor 40%,var(--nc) 50%,currentColor 60%) 0 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:nvsw 7s ease-in-out infinite;animation-delay:calc(var(--ns) + var(--li)*30ms)}
+@keyframes nvsw{0%,80%{background-position:100% 0;-webkit-text-fill-color:currentColor}86%{-webkit-text-fill-color:transparent}92%{background-position:0 0;-webkit-text-fill-color:transparent}100%{background-position:0 0;-webkit-text-fill-color:currentColor}}
+nav .ddb.nvl:hover,nav .ddb.nvl:focus-visible{color:var(--nc)!important}
+nav .ddb.nvl:hover nv-c,nav .ddb.nvl:focus-visible nv-c{transform:translateY(-3px);animation:none;-webkit-text-fill-color:var(--nc)}
+nav .ddb.nvl::after{content:'';position:absolute;left:50%;right:50%;bottom:2px;height:2px;border-radius:2px;background:var(--nc);transition:left .3s cubic-bezier(.2,.8,.2,1),right .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+nav .ddb.nvl:hover::after,nav .ddb.nvl:focus-visible::after{left:12%;right:12%}
+nav .ddb.nvl.on,nav .ddb.nvl[aria-current]{color:var(--nc)!important}
+nav .ddb.nvl.on::before,nav .ddb.nvl[aria-current]::before{content:'';position:absolute;left:50%;bottom:-3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--nc);animation:nvdot 1.8s ease-in-out infinite}
+@keyframes nvdot{0%,100%{box-shadow:0 0 0 0 var(--nc)}50%{box-shadow:0 0 0 4px transparent}}
+@media(prefers-reduced-motion:reduce){nav .ddb.nvl,nav .ddb.nvl nv-c,nav .ddb.nvl::before{animation:none!important;transition:none!important}nav .ddb.nvl:hover nv-c{transform:none}}
+
+nav .ddb.nvl{color:var(--mut);gap:0!important}
+nav .ddb.nvl i{margin-left:6px}
+.mm h6{font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:16px 0 4px;padding:0 2px}
+</style><link rel="stylesheet" href="/theme.css">
+</head><body>
+<div class="space" id="space"><div class="slab s1" data-z="1"></div><div class="slab s2" data-z="-1"></div><div class="slab s3" data-z=".6"></div><div class="floor"></div></div><canvas id="bg"></canvas><nav><div class="w"><a class="logo" href="/"><svg viewBox="0 0 32 32"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#e0334f"/><stop offset=".5" stop-color="#0f9a62"/><stop offset="1" stop-color="#6a4ff0"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#121417" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#sg)" stroke-width="1.4"/></svg>PRISM</a>
+<div class="links"><div class="dd"><button type="button" class="ddb" aria-expanded="false">Chain<i>▾</i></button><div class="ddm"><a data-nv="1" href="/chain/"><b>PRISM Chain</b><small>Explorer, blocks and accounts</small></a><a data-nv="1" href="/live/"><b>Live</b><small>Watch every block as it lands</small></a><a data-nv="1" href="/verify/"><b>Check the chain</b><small>Verify a block in your browser</small></a><a data-nv="1" href="/chain/#/validators"><b>Validators</b><small>Who signs, block by block</small></a><a data-nv="1" href="/chain/#/bridge"><b>Bridge</b><small>PRISM 1:1 between the two chains</small></a><a data-nv="1" href="/chain/#/wallet"><b>Chain wallet</b><small>Your PRISM Chain address</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false">Products<i>▾</i></button><div class="ddm"><a data-nv="1" href="/app/"><b>Wallet app</b><small>Send and swap, simulated first</small></a><a data-nv="1" href="/ai/" data-l="ai"><b>AI desk</b><small>Many models, one chat</small></a><a data-nv="1" href="/models/"><b>Models</b><small>Every model and its price</small></a><a data-nv="1" href="/lab/" data-l="lab"><b>Lab</b><small>Try the risk before it is real</small></a><a data-nv="1" href="/mind/"><b>Lumen</b><small>A tiny model stored on chain</small></a><a data-nv="1" href="/products/" data-l="products"><b>All products</b><small>Everything in one list</small></a></div></div><div class="dd"><button type="button" class="ddb" aria-expanded="false">Build<i>▾</i></button><div class="ddm"><a data-nv="1" href="/build/"><b>Build</b><small>Contracts, tokens, escrow, multi-sig</small></a><a data-nv="1" href="/create/"><b>Create a token</b><small>No code needed</small></a><a data-nv="1" href="/console/"><b>Console</b><small>API keys and usage</small></a><a data-nv="1" href="/docs/" data-l="docs"><b>Docs</b><small>Short guides, step by step</small></a></div></div><a class="ddl" href="/apis/">APIs</a><a class="ddl" href="/compute/">GPU Compute</a><a class="ddl" href="/desk/">PRISM Desktop</a><a class="ddl" href="/stake/">Staking</a></div><span class="soc nsoc"><a href="https://x.com/prismprotocolhq" target="_blank" rel="noopener" aria-label="PRISM on X" title="X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg></a><a href="https://github.com/prismprotocol-tech/prism" target="_blank" rel="noopener" aria-label="PRISM on GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a></span><a class="cta" href="/app/">Open the app →</a>
+<button class="mb" id="mb" aria-label="Menu">☰</button></div></nav>
+<div class="mm" id="mm"><a href="/" data-l="home">Home</a><h6>Chain</h6><a href="/chain/">PRISM Chain</a><a href="/live/">Live</a><a href="/verify/">Check the chain</a><a href="/chain/#/validators">Validators</a><a href="/chain/#/bridge">Bridge</a><a href="/chain/#/wallet">Chain wallet</a><h6>Products</h6><a href="/app/">Wallet app</a><a href="/compute/">GPU Compute</a><a href="/desk/">PRISM Desktop</a><a href="/ai/" data-l="ai">AI desk</a><a href="/models/">Models</a><a href="/lab/" data-l="lab">Lab</a><a href="/mind/">Lumen</a><a href="/products/" data-l="products">All products</a><h6>Build</h6><a href="/apis/">APIs</a><a href="/build/">Build</a><a href="/create/">Create a token</a><a href="/console/">Console</a><a href="/docs/" data-l="docs">Docs</a><h6>Earn</h6><a href="/stake/">Staking</a><span class="soc msoc"><a href="https://x.com/prismprotocolhq" target="_blank" rel="noopener" aria-label="PRISM on X" title="X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg></a><a href="https://github.com/prismprotocol-tech/prism" target="_blank" rel="noopener" aria-label="PRISM on GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a></span><a class="cta" href="/app/">Open the app →</a></div>
+
+<!-- HOME -->
+<header class="hero" data-page="home"><canvas id="cv"></canvas><div class="w">
+<div class="tag"><i></i>PRISM ECOSYSTEM</div>
+<h1>Quantum-<br>resistant<br><em>Layer 1</em></h1>
+<p class="lead">PRISM Chain signs every payment and every block with ML-DSA-44. Around it: a wallet, a swap, a safety lab and an AI desk on Robinhood Chain. Mainnet is live on 4 separate servers. PRISM arrives 1:1 on PRISM Chain from Robinhood Chain through a bridge with a small daily limit; an exit is paid out on Robinhood Chain only after 3 of 4 validators sign it.</p>
+<div class="btns"><a class="b1" href="/chain/">Open PRISM Chain →</a><a class="b2" href="/app/">Open the app ↗</a></div>
+<a class="hgh" href="https://github.com/prismprotocol-tech/prism" target="_blank" rel="noopener"><span class="hgi"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></span><span class="hgt"><small>OPEN SOURCE · MIT</small><b>prismprotocol-tech / prism</b></span><span class="hgb"><u>live</u><u>chain 4663</u><u>UTC</u></span><span class="hga">View code ↗</span></a>
+<div class="hca"><span class="hcl">PRISM · CA</span><code class="hcv">0x5fd0489393f1219c36d24df9452a1016b03919ed</code><button class="cab" type="button" data-ca="0x5fd0489393f1219c36d24df9452a1016b03919ed">Copy</button><a class="hce" href="https://robinhoodchain.blockscout.com/token/0x5fd0489393f1219c36d24df9452a1016b03919ed" target="_blank" rel="noopener">Explorer ↗</a></div>
+<p class="type">› simulate every <b id="tw"></b><i>▍</i></p><p class="hint">Wallet in your browser. Nothing to install. Keys never leave your device.</p></div><div class="scroll"></div></header>
+<div class="strip" data-page="home"><div class="w">
+<div class="st"><small>PRISM CHAIN</small><b class="live" id="pnet">● mainnet live</b></div>
+<div class="st"><small>LATEST BLOCK</small><b id="pblk">…</b></div>
+<div class="st"><small>BLOCK TARGET</small><b>5 seconds</b></div>
+<div class="st"><small>FINALITY</small><b id="pq">3 of 4</b></div>
+<div class="st"><small>SIGNATURES</small><b>ML-DSA-44</b></div><span hidden><b id="blk">…</b><b id="bt">…</b><b id="gas">…</b><b id="mcount">38</b></span></div></div>
+<div class="tick" data-page="home"><div class="tk" id="tk"></div></div>
+
+<!-- PRODUCTS header -->
+<header class="ph" data-page="products"><canvas class="rays"></canvas><div class="w"><div class="num">PRODUCTS</div><h1>Everything,<br><em>simulated first.</em></h1>
+<p class="lead">Live means you can use it today. Planned means it is being built and is not live yet.</p>
+<div class="phs"><div><small>LIVE</small><b class="live" id="nlive">5</b></div><div><small>PLANNED</small><b id="nplan">3</b></div><div><small>CHAIN ID</small><b data-nc>4663</b></div></div></div></header>
+<section class="pcs" data-page="home"><div class="w"><div class="pch"><div><div class="pck">Products<i></i><span>all live</span></div><h2>Everything, <em>simulated first.</em></h2></div><p>Live means you can use it today. Pick one and start small.</p></div><div class="pcg">
+<a class="pcard" href="/chain/" style="--c:#2c3ee0;--c2:#2c3ee018"><div class="pt"><span class="lv">LIVE</span><span class="ar2">↗</span></div><canvas data-shape="chain" data-color="#2c3ee0" aria-hidden="true"></canvas><h3>PRISM Chain</h3><p>Quantum-resistant layer 1. Explorer, validators and the bridge.</p><span class="go">Explore →</span></a>
+<a class="pcard" href="/compute/" style="--c:#e0761a;--c2:#e0761a18"><div class="pt"><span class="lv">LIVE</span><span class="ar2">↗</span></div><canvas data-shape="turbine" data-color="#e0761a" aria-hidden="true"></canvas><h3>GPU Compute</h3><p>Rent a GPU by the minute. Unused minutes come back to your wallet.</p><span class="go">Rent a GPU →</span></a>
+<a class="pcard" href="/desk/" style="--c:#0f9a62;--c2:#0f9a6218"><div class="pt"><span class="lv">LIVE</span><span class="ar2">↗</span></div><canvas data-shape="screen" data-color="#0f9a62" aria-hidden="true"></canvas><h3>PRISM Desktop</h3><p>A desktop your AI agent drives through one MCP link. Watch it live.</p><span class="go">Get a desktop →</span></a>
+<a class="pcard" href="/app/" style="--c:#8b5cf6;--c2:#8b5cf618"><div class="pt"><span class="lv">LIVE</span><span class="ar2">↗</span></div><canvas data-shape="shield" data-color="#8b5cf6" aria-hidden="true"></canvas><h3>Wallet</h3><p>Your wallet, in this browser. Every send and swap simulated first.</p><span class="go">Open wallet →</span></a>
+<a class="pcard" href="/console/" style="--c:#e8487a;--c2:#e8487a18"><div class="pt"><span class="lv">LIVE</span><span class="ar2">↗</span></div><canvas data-shape="signal" data-color="#e8487a" aria-hidden="true"></canvas><h3>Console</h3><p>API keys and usage for developers. Sign in with your wallet.</p><span class="go">Open Console →</span></a>
+<a class="pcard" href="/ai/" style="--c:#0ea5b7;--c2:#0ea5b718"><div class="pt"><span class="lv">LIVE</span><span class="ar2">↗</span></div><canvas data-shape="sphere" data-color="#0ea5b7" aria-hidden="true"></canvas><h3>AI desk</h3><p>Many models, one chat. Reply time measured on your own question.</p><span class="go">Ask a model →</span></a>
+<a class="pcard pwide" href="/build/" style="--c:#c99000;--c2:#c9900018"><div class="pt"><span class="lv">LIVE · MAINNET</span><span class="ar2">↗</span></div><canvas data-shape="build" data-color="#c99000" aria-hidden="true"></canvas><h3>Build</h3><p>Smart contracts, tokens, escrow and multi-sig on PRISM mainnet. Add a Connect PRISM Wallet button to your own site with one line, or create a token with no code.</p><span class="go">Start building →</span></a><a class="pcard pwide" href="/mind/" style="--c:#6a4ff0;--c2:#6a4ff018"><div class="pt"><span class="lv">LIVE · MAINNET</span><span class="ar2">↗</span></div><canvas data-shape="knot" data-color="#6a4ff0" aria-hidden="true"></canvas><h3>Lumen</h3><p>A tiny language model trained by PRISM and stored on PRISM Chain in 16 pieces. Your browser reads it from the chain, checks the fingerprint and runs it. No server answers for it.</p><span class="go">Ask Lumen →</span></a><a class="pcard pwide" href="/stake/" style="--c:#4f8a00;--c2:#76b90018"><div class="pt"><span class="lv">LIVE · MAINNET</span><span class="ar2">↗</span></div><canvas data-shape="sphere" data-color="#4f8a00" aria-hidden="true"></canvas><h3>Staking</h3><p>Stake PRISM and earn tokenized NVDA, second by second. Your share is your stake out of 100,000,000 PRISM. Unstake and claim at any time.</p><span class="go">Stake PRISM →</span></a>
+</div></div></section>
+<section data-page="products" style="padding-block:8px 40px"><div class="w"><div class="pdemo" data-demo="products"></div></div></section>
+
+<section data-page="home" class="gh-s"><div class="w">
+<div class="sh hh"><div><div class="num">OPEN SOURCE</div><h2>Read every line<br><em class="gr">before you trust it.</em></h2></div><p>The website and the wallet app are public on GitHub under the MIT license. No build step, no hidden server holding keys.</p></div>
+<div class="ghg">
+ <div class="ghc">
+  <div class="ghh"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>prismprotocol-tech / <b>prism</b></span><i>Public</i></div>
+  <p class="ghd">A wallet for Robinhood Chain that runs every move on the chain first.</p>
+  <div class="ghb"><span class="bd"><s>status</s><u style="background:#cdefe2">live</u></span><span class="bd"><s>chain id</s><u style="background:#c6e8f0">4663</u></span><span class="bd"><s>license</s><u style="background:#c9efe1">MIT</u></span><span class="bd"><s>keys</s><u style="background:#4232ae">never leave your browser</u></span><span class="bd"><s>times</s><u style="background:#b09e7b">UTC</u></span></div>
+  <div class="ghf"><div class="ghbr"><span>main</span>5 items</div><div class="gf"><span class="gi d"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.22.78 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1Z"/></svg></span><b>assets</b><em>logo and banner</em></div><div class="gf"><span class="gi d"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.22.78 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1Z"/></svg></span><b>site</b><em>website and wallet app</em></div><div class="gf"><span class="gi "><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2 1.75C2 .78 2.78 0 3.75 0h6.59c.46 0 .9.18 1.23.51l2.92 2.92c.33.33.51.77.51 1.23v9.59A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .14.11.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.06V4.25c0 .14.11.25.25.25h2.69Z"/></svg></span><b>LICENSE</b><em>MIT</em></div><div class="gf"><span class="gi "><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2 1.75C2 .78 2.78 0 3.75 0h6.59c.46 0 .9.18 1.23.51l2.92 2.92c.33.33.51.77.51 1.23v9.59A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .14.11.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.06V4.25c0 .14.11.25.25.25h2.69Z"/></svg></span><b>README.md</b><em>what it does, how it works</em></div><div class="gf"><span class="gi "><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2 1.75C2 .78 2.78 0 3.75 0h6.59c.46 0 .9.18 1.23.51l2.92 2.92c.33.33.51.77.51 1.23v9.59A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .14.11.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.06V4.25c0 .14.11.25.25.25h2.69Z"/></svg></span><b>SECURITY.md</b><em>report a problem privately</em></div></div>
+  <a class="ghbtn" href="https://github.com/prismprotocol-tech/prism" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>View on GitHub ↗</a>
+ </div>
+ <div class="ghr">
+  <div class="ghflow"><div class="ghk">HOW A SEND WORKS</div><div class="gsw"><div class="gs" style="--d:0.0s"><span>01</span><b>Fill in</b><em>token, amount, address</em></div><div class="gs" style="--d:0.35s"><span>02</span><b>Prepare</b><em>build the exact call</em></div><div class="gs" style="--d:0.7s"><span>03</span><b>Simulate</b><em>run it on the chain</em></div><div class="gs" style="--d:1.0499999999999998s"><span>04</span><b>Review</b><em>fee, look-alike check</em></div><div class="gs" style="--d:1.4s"><span>05</span><b>Sign</b><em>you tick the box</em></div><div class="gs" style="--d:1.75s"><span>06</span><b>Receipt</b><em>time in UTC</em></div><div class="gfail"><b>Simulation fails?</b> Nothing is sent and you see the reason.</div></div></div>
+  <div class="ghst"><div class="ghk">STATUS</div><div class="gst" id="gst"></div></div>
+ </div>
+</div></div></section>
+<section data-page="products" class="ptrack" id="ptrack"><div class="psticky"><div class="w">
+<div class="sh hh" data-only="home"><div><div class="num">01 · PRODUCTS</div><h2>Everything,<br>simulated first.</h2></div><p>Live means you can use it today. Planned means it is being built and is not live yet.</p></div>
+<div class="pshow"><div class="pnavw"><div class="pnav" id="pnav"></div><div class="phint">SCROLL OR PICK ONE</div></div><div class="ppanel" id="ppanel"></div></div>
+<div hidden><div id="pgrid"></div><div id="plist"></div><div id="pdet"></div></div></div></div></section>
+
+<!-- STATUS TABLE -->
+<section data-page="home products" class="st-s"><div class="w">
+<div class="sh"><div><div class="num">STATUS</div><h2>What is live today.</h2></div><p>The same list as the README on GitHub. 13 features, all live on Robinhood Chain.</p></div>
+<div class="stw"><table class="stt"><thead><tr><th scope="col">Feature</th><th scope="col">What it does</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">Wallet</th><td>Create, import (12/24 words or a private key), connect a browser wallet, or watch any address. Keys are encrypted in your browser.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">Send</th><td>Every transfer is simulated on Robinhood Chain before you sign. Look-alike addresses are flagged.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">Swap</th><td>Compares routes across pools, approves only the exact amount, shows the minimum you receive.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">Lab</th><td>Four short exercises with made-up data: drainer approvals, look-alike addresses, fake claims, recovery. No money involved.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">AI desk</th><td>Pick a model and ask a question. Reply time is measured on your own question.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">Bridge</th><td>Route, fee and arrival time first, live checks of the official contracts, then the official bridge.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">Docs</th><td>Fifteen short guides, step by step.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">Vaults</th><td>A vault that only moves with a second, quantum-resistant key (ML-DSA-44) checked on chain.</td><td><span class="tag2 live">LIVE, SMALL LIMITS</span></td></tr><tr><th scope="row">Console</th><td>Sign in with your wallet, create API keys, see usage and an audit log in UTC.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">Developer API</th><td>Chat models in the OpenAI and Anthropic formats. Free daily allowance.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">MCP for agents</th><td>One server URL with read-only Robinhood Chain tools and unsigned transfer drafts.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">API credits</th><td>Burn PRISM from your own wallet to go past the free limit. Daily credit cap per key.</td><td><span class="tag2 live">LIVE</span></td></tr><tr><th scope="row">Models / Trust</th><td>Every model with its price, and a page that shows where each piece of your data goes.</td><td><span class="tag2 live">LIVE</span></td></tr></tbody></table></div>
+</div></section>
+
+<!-- LAB -->
+<header class="ph" data-page="lab"><canvas class="rays"></canvas><div class="w"><div class="num">LAB</div><h1>Try the risk<br><em>before it is real.</em></h1>
+<p class="lead">Four short exhibits. No wallet, no money, no network. Every exhibit is a simulation with made-up data.</p>
+<div class="phs"><div><small>EXHIBITS</small><b>4</b></div><div><small>MONEY AT RISK</small><b class="live">0</b></div><div><small>TIME</small><b>~5 min</b></div></div></div></header>
+<section data-page="lab" style="padding-block:8px 40px"><div class="w"><div class="pdemo" data-demo="lab"></div></div></section>
+
+<section data-page="home lab" class="alt lab-s"><div class="w">
+<div class="sh hh"><div><div class="num">02 · LAB</div><h2>Try the risk<br>before it is real.</h2></div><p>Four short exhibits. No wallet, no money, no network. Every exhibit is a simulation with made-up data.</p></div>
+<div class="board" id="board"></div><div class="lab" id="labv" hidden><div><button class="back" id="lback">← All exhibits</button><div class="ltabs" id="ltabs"></div></div><div class="lstage" id="lstage"></div></div></div></section>
+
+<!-- AI -->
+<header class="ph" data-page="ai"><canvas class="rays"></canvas><div class="w"><div class="num">AI DESK</div><h1>Choose a model.<br><em>Time the answer.</em></h1>
+<p class="lead">Pick any model and ask. Reply time is measured on your own question.</p>
+<div class="phs"><div><small>MODELS</small><b id="mcount2">38</b></div><div><small>MAKERS</small><b id="mkcount">9</b></div><div><small>CHATS STORED BY PRISM</small><b class="live">0</b></div></div></div></header>
+<section data-page="ai" style="padding-block:8px 40px"><div class="w"><div class="pdemo" data-demo="ai"></div></div></section>
+
+<section data-page="ai" id="models"><div class="w">
+<div class="sh hh"><div><div class="num">03 · AI</div><h2>Choose a model.</h2></div><p id="aist">Pick any model and ask. Reply time is measured on your own question.</p></div>
+<div class="filt" id="filt"></div>
+<div class="grid" id="ag"></div>
+<p class="note">Prices are in USD per 1M tokens (in / out). Replies are capped in length. Your chat is not stored by PRISM.</p></div></section>
+
+<!-- HOW -->
+<header class="ph" data-page="how"><canvas class="rays"></canvas><div class="w"><div class="num">HOW IT WORKS</div><h1>Three steps,<br><em>every time.</em></h1>
+<p class="lead">Every action in PRISM follows the same order. Nothing is signed before you have seen the result.</p></div></header>
+<section data-page="home how" class="alt"><div class="w">
+<div class="sh hh"><div><div class="num">04 · HOW IT WORKS</div><h2>Three steps,<br>every time.</h2></div><p><a href="/how/" style="color:var(--ice)">Where your key lives, and questions →</a></p></div>
+<div class="steps">
+<div class="stp" style="--c:var(--ice)"><canvas data-shape="build" data-color="#2c3ee0" aria-hidden="true"></canvas><div class="n">01</div><b>Prepare</b><p>The action is built for you, with every value shown in plain words.</p><ul><li>Full recipient address</li><li>Amount in tokens, not raw units</li><li>Exact approvals only</li></ul></div>
+<div class="stp" style="--c:var(--mint)"><canvas data-shape="scan" data-color="#0f9a62" aria-hidden="true"></canvas><div class="n">02</div><b>Simulate</b><p>It runs on Robinhood Chain first. If it would fail, you see why before paying anything.</p><ul><li>Live call on the chain</li><li>Fee estimated now</li><li>Look-alike address check</li></ul></div>
+<div class="stp" style="--c:var(--vio)"><canvas data-shape="seal" data-color="#6a4ff0" aria-hidden="true"></canvas><div class="n">03</div><b>Sign</b><p>Only then do you sign, in your own wallet. No keys on any server.</p><ul><li>Signed in your browser</li><li>Or in the wallet you connect</li><li>Receipt shown with time in UTC</li></ul></div>
+</div></div></section>
+<section data-page="how"><div class="w">
+<div class="sh"><div><div class="num">WHERE THINGS LIVE</div><h2>Your key stays home.</h2></div><p>What sits where, in one table.</p></div>
+<div class="where">
+<div class="wh" style="--c:var(--mint)"><small>YOUR BROWSER</small><h3>Your wallet</h3><div class="row">Encrypted key<b class="y">YES</b></div><div class="row">PBKDF2 + AES-256-GCM<b class="y">YES</b></div><div class="row">Auto-lock after 15 min<b class="y">YES</b></div><div class="row">Recovery phrase shown once<b class="y">YES</b></div></div>
+<div class="wh" style="--c:var(--ice)"><small>ROBINHOOD CHAIN</small><h3>Simulation</h3><div class="row">Every send simulated<b class="y">YES</b></div><div class="row">Every swap quoted on-chain<b class="y">YES</b></div><div class="row">Your key sent<b class="no">NEVER</b></div></div>
+<div class="wh" style="--c:var(--vio)"><small>PRISM SERVERS</small><h3>Almost nothing</h3><div class="row">Your wallet key<b class="no">NEVER</b></div><div class="row">Your chats stored<b class="no">NO</b></div><div class="row">AI gateway key<b class="y">ONLY THIS</b></div></div>
+</div></div></section>
+<section data-page="how" class="alt"><div class="w">
+<div class="sh"><div><div class="num">QUESTIONS</div><h2>Asked often.</h2></div></div>
+<div class="faq" id="faq">
+<details><summary>Does PRISM hold my funds?</summary><p>No. A wallet made in PRISM is encrypted in your browser with your password. PRISM has no copy of your key and cannot move your funds.</p></details>
+<details><summary>What if I lose my password or my device?</summary><p>Your 12-word recovery phrase restores the wallet on any device. Without the phrase and the password, nobody can restore it, including PRISM. Try it safely in the Lab first.</p></details>
+<details><summary>What does "simulated" mean?</summary><p>Before you sign, PRISM asks Robinhood Chain what would happen if the transaction ran right now. You see the result, the fee and any error first. Nothing is sent until you sign.</p></details>
+<details><summary>Can I use the wallet I already have?</summary><p>Yes. Connect a browser wallet and PRISM will add Robinhood Chain for you. Every action is still simulated before your wallet asks you to sign.</p></details>
+<details><summary>Is the AI desk private?</summary><p>PRISM does not store your chats. Your question is sent to the model to get an answer. Do not paste keys or recovery phrases into any chat.</p></details>
+<details><summary>Is PRISM finished?</summary><p>PRISM is live. Wallet, send, receive, swap, the Lab and the AI desk are live. The bridge page guides you to the official bridge. Vaults are live with small limits. Start with small amounts.</p></details>
+</div></div></section>
+<section data-page="home"><div class="w"><div class="band"><canvas class="bandc"></canvas><h2>Your next signature,<br>seen first.</h2><a class="b1" href="/app/">Open the app →</a></div></div></section>
+
+<!-- BRIDGE -->
+<header class="ph" data-page="bridge"><canvas class="rays"></canvas><div class="w"><div class="num">BRIDGE</div><h1>Bridge,<br><em>without guesswork.</em></h1>
+<p class="lead">Know the route, the fee and the arrival time before you move anything. PRISM never holds your funds here. The transfer happens on the official bridge.</p>
+<div class="phs"><div><small>DEPOSIT TIME</small><b data-nc>~10 min</b></div><div><small>ETHEREUM GAS</small><b data-nc id="l1g">…</b></div><div><small>CONTRACTS OK</small><b data-nc id="bok">…</b></div></div></div></header>
+<section data-page="bridge" class="tight"><div class="w">
+<div class="brg">
+ <div class="route">
+  <div class="rt-h"><span class="tag">DEPOSIT</span><b>Ethereum → Robinhood Chain</b></div>
+  <svg class="rt-svg" viewBox="0 0 600 140" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#6a4ff0"/><stop offset=".5" stop-color="#2c3ee0"/><stop offset="1" stop-color="#0f9a62"/></linearGradient></defs>
+   <rect x="10" y="35" width="150" height="70" rx="16" fill="rgba(106,79,240,.08)" stroke="#6a4ff0"/><text x="85" y="66" text-anchor="middle" class="sv1">ETHEREUM</text><text x="85" y="88" text-anchor="middle" class="sv2">you sign here</text>
+   <rect x="225" y="45" width="150" height="50" rx="12" fill="rgba(44,62,224,.06)" stroke="#e0ebf0"/><text x="300" y="75" text-anchor="middle" class="sv2">official bridge</text>
+   <rect x="440" y="35" width="150" height="70" rx="16" fill="rgba(15,154,98,.08)" stroke="#0f9a62"/><text x="515" y="66" text-anchor="middle" class="sv1">ROBINHOOD</text><text x="515" y="88" text-anchor="middle" class="sv2">arrives ~10 min</text>
+   <path d="M160 70H225M375 70H440" stroke="url(#rg)" stroke-width="2" stroke-dasharray="6 6" class="flow"/><circle r="5" fill="#2c3ee0" class="tok"><animateMotion dur="3.2s" repeatCount="indefinite" path="M160 70H440"/></circle></svg>
+  <dl class="facts"><div><dt>You pay</dt><dd>One Ethereum network fee. Your wallet shows the exact amount before you sign.</dd></div><div><dt>Arrives</dt><dd>Usually within about 10 minutes, at the same address on Robinhood Chain.</dd></div><div><dt>If it stalls</dt><dd>Funds are not lost. A stuck deposit can be redeemed from the official bridge within 7 days.</dd></div></dl>
+  <div class="acts"><a class="btn pri" href="https://portal.arbitrum.io/bridge?destinationChain=robinhood-chain&amp;sourceChain=ethereum" target="_blank" rel="noopener">Open the official bridge ↗</a><a class="btn" href="https://docs.robinhood.com/chain/bridging/" target="_blank" rel="noopener">Robinhood Chain docs ↗</a></div>
+ </div>
+ <div class="route wd">
+  <div class="rt-h"><span class="tag">WITHDRAW</span><b>Robinhood Chain → Ethereum</b></div>
+  <ol class="dsteps"><li>Start the withdrawal on Robinhood Chain.</li><li>Wait for the network check to finish. The official bridge shows the exact time left.</li><li>Claim on Ethereum. This last step is required and costs an Ethereum fee.</li></ol>
+  <div class="call wr"><b>Plan ahead</b>Withdrawals to Ethereum are not instant. Do not start one if you need the funds on Ethereum today.</div>
+ </div>
+</div>
+<div class="brg2">
+ <div class="chk"><h3>Before you bridge</h3><ul class="dlist"><li>Start with a small amount and wait for it to arrive.</li><li>Keep a little ETH on Ethereum for the fee.</li><li>Check that the destination says Robinhood Chain, chain ID 4663.</li><li>Use the link on this page, not a link from a DM or a reply.</li><li>A bridged token can have a different address on Robinhood Chain. Check it in the explorer.</li></ul></div>
+ <div class="chk"><h3>Official contracts, checked live</h3><p class="mut">Addresses from the Robinhood Chain docs. Your browser checks that each one has code on its network right now.</p><div class="dtw"><table class="dt bt"><tbody><tr><td><span class='lay l1'>Ethereum</span></td><td>Delayed Inbox</td><td><a href='https://etherscan.io/address/0x1A07cc4BD17E0118BdB54D70990D2158AbAD7a2D' target='_blank' rel='noopener'>0x1A07cc…AD7a2D</a></td><td class='bk' data-l='L1' data-a='0x1A07cc4BD17E0118BdB54D70990D2158AbAD7a2D'><i></i>checking</td></tr><tr><td><span class='lay l1'>Ethereum</span></td><td>Bridge</td><td><a href='https://etherscan.io/address/0xDf8755334ce7A73cCF6b581C02eA649AE3E864b3' target='_blank' rel='noopener'>0xDf8755…E864b3</a></td><td class='bk' data-l='L1' data-a='0xDf8755334ce7A73cCF6b581C02eA649AE3E864b3'><i></i>checking</td></tr><tr><td><span class='lay l1'>Ethereum</span></td><td>Gateway Router</td><td><a href='https://etherscan.io/address/0x6a2E3a1e16FC29f27Ce61429746D558d656975bB' target='_blank' rel='noopener'>0x6a2E3a…6975bB</a></td><td class='bk' data-l='L1' data-a='0x6a2E3a1e16FC29f27Ce61429746D558d656975bB'><i></i>checking</td></tr><tr><td><span class='lay l1'>Ethereum</span></td><td>WETH Gateway</td><td><a href='https://etherscan.io/address/0xF7e12b9614b509C747ab4423bC4ACF923759Cf1B' target='_blank' rel='noopener'>0xF7e12b…59Cf1B</a></td><td class='bk' data-l='L1' data-a='0xF7e12b9614b509C747ab4423bC4ACF923759Cf1B'><i></i>checking</td></tr><tr><td><span class='lay l2'>Robinhood Chain</span></td><td>Gateway Router</td><td><a href='https://robinhoodchain.blockscout.com/address/0x1E324B9316138CA9a73F960213621AD1aaf01B89' target='_blank' rel='noopener'>0x1E324B…f01B89</a></td><td class='bk' data-l='L2' data-a='0x1E324B9316138CA9a73F960213621AD1aaf01B89'><i></i>checking</td></tr><tr><td><span class='lay l2'>Robinhood Chain</span></td><td>WETH Gateway</td><td><a href='https://robinhoodchain.blockscout.com/address/0x1D187C3E2dA52D72BC9C41e3AbA0fdFa6a7bF055' target='_blank' rel='noopener'>0x1D187C…7bF055</a></td><td class='bk' data-l='L2' data-a='0x1D187C3E2dA52D72BC9C41e3AbA0fdFa6a7bF055'><i></i>checking</td></tr><tr><td><span class='lay l2'>Robinhood Chain</span></td><td>WETH</td><td><a href='https://robinhoodchain.blockscout.com/address/0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73' target='_blank' rel='noopener'>0x0Bd7D3…AcAD73</a></td><td class='bk' data-l='L2' data-a='0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73'><i></i>checking</td></tr></tbody></table></div><p class="mut" id="bwhen"></p></div>
+</div>
+</div></section>
+<!-- DOCS -->
+<header class="ph" data-page="docs"><canvas class="rays"></canvas><div class="w"><div class="num">DOCS</div><h1>Guides,<br><em>step by step.</em></h1>
+<p class="lead">Everything you need to use PRISM safely, in short steps. Times are in UTC.</p>
+<div class="phs"><div><small>GUIDES</small><b>15</b></div><div><small>READ TIME</small><b>~11 min</b></div><div><small>CHAIN ID</small><b data-nc>4663</b></div></div></div></header>
+<section data-page="docs" class="tight"><div class="w"><div class="docs"><nav class="dtoc" id="dtoc"><a href='#start' data-d='start'><span>01</span>Getting started</a><a href='#create' data-d='create'><span>02</span>Create a wallet</a><a href='#import' data-d='import'><span>03</span>Import or connect</a><a href='#send' data-d='send'><span>04</span>Send</a><a href='#receive' data-d='receive'><span>05</span>Receive</a><a href='#swap' data-d='swap'><span>06</span>Swap</a><a href='#lab' data-d='lab'><span>07</span>Lab</a><a href='#ai' data-d='ai'><span>08</span>AI desk</a><a href='#backup' data-d='backup'><span>09</span>Backup and removal</a><a href='#safety' data-d='safety'><span>10</span>Safety rules</a><a href='#network' data-d='network'><span>11</span>Network details</a><a href='#vault' data-d='vault'><span>12</span>Vault</a><a href='#api' data-d='api'><span>13</span>Developer API</a><a href='#mcp' data-d='mcp'><span>14</span>MCP for agents</a><a href='#credits' data-d='credits'><span>15</span>API credits</a><a href='#tiers' data-d='tiers'><span>16</span>Holder tiers</a><a href='#compute' data-d='compute'><span>17</span>GPU Compute</a><a href='#computeref' data-d='computeref'><span>18</span>Compute reference</a></nav><div class="dbody"><article class='dsec' id='start'><div class='dn'>01</div><h3>Getting started</h3><p>PRISM is a wallet for Robinhood Chain (chain ID 4663) that runs every move on the chain first. You need nothing but a browser.</p><ol class='dsteps'><li>Open <a href='/app/'>the app</a>.</li><li>Choose <b>Create wallet</b>, <b>Import</b>, or <b>Connect</b> a wallet you already use.</li><li>Fund the address with a small amount of ETH on Robinhood Chain for network fees.</li><li>Send, receive or swap. Every action shows a simulated result before you sign.</li></ol><div class='call ok'><b>Tip</b>PRISM is live. Start with small amounts.</div></article><article class='dsec' id='create'><div class='dn'>02</div><h3>Create a wallet</h3><ol class='dsteps'><li>In the app, click <b>Create wallet</b>.</li><li>Write the 12 recovery words on paper, in order. Do not take a screenshot.</li><li>Tick the box that you saved them, then type the word PRISM asks for to prove it.</li><li>Choose a password of at least 10 characters and type it twice.</li><li>Your wallet is ready and encrypted in this browser.</li></ol><p>The key is encrypted with your password (PBKDF2 + AES-256-GCM) and stored only in this browser. The wallet locks itself after 15 idle minutes.</p><div class='call wr'><b>Careful</b>The password only works on this browser. On a new device, only the 12 words restore the wallet.</div></article><article class='dsec' id='import'><div class='dn'>03</div><h3>Import or connect</h3><p><b>Import:</b> paste a 12 or 24 word recovery phrase, or a 0x private key, then set a password. Paste it only into the app, never into a chat or another site.</p><p><b>Connect:</b> click <b>Connect browser wallet</b>. PRISM asks your wallet to switch to Robinhood Chain and adds it if needed. Signing then happens in that wallet.</p><p><b>View only:</b> paste any 0x address on the Home screen to see its balances. Nothing can be signed in this mode.</p></article><article class='dsec' id='send'><div class='dn'>04</div><h3>Send</h3><ol class='dsteps'><li>Open <b>Send</b>, pick the token, enter the amount and the full address.</li><li>Click <b>Prepare</b>. PRISM runs the transfer on Robinhood Chain and estimates the fee.</li><li>Review the result. If the address looks like one you used before but is not the same, PRISM warns you.</li><li>Tick the confirmation box and sign. PRISM waits for the receipt and shows it with the time in UTC.</li></ol><div class='call ok'><b>Tip</b>If the simulation fails, nothing is sent and you see the reason, for example that the balance is too low.</div></article><article class='dsec' id='receive'><div class='dn'>05</div><h3>Receive</h3><p>Open <b>Receive</b> to see your full address and its QR code. Only send assets on Robinhood Chain to it.</p><div class='call wr'><b>Careful</b>Assets sent from another network to this address may not arrive on Robinhood Chain.</div></article><article class='dsec' id='swap'><div class='dn'>06</div><h3>Swap</h3><ol class='dsteps'><li>Open <b>Swap</b> and pick the two tokens and the amount.</li><li>PRISM quotes every route through Uniswap v3 pools on Robinhood Chain and shows them side by side.</li><li>Pick the max slippage: 0.1%, 0.5% or 1%.</li><li>If a token needs approval, PRISM asks for the <b>exact amount only</b>, then simulates the swap again.</li><li>Sign the swap. It must complete within 5 minutes or it is cancelled by the chain.</li></ol><div class='call ok'><b>Tip</b>You always see the minimum you will receive before you sign.</div></article><article class='dsec' id='lab'><div class='dn'>07</div><h3>Lab</h3><p>The <a href='/lab/'>Lab</a> has four short simulations with made-up data: unlimited approvals, look-alike addresses, fake airdrop claims and recovering a lost wallet. No wallet, no money and no network is used.</p></article><article class='dsec' id='ai'><div class='dn'>08</div><h3>AI desk</h3><p>On the <a href='/ai/'>AI desk</a>, pick any model and ask a question. The reply time is measured on your own question. Replies are capped in length and there is an hourly limit per visitor.</p><div class='call wr'><b>Careful</b>Never paste keys or recovery words into any chat. PRISM does not store chats, but your question is sent to the model to get an answer.</div></article><article class='dsec' id='backup'><div class='dn'>09</div><h3>Backup and removal</h3><p><b>Show recovery phrase:</b> open <b>Wallet &amp; backup</b> and enter your password.</p><p><b>Remove from this browser:</b> type REMOVE to confirm. This deletes the encrypted wallet from this browser only. Your funds stay on the chain and can be restored with the 12 words.</p><p><b>Activity</b> lists the transactions you made in this browser, with times in UTC.</p></article><article class='dsec' id='safety'><div class='dn'>10</div><h3>Safety rules</h3><ul class='dlist'><li>PRISM will never ask for your recovery words outside the app.</li><li>PRISM never asks for unlimited approvals.</li><li>Check the whole address, not just the start and the end.</li><li>If a site promises free tokens for one signature, simulate first.</li><li>Keep the 12 words offline, on paper, in a safe place.</li></ul></article><article class='dsec' id='network'><div class='dn'>11</div><h3>Network details</h3><div class='dtw'><table class='dt'><tr><td>Network</td><td>Robinhood Chain</td></tr><tr><td>Chain ID</td><td>4663</td></tr><tr><td>Currency</td><td>ETH</td></tr><tr><td>RPC</td><td>https://rpc.mainnet.chain.robinhood.com</td></tr><tr><td>Explorer</td><td>robinhoodchain.blockscout.com</td></tr></table></div></article><article class='dsec' id='vault'><div class='dn'>12</div><h3>Vault</h3><p>A vault is a contract you own. Funds leave it only when your wallet sends the transaction <b>and</b> your vault key signs that exact action with ML-DSA-44, a quantum-resistant signature checked on chain.</p><ol class='dsteps'><li>Open <a href='/vault/'>the vault page</a> and connect your wallet.</li><li>Click <b>Create a new key</b>. Write the 24 words on paper, in order, then type the word PRISM asks for.</li><li>Set a daily limit and click <b>Prepare new vault</b>. Check the summary, tick the box and sign in your wallet.</li><li>Use <b>Add ETH</b> to move a small amount in.</li><li>To withdraw, enter the recipient and amount and click <b>Prepare</b>. Your vault key signs the exact action, PRISM simulates it, then you sign in your wallet.</li></ol><p>Once the key is ready, you can also download an <b>encrypted backup file</b>. It holds your 24 words, locked with a password of 12 characters or more (AES-256-GCM, key stretched with PBKDF2, 600,000 rounds). The file is made in your browser and never sent to PRISM. Restore it with <b>Restore from backup file</b> and the same password. Keep the paper words too, and test the file once.</p><div class='call ok'><b>Start small</b>Try the whole flow with a small amount first: create, fund, send, then withdraw.</div><div class='call wr'><b>Careful</b>The vault key lives only in the open tab. After a refresh, restore it from the 24 words or from an encrypted backup file. Lose both and the vault cannot be moved. For now the daily limit is capped at 0.05 ETH.</div></article><article class='dsec' id='api'><div class='dn'>13</div><h3>Developer API</h3><p>Use PRISM models from your own code. The API speaks the OpenAI and Anthropic formats, so most existing clients work with a new base URL.</p><ol class='dsteps'><li>Open <a href='/console/'>the Console</a> and sign in with a browser wallet or with your PRISM app wallet (<b>Sign in with PRISM wallet</b> opens it in a small window). It is a free message signature, not a transaction.</li><li>Open <b>API keys</b>, name a key and copy it once. PRISM keeps only a hash.</li><li>Set the base URL to <b>https://prism-ai.prismprotocoltech.workers.dev/v1</b> and send the key as <b>Authorization: Bearer</b> (or <b>x-api-key</b> for the Anthropic format).</li><li>Pick a model from <a href='/models/'>the models page</a> and send <b>POST /v1/chat/completions</b> or <b>POST /v1/messages</b>.</li></ol><p>The free plan gives 50 requests a day per account, reset at 00:00 UTC, up to 700 output tokens per reply. Wallets that hold PRISM get more: 100 a day from 100,000 PRISM and 200 a day from 1,000,000 PRISM. Streaming is not live yet.</p><div class='call wr'><b>Careful</b>Keep keys in environment variables. Never paste one into a chat, a screenshot or a public repo. Revoke a key in the Console if it leaks.</div></article><article class='dsec' id='mcp'><div class='dn'>14</div><h3>MCP for agents</h3><p>One MCP server URL gives an AI agent read-only tools for Robinhood Chain: chain status, balances, token facts, transaction status, simulations and unsigned transfer drafts.</p><ol class='dsteps'><li>Create an API key in <a href='/console/'>the Console</a>.</li><li>Add the server <b>https://prism-ai.prismprotocoltech.workers.dev/mcp</b> to your MCP client with the header <b>Authorization: Bearer</b> and your key. The Console shows ready-made settings for common clients.</li><li>Ask your agent a question. Each tool call is logged in your Console audit log, with the time in UTC.</li></ol><p>The free plan gives 300 tool calls a day per account: 600 from 100,000 PRISM held and 1,200 from 1,000,000 PRISM.</p><div class='call ok'><b>Agent proposes. You sign.</b>The server never signs, sends or approves anything. A draft is only a suggestion: check the recipient and amount yourself, then sign in your own wallet.</div></article><article class='dsec' id='credits'><div class='dn'>15</div><h3>API credits</h3><p>Need more than the free plan? Burn PRISM, or pay ETH, from your own wallet to get credits. One credit covers one API request or one MCP tool call after the free daily limit. Failed calls give the credit back.</p><ol class='dsteps'><li>In <a href='/console/'>the Console</a>, open <b>Credits</b> and enter how many credits you want. The page shows the PRISM amount.</li><li>Click <b>Check first</b>. PRISM reads your balance and simulates the burn on Robinhood Chain.</li><li>Check the summary, tick the box and sign in your wallet. The burn goes to 0x0000…dEaD, where nobody holds it.</li><li>The Console reads the finished transaction and adds the credits to the account you are signed in with.</li></ol><p>Prefer ETH? Choose <b>Pay ETH</b>. Your wallet sends ETH to the PRISM credits address shown in the Console, after the same balance check and simulation. The ETH price per credit is shown there too. ETH payments are not refunded.</p><p>Closed the page too early? Paste the transaction hash under <b>Claim a burn or payment</b>. Each transaction can be claimed once.</p><div class='call wr'><b>Careful</b>Burns cannot be undone. Set a daily credit cap on each API key, so a leaked key cannot spend more than that. PRISM will never ask you to send tokens by DM.</div></article><article class='dsec' id='tiers'><div class='dn'>16</div><h3>Holder tiers</h3><p>Hold PRISM in the wallet you sign in with and your free daily limits go up. Nothing is burned, locked or sent. PRISM reads the balance on Robinhood Chain at sign-in, at most once an hour after that, or when you press <b>Refresh</b> on the Console <b>Limits</b> page.</p><div class='dtw'><table class='dt'><tr><td>Free</td><td>0 PRISM · 50 API requests · 300 MCP calls a day</td></tr><tr><td>Tier 1</td><td>100,000 PRISM · 100 API requests · 600 MCP calls a day</td></tr><tr><td>Tier 2</td><td>1,000,000 PRISM · 200 API requests · 1,200 MCP calls a day</td></tr><tr><td>Reset</td><td>00:00 UTC</td></tr></table></div><p>Check your tier from code with <b>GET /v1/limits</b> and the same API key. The answer has your tier, the balance read, requests and tool calls used and left today, your credits and the key's daily credit cap.</p><div class='dtw'><table class='dt'><tr><td>Request</td><td>curl https://prism-ai.prismprotocoltech.workers.dev/v1/limits -H "Authorization: Bearer $PRISM_API_KEY"</td></tr><tr><td>Fields</td><td>tier · balance · api.left_today · mcp.left_today · credits · resets_at</td></tr></table></div><div class='call ok'><b>Good to know</b>Checking limits does not count as a request. After the free limit, credits keep you going.</div></article><article class='dsec' id='compute'><div class='dn'>17</div><h3>GPU Compute</h3><p>Rent a GPU by the minute on Robinhood Chain mainnet. You pay with PRISM Compute Credit (PCR) at a fixed price: 100 credits = 1 USD. Credits wait in an escrow contract while the machine runs, and every unused minute comes back to your wallet.</p><ol class='dsteps'><li>Open <a href='/compute/'>GPU Compute</a> and connect a browser wallet.</li><li><b>Buy credits.</b> Pay USDG and get credits in the same transaction. 1 USDG = 100 credits. Your wallet asks for an exact approval first, never unlimited.</li><li><b>Pick a machine and a time.</b> From 15 minutes up to 12 hours. The page shows the credits locked before you sign.</li><li><b>Add your SSH public key.</b> In PowerShell run <b>ssh-keygen -t ed25519</b>, press Enter three times, then <b>type $HOME\.ssh\id_ed25519.pub</b> and paste the line. Only the public key goes on chain. Never paste a private key.</li><li><b>Connect.</b> When the job shows <b>running</b>, copy the ssh line under it and run it in PowerShell.</li><li><b>Stop when you are done.</b> Press <b>Stop</b>. The clock stops at once and the unused minutes come back when the job closes.</li></ol><div class='dtw'><table class='dt'><tr><td>RTX 3090 · 24 GB</td><td>0.75 credits a minute · $0.45 an hour</td></tr><tr><td>RTX 4090 · 24 GB</td><td>1.25 credits a minute · $0.75 an hour</td></tr><tr><td>Billing</td><td>Every started minute, at the price locked when the job opened</td></tr><tr><td>Longest job</td><td>12 hours</td></tr><tr><td>Machines</td><td>One running machine at a time for now</td></tr></table></div><h4>Add time</h4><p>Need longer? Press <b>Add time</b> on a waiting or running job and pick the extra time. You approve the exact credit amount and sign once. The total stays within 12 hours. Unused minutes still come back.</p><h4>Your exits</h4><div class='dtw'><table class='dt'><tr><td>Stop</td><td>Stops the clock now. You pay only the minutes used.</td></tr><tr><td>Not started</td><td>If the job is not marked as started 15 minutes after you open it, cancel it and every credit comes back. Once the operator marks it started, the clock runs and only unused minutes come back.</td></tr><tr><td>Request close</td><td>Stops the clock now. If the platform has not closed the job 30 minutes later, press <b>Force close</b> and close it yourself.</td></tr><tr><td>Force close</td><td>Works even if the platform is silent or paused. Everything not settled comes back.</td></tr></table></div><div class='call ok'><b>Good to know</b>Every closed job leaves a public receipt on chain: minutes used, credits burned, credits refunded. You can see the latest ones under <b>Public receipts</b> on the compute page.</div></article><article class='dsec' id='computeref'><div class='dn'>18</div><h3>Compute reference</h3><p>Contracts on Robinhood Chain mainnet (chain ID 4663). Check each one in the explorer before you sign.</p><div class='dtw'><table class='dt'><tr><td>Compute Credit (PCR)</td><td><a href='https://robinhoodchain.blockscout.com/address/0x7098D97d56f327A82ee8aBD92E136273fdA5182D' target='_blank' rel='noopener'>0x7098D97d56f327A82ee8aBD92E136273fdA5182D ↗</a></td></tr><tr><td>Compute escrow</td><td><a href='https://robinhoodchain.blockscout.com/address/0x33c0341be684d4C0abCC1a79aA3aC981736f915d' target='_blank' rel='noopener'>0x33c0341be684d4C0abCC1a79aA3aC981736f915d ↗</a></td></tr><tr><td>USDG</td><td><a href='https://robinhoodchain.blockscout.com/address/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168' target='_blank' rel='noopener'>0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 ↗</a></td></tr></table></div><h4>Status API</h4><p>Read-only, no key needed.</p><div class='dtw'><table class='dt'><tr><td>Status</td><td>curl https://api.prismprotocol.tech/compute/status</td></tr><tr><td>One job</td><td>curl https://api.prismprotocol.tech/compute/job/0</td></tr><tr><td>Status fields</td><td>listings · maxMinutes · busy · maxRunning · health.tickAgo · health.gas · health.provider</td></tr><tr><td>Job fields</td><td>wait · done · reject · ssh (only while running)</td></tr></table></div><h4>Escrow functions</h4><div class='dtw'><table class='dt'><tr><td>open(listing, minutes, sshKey)</td><td>Locks credits for the job. Up to 30 days on chain; the platform serves up to 12 hours.</td></tr><tr><td>extend(id, minutes)</td><td>Adds time to a waiting or running job.</td></tr><tr><td>stop(id)</td><td>Stops the clock now.</td></tr><tr><td>cancelUnstarted(id)</td><td>Full refund if the job has not been marked as started.</td></tr><tr><td>requestClose(id) · forceClose(id)</td><td>Your own exit, 30 minutes apart.</td></tr></table></div><div class='call wr'><b>Careful</b>Only the public key goes on chain, and anyone can read it. Never put a private key, password or seed phrase in the SSH key field.</div></article></div></div></div></section>
+<div class="chat" id="chat" hidden><div class="cbox"><div class="chd"><div><small id="cmk"></small><b id="cnm"></b></div><button id="cclose" aria-label="Close">✕</button></div>
+<div class="cms" id="cms"></div><form id="cf"><input id="ci" placeholder="Ask anything…" autocomplete="off" maxlength="6000"><button>Send</button></form></div></div>
+
+<footer><div class="w"><div class="fg">
+<div><a class="logo" href="/" style="padding:0"><svg viewBox="0 0 32 32"><path d="M16 4 28.5 27h-25Z" fill="rgba(18,20,23,.06)" stroke="#121417" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#121417" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#sg)" stroke-width="1.4"/></svg>PRISM</a><p>A wallet for Robinhood Chain that runs every move on the chain first. Live. Start with small amounts.</p><span class="soc fsoc"><a href="https://x.com/prismprotocolhq" target="_blank" rel="noopener" aria-label="PRISM on X" title="X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg></a><a href="https://github.com/prismprotocol-tech/prism" target="_blank" rel="noopener" aria-label="PRISM on GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a></span><div class="fca"><small>PRISM · CA</small><code>0x5fd0489393f1219c36d24df9452a1016b03919ed</code><button class="cab" type="button" data-ca="0x5fd0489393f1219c36d24df9452a1016b03919ed">Copy</button></div></div>
+<div><h5>CHAIN</h5><a href="/chain/">PRISM Chain</a><a href="/live/">Live</a><a href="/verify/">Check the chain</a><a href="/bridge/">Bridge</a><a href="/stake/">Staking</a></div>
+<div><h5>PRODUCTS</h5><a href="/app/">Open the app</a><a href="/compute/">GPU Compute</a><a href="/desk/">PRISM Desktop</a><a href="/ai/">AI desk</a><a href="/mind/">Lumen</a></div>
+<div><h5>BUILD</h5><a href="/apis/">APIs</a><a href="/build/">Build</a><a href="/console/">Console</a><a href="/docs/">Docs</a><a href="/vault/">Vault</a><a href="/onebit/">One Bit</a></div>
+<div><h5>LEARN</h5><a href="/how/">How it works</a><a href="/trust/">Trust</a><a href="/lab/">Lab</a><a href="/how/#faq">Questions</a></div>
+<div><h5>FOLLOW</h5><a href="https://x.com/prismprotocolhq" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" style="vertical-align:-2px;margin-right:8px"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@prismprotocolhq</a><a href="https://github.com/prismprotocol-tech/prism" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" style="vertical-align:-2px;margin-right:8px"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a></div>
+</div><div class="fb"><span>PRISM · live · Robinhood Chain · chain id 4663 · times in UTC · block <span id="fblk">…</span></span><span id="utc"></span></div></div></footer>
+<script>window.PRISM_API="https://prism-ai.prismprotocoltech.workers.dev";</script>
+<script>
+const PAGE=({"":"home",products:"products",lab:"lab",ai:"ai",how:"how",docs:"docs",bridge:"bridge"})[location.pathname.split("/")[1]]||"home";
+document.querySelectorAll("[data-page]").forEach(e=>e.classList.toggle("show",e.dataset.page.split(" ").includes(PAGE)));
+document.querySelectorAll("[data-l]").forEach(a=>a.classList.toggle("on",a.dataset.l===PAGE));
+const TITLES={home:"PRISM · Quantum-resistant Layer 1",products:"Products · PRISM",lab:"Lab · PRISM",ai:"AI desk · PRISM",how:"How it works · PRISM",docs:"Docs · PRISM",bridge:"Bridge · PRISM"};document.title=TITLES[PAGE];
+mb.onclick=()=>{mm.classList.toggle("open");mb.textContent=mm.classList.contains("open")?"✕":"☰"};
+const D=Math.min(devicePixelRatio||1,1.5);
+const RPC="https://rpc.mainnet.chain.robinhood.com";
+const card=(t,d,on,href,k)=>`<${href?'a href="'+href+'" target="_blank" rel="noopener"':'div'} class="card"><div class="st2 ${on?'on':''}"><i></i>${on?'LIVE':'PLANNED'}</div>${href?'<span class="ar">↗</span>':''}<canvas data-k="${k}"></canvas><h3>${t}</h3><p>${d}</p></${href?'a':'div'}>`;
+const PR=[
+["Wallet","live","Your wallet, in this browser.","Create a wallet in seconds, import one, or connect the wallet you already use. A wallet made here is encrypted with your password and never leaves your device.",["Why it matters","Nothing to install and no account. Your keys stay with you, not on a server."],["How it works","Keys are encrypted in the browser (PBKDF2 + AES-256-GCM) and lock after 15 idle minutes."],["Limits","Lose both the password and the recovery phrase and nobody can restore the wallet, PRISM included."],"/app/","Open wallet"],
+["Send & receive","live","Every send, run on the chain first.","Before you sign, PRISM runs the transfer on Robinhood Chain and shows the result, the fee and the exact address. It warns when an address only looks like one you used before.",["Why it matters","Most losses come from a wrong address or a send that fails. You see both before paying anything."],["How it works","Prepare, simulate on mainnet, then you tick that you checked it and sign. Receive shows your address and a QR code."],["Limits","A simulation shows what would happen now. If the chain changes before you sign, the result can differ."],"/app/#send","Send now"],
+["Swap","live","Best route, shown before you sign.","Quotes every route across Uniswap v3 pools on Robinhood Chain and shows them side by side. Approvals are for the exact amount, never unlimited.",["Why it matters","You see the best price and the worst price you accept before anything moves."],["How it works","Quote all routes, prepare, simulate, then sign the approval and the swap in your wallet."],["Limits","Live. Uniswap v3 pools only for now: ETH, USDG, WETH and cbBTC."],"/app/#swap","Swap now"],
+["Lab","live","Try the risk before it is real.","Four short exhibits that show how approvals, look-alike addresses, fake claims and lost devices work, with made-up data and no money.",["Why it matters","It is cheaper to learn a trap in a simulation than on mainnet."],["How it works","Everything runs in this page. No wallet, no network calls."],["Limits","Simulations simplify the real thing. Always read what you sign."],"/lab/","Enter the Lab"],
+["AI desk","live","Many models, one chat.","Ask any of the AI models from one page and see how long each takes to answer. Your chat is not stored by PRISM.",["Why it matters","Compare models on your own question instead of trusting a ranking."],["How it works","A small gateway calls the model. Keys stay in secure server storage, never in this page."],["Limits","Replies are capped in length and there is an hourly limit per visitor."],"/ai/","See the models"],
+["Vaults","live","A vault that needs a second key.","A vault contract you own. Funds leave only when your wallet sends the transaction and your vault key signs that exact action with ML-DSA-44, a quantum-resistant signature checked on chain.",["Why it matters","A stolen everyday wallet key is not enough to move the vault."],["How it works","Each withdrawal carries a deadline, a one-time number and a 24-hour limit. Change the recipient or amount after signing and the vault rejects it."],["Limits","Live: ETH only in the app, daily limit capped at 0.05 ETH. Lose the 24 words and the vault cannot be moved."],"/vault/","Open the vault"],
+["Bridge","live","Move assets onto Robinhood Chain.","A bridge guide with the route, the fee and the arrival time up front, live checks of the official contracts, and a direct link to the official bridge.",["Why it matters","Bridging is where many people lose track of funds."],["How it works","PRISM checks the official contracts from your browser and sends you to the official bridge. PRISM never holds the funds."],["Limits","The transfer itself happens on the official bridge, not inside the PRISM app yet."],"/bridge/","Open the bridge guide"],
+["Console","live","Your developer dashboard.","Sign in with your wallet signature, create API keys, see usage per key and read an audit log with every time in UTC.",["Why it matters","No password or email. Your wallet is your login."],["How it works","You sign a one-time message. Keys are shown once and stored only as a hash."],["Limits","Up to 3 live keys per wallet."],"/console/","Open the Console"],
+["Developer API","live","Two formats. One key.","Chat models through one base URL, in the OpenAI and Anthropic request formats, with a free daily allowance.",["Why it matters","Existing code works with a new base URL and a PRISM key."],["How it works","Call /v1/chat/completions or /v1/messages with your key. Usage shows in the Console."],["Limits","50 free requests a day per wallet, more for PRISM holders. Resets at 00:00 UTC."],"/docs/","Read the API guide"],
+["MCP for agents","live","Your agent reads. You sign.","One server URL that gives any MCP client read-only Robinhood Chain tools: chain status, balances, token info and unsigned transfer drafts.",["Why it matters","An agent can check the chain for you without ever holding a key."],["How it works","Tools read from Robinhood Chain. Transfer drafts come back unsigned, so you sign in your own wallet."],["Limits","300 free tool calls a day per wallet, more for PRISM holders. Resets at 00:00 UTC."],"/console/","Try a tool"],
+["API credits","live","Burn PRISM. Get API credits.","Go past the free limit by burning PRISM from your own wallet. Each burn is checked on Robinhood Chain before credits are added.",["Why it matters","The first utility for the PRISM token. No card and no account."],["How it works","1,000 PRISM burned = 1 credit = one API request or MCP tool call. Set a daily credit cap per API key."],["Limits","A burn cannot be undone. A failed call gives its credit back."],"/console/","Buy credits"],
+["Models & Trust","live","Every model, and where your data goes.","A list of every model with its price, and a page that shows where each piece of your data goes and what PRISM never keeps.",["Why it matters","You can check the facts before you use the AI desk or the API."],["How it works","Model data is read live. The trust page lists eight kinds of data and four places, one plain answer each."],["Limits","Prices can change. The page always shows the current list."],"/trust/","Read the trust page"],
+["Docs","live","Guides, step by step.","Short guides for the wallet, send, receive, swaps, the vault, the Lab, the AI desk, backups, the developer API, MCP and API credits, with safety rules and network details.",["Why it matters","Clear steps before you use real money."],["How it works","One page, fifteen guides, each a few steps long."],["Limits","Guides describe PRISM today. Planned features are not covered until they are live."],"/docs/","Read the docs"]];
+const TL={live:["LIVE","live"],soon:["CONNECTING","soon"],plan:["PLANNED",""]};
+let pIdx=0;function drawP(){plist.innerHTML=PR.map((p,i)=>`<button class="pi ${i==pIdx?"on":""}" data-i="${i}"><span>${p[0]}</span><span class="tag2 ${TL[p[1]][1]}">${TL[p[1]][0]}</span></button>`).join("");
+const p=PR[pIdx];pdet.innerHTML=`<span class="tag2 ${TL[p[1]][1]}">${TL[p[1]][0]}</span><h3>${p[0]}</h3><p><b style="color:var(--ink)">${p[2]}</b> ${p[3]}</p><div class="p3">${[p[4],p[5],p[6]].map(x=>`<div><small>${x[0].toUpperCase()}</small>${x[1]}</div>`).join("")}</div>${p[7]?`<a class="b1" href="${p[7]}">${p[8]} →</a>`:""}`}
+plist.onclick=e=>{const b=e.target.closest(".pi");if(b){pIdx=+b.dataset.i;drawP()}};drawP();
+/* LAB (simulation, made-up data) */
+const LX=[["E1","Unlimited approval","A site wants to spend your USDG."],["E2","Look-alike address","Find your friend among four addresses."],["E3","Free airdrop claim","Simulate before you sign."],["E4","Lost device","Get your wallet back."]];
+let lIdx=0;const FR="0x7A3f91c2E5b84D06aF1e9C3b72D4a8E1c05B9e42";
+function drawL(){ltabs.innerHTML=LX.map((x,i)=>`<button class="lt ${i==lIdx?"on":""}" data-i="${i}"><small>${x[0]}</small><b>${x[1]}</b><span>${x[2]}</span></button>`).join("");const st=lstage;
+if(lIdx==0){st.innerHTML=`<span class="sim">SIMULATION</span><small class="num">E1 · APPROVAL</small><h4>A site asks to spend your USDG.</h4><p>Demo wallet: 1,000 USDG. You want to swap 25 USDG. What do you approve?</p><div class="opts"><button class="opt" data-a="u"><span>Unlimited</span><span>∞ USDG</span></button><button class="opt" data-a="e"><span>Exactly what this swap needs</span><span>25 USDG</span></button></div><div id="lr"></div>`;
+ st.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const u=b.dataset.a=="u";st.querySelectorAll(".opt").forEach(o=>o.className="opt");b.classList.add(u?"bad":"good");
+ lr.innerHTML=`<div class="res ${u?"bad":"good"}">${u?"Months later the site is hacked. The attacker uses your old approval and takes <b>all 1,000 USDG</b>. You never signed anything new.":"Months later the site is hacked. Your approval was used up by the swap, so the attacker can take <b>0 USDG</b>."}</div><div class="mini"><div>approved: ${u?"∞":"25"}</div><div>at risk: ${u?"1,000":"0"}</div><div>PRISM default: exact</div></div>`})}
+if(lIdx==1){const opts=[FR.slice(0,20)+"8"+FR.slice(21),FR,FR.slice(0,30)+"a"+FR.slice(31),FR.slice(0,12)+"D"+FR.slice(13)].sort(()=>Math.random()-.5);
+ st.innerHTML=`<span class="sim">SIMULATION</span><small class="num">E2 · ADDRESS</small><h4>Which one is your friend?</h4><p>Your friend sent you this address: <b style="font-family:JetBrains Mono;color:var(--ink);overflow-wrap:anywhere">${FR}</b>. Three of the four below only look like it.</p><div class="opts">${opts.map(o=>`<button class="opt" data-v="${o}">${o}</button>`).join("")}</div><div id="lr"></div>`;
+ st.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const ok=b.dataset.v===FR;b.classList.add(ok?"good":"bad");lr.innerHTML=`<div class="res ${ok?"good":"bad"}">${ok?"Correct. You checked the middle, not just the start and the end.":"Wrong one. It starts and ends the same, but one character in the middle is different. Funds sent there go to someone else."} PRISM warns when a new address looks like one you used before.</div>`})}
+if(lIdx==2){st.innerHTML=`<span class="sim">SIMULATION</span><small class="num">E3 · SIMULATE</small><h4>"Claim your free airdrop"</h4><p>A site says you won 500 tokens. It only needs one signature. Demo wallet: 0.8 ETH and 1,000 USDG.</p><button class="lb" id="sbtn">Simulate first</button><button class="lb o" id="sgn">Just sign it</button><div id="lr" style="margin-top:14px"></div>`;
+ sbtn.onclick=()=>{lr.innerHTML=`<div class="res bad"><b>Simulation result</b><br>− 0.8 ETH from your wallet<br>− 1,000 USDG from your wallet<br>+ 0 tokens to you<br>Everything goes to an unknown address. This is a drainer, not an airdrop.</div><button class="lb" id="rej">Reject</button>`;rej.onclick=()=>lr.innerHTML=`<div class="res good">Rejected. Nothing left your demo wallet. This is why PRISM runs every transaction on the chain before you sign.</div>`};
+ sgn.onclick=()=>{lr.innerHTML=`<div class="res bad">Signed without looking. Demo wallet now: <b>0 ETH, 0 USDG</b>. There was no airdrop.</div>`}}
+if(lIdx==3){const W="harbor velvet orbit candle mosaic ripple timber lunar quartz falcon meadow signal".split(" ");const k=[2,7,10];
+ st.innerHTML=`<span class="sim">SIMULATION</span><small class="num">E4 · RECOVERY</small><h4>Your laptop is gone.</h4><p>Your wallet was encrypted on that laptop. The password does not help on a new device. Only the 12-word recovery phrase does. Here is your demo phrase on paper:</p><div class="mini">${W.map((w,i)=>`<div>${i+1}. ${w}</div>`).join("")}</div><p>Restore it: type words ${k.map(x=>x+1).join(", ")}.</p><div class="mini">${k.map(x=>`<input class="lri" data-k="${x}" placeholder="word ${x+1}" style="background:var(--bg2);border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:9px;font:13px JetBrains Mono;min-width:0">`).join("")}</div><button class="lb" id="rst">Restore</button><div id="lr" style="margin-top:12px"></div>`;
+ rst.onclick=()=>{const ok=[...st.querySelectorAll(".lri")].every(i=>i.value.trim().toLowerCase()===W[+i.dataset.k]);lr.innerHTML=ok?`<div class="res good">Restored. Same address, same funds. Keep the paper offline and never type the words into a site you do not trust.</div>`:`<div class="res bad">Not quite. One word does not match. With a real wallet, a wrong phrase opens a different, empty wallet.</div>`}}}
+ltabs.onclick=e=>{const b=e.target.closest(".lt");if(b){lIdx=+b.dataset.i;drawL()}};drawL();
+const API=(window.PRISM_API||"").replace(/\/$/,"");
+let MODELS=[{"id":"anthropic/claude-fable-5","name":"Claude Fable 5","maker":"Anthropic","in":10,"out":50,"ctx":1000000},{"id":"anthropic/claude-fable-5-1","name":"Claude Fable 5.1","maker":"Anthropic","in":10,"out":50,"ctx":1000000},{"id":"anthropic/claude-fable-5-2","name":"Claude Fable 5.2","maker":"Anthropic","in":8,"out":40,"ctx":1000000},{"id":"anthropic/claude-haiku-5-5","name":"Claude Haiku 5.5","maker":"Anthropic","in":0.1,"out":0.5,"ctx":1000000},{"id":"anthropic/claude-opus-4-8","name":"Claude Opus 4.8","maker":"Anthropic","in":5,"out":25,"ctx":1000000},{"id":"anthropic/claude-opus-5","name":"Claude Opus 5","maker":"Anthropic","in":5,"out":25,"ctx":1000000},{"id":"anthropic/claude-opus-5-5","name":"Claude Opus 5.5","maker":"Anthropic","in":4,"out":20,"ctx":1000000},{"id":"anthropic/claude-sonnet-5","name":"Claude Sonnet 5","maker":"Anthropic","in":2,"out":10,"ctx":1000000},{"id":"anthropic/claude-sonnet-5-5","name":"Claude Sonnet 5.5","maker":"Anthropic","in":2,"out":10,"ctx":1000000},{"id":"deepseek-ai/DeepSeek-V4.1-Flash-1017","name":"DeepSeek V4.1 Flash 1017","maker":"DeepSeek","in":0.3,"out":1.2,"ctx":1048576},{"id":"deepseek-ai/DeepSeek-V4.1-Flash-1214","name":"DeepSeek V4.1 Flash 1214","maker":"DeepSeek","in":0.3,"out":1.2,"ctx":1048576},{"id":"deepseek/deepseek-v4.1-flash","name":"DeepSeek V4.1 Flash","maker":"DeepSeek","in":0.3,"out":1.2,"ctx":1048576},{"id":"deepseek/deepseek-v4.1-flash-1017","name":"DeepSeek V4.1 Flash 1017","maker":"DeepSeek","in":0.3,"out":1.2,"ctx":1048576},{"id":"google/gemini-3.5-flash-lite","name":"Gemini 3.5 Flash Lite","maker":"Google","in":0.3,"out":2.5,"ctx":1048576},{"id":"google/gemini-3.8-flash","name":"Gemini 3.8 Flash","maker":"Google","in":0.75,"out":3.75,"ctx":1000000},{"id":"google/gemini-4-carbon","name":"Gemini 4 Carbon","maker":"Google","in":4,"out":20,"ctx":1048576},{"id":"google/gemini-4-hydrogen","name":"Gemini 4 Hydrogen","maker":"Google","in":1.5,"out":7.5,"ctx":1048576},{"id":"google/gemini-4-neon","name":"Gemini 4 Neon","maker":"Google","in":3,"out":15,"ctx":1048576},{"id":"moonshotai/kimi-k2.6","name":"Kimi K2.6","maker":"Moonshot AI","in":0.81,"out":3.85,"ctx":262144},{"id":"moonshotai/kimi-k3","name":"Kimi K3","maker":"Moonshot AI","in":3.3000000000000003,"out":16.5,"ctx":1048576},{"id":"moonshotai/kimi-k3.1-pro","name":"Kimi K3.1 Pro","maker":"Moonshot AI","in":2,"out":10,"ctx":327680},{"id":"openai/gpt-5.6-luna","name":"GPT-5.6 Luna","maker":"OpenAI","in":0.2,"out":1.2,"ctx":1050000},{"id":"openai/gpt-5.6-sol","name":"GPT-5.6 Sol","maker":"OpenAI","in":5,"out":30,"ctx":1050000},{"id":"openai/gpt-5.6-terra","name":"GPT-5.6 Terra","maker":"OpenAI","in":2,"out":12,"ctx":1050000},{"id":"openai/gpt-6.1-sol","name":"GPT-6.1 Sol","maker":"OpenAI","in":2,"out":10,"ctx":1050000},{"id":"openai/gpt-6.2-astra","name":"GPT-6.2 Astra","maker":"OpenAI","in":8,"out":40,"ctx":1050000},{"id":"openai/gpt-6.2-sol","name":"GPT-6.2 Sol","maker":"OpenAI","in":2,"out":10,"ctx":1050000},{"id":"openai/gpt-6.3-astra","name":"GPT-6.3 Astra","maker":"OpenAI","in":8,"out":40,"ctx":1050000},{"id":"openai/gpt-6-astra","name":"GPT-6 Astra","maker":"OpenAI","in":10,"out":50,"ctx":1050000},{"id":"openai/gpt-6-luna","name":"GPT-6 Luna","maker":"OpenAI","in":0.1,"out":0.5,"ctx":1050000},{"id":"openai/gpt-6-sol","name":"GPT-6 Sol","maker":"OpenAI","in":2,"out":10,"ctx":1050000},{"id":"Qwen/Qwen3.6-35B-A3B-FP8","name":"Qwen 3.6 35B A3B FP8","maker":"Qwen","in":0.17,"out":1.1,"ctx":262144},{"id":"Qwen/Qwen3.8-27B","name":"Qwen 3.8 27B","maker":"Qwen","in":0.04,"out":1.35,"ctx":262144},{"id":"Qwen/Qwen3-VL-30B-A3B-Instruct","name":"Qwen3-VL-30B-A3B-Instruct","maker":"Qwen","in":0.15,"out":0.55,"ctx":16384},{"id":"x-ai/grok-4.6","name":"Grok 4.6","maker":"xAI","in":2,"out":6,"ctx":500000},{"id":"x-ai/grok-4.7","name":"Grok 4.7","maker":"xAI","in":2,"out":6,"ctx":500000},{"id":"z-ai/glm-5.3","name":"GLM 5.3","maker":"Z.ai","in":1.8,"out":5.75,"ctx":1048576},{"id":"z-ai/glm-5.3-flash","name":"GLM 5.3 Flash","maker":"Z.ai","in":0.08,"out":0.5,"ctx":1048576}];const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MK={anthropic:"Anthropic",openai:"OpenAI",google:"Google","deepseek-ai":"DeepSeek",deepseek:"DeepSeek",moonshotai:"Moonshot AI",Qwen:"Qwen","x-ai":"xAI","z-ai":"Z.ai"};
+const KINDS=["helix","star","lines","knot","wave","ring","grid","cube","book","cards"];
+const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+let last={};try{last=JSON.parse(localStorage.getItem("prism_ms")||"{}")}catch{}
+let fil="All";const f2=v=>{const n=+v;return isFinite(n)?String(+n.toFixed(2)):"—"};
+function renderAI(){const makers=["All",...new Set(MODELS.map(m=>MK[m.id.split("/")[0]]||m.maker))];
+filt.innerHTML=makers.map(x=>`<button class="${x==fil?"on":""}" data-f="${esc(x)}">${esc(x)}</button>`).join("");
+const L=MODELS.filter(m=>fil=="All"||(MK[m.id.split("/")[0]]||m.maker)==fil);
+ag.innerHTML=L.map(m=>`<div class="card mc" data-id="${esc(m.id)}"><div class="st2 ${API?"on":""}"><i></i>${API?"READY":"CONNECTING SOON"}</div><span class="ar">↗</span><canvas class="rib" aria-hidden="true"></canvas><h3>${esc(m.name)}</h3><div class="mk">${esc(MK[m.id.split("/")[0]]||m.maker)}</div><div class="meta">${last[m.id]?"Your last reply "+(last[m.id]/1000).toFixed(1)+" s":"Not measured yet"} · ${f2(m.in)} / ${f2(m.out)}</div></div>`).join("");
+document.querySelectorAll("#ag canvas").forEach(c=>{c.width=c.clientWidth*D;c.height=c.clientHeight*D});cvs=[...document.querySelectorAll(".card canvas:not(.rib)")]}
+filt.onclick=e=>{if(e.target.dataset.f){fil=e.target.dataset.f;renderAI()}};
+let cur=null,hist=[];
+ag.onclick=e=>{const c=e.target.closest(".mc");if(!c)return;cur=MODELS.find(m=>m.id==c.dataset.id);hist=[];cnm.textContent=cur.name;cmk.textContent=(MK[cur.id.split("/")[0]]||cur.maker).toUpperCase();
+cms.innerHTML=`<div class="m s">${API?"Ask "+esc(cur.name)+" anything.":"Chat goes live once the AI gateway is connected."}</div>`;chat.hidden=false;ci.focus()};
+cclose.onclick=()=>chat.hidden=true;chat.onclick=e=>{if(e.target===chat)chat.hidden=true};
+const add=(cl,t)=>{const d=document.createElement("div");d.className="m "+cl;d.textContent=t;cms.appendChild(d);cms.scrollTop=1e9;return d};
+cf.onsubmit=async e=>{e.preventDefault();const q=ci.value.trim();if(!q||!cur)return;ci.value="";add("u",q);hist.push({role:"user",content:q});
+if(!API){add("s","Chat goes live once the AI gateway is connected.");return}
+const w=add("s","Thinking…");const t0=performance.now();
+try{const r=await fetch(API+"/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:cur.id,messages:hist})});const d=await r.json();
+w.remove();if(!r.ok)throw new Error(d.error||"Error");const ms=Math.round(performance.now()-t0);add("a",d.reply||"(empty reply)");hist.push({role:"assistant",content:d.reply||""});
+add("s",(ms/1000).toFixed(1)+" s · "+new Date().toISOString().slice(11,19)+" UTC");last[cur.id]=ms;try{localStorage.setItem("prism_ms",JSON.stringify(last))}catch{};renderAI()}
+catch(err){w.remove();add("s",err.message);hist.pop()}};
+if(API)fetch(API+"/api/models").then(r=>r.json()).then(d=>{if(d.models?.length){MODELS=d.models;renderAI()}}).catch(()=>{});
+async function rpc(m,p=[]){const r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:m,params:p})});return (await r.json()).result}
+async function net(){try{const n=parseInt(await rpc("eth_blockNumber"),16);blk.textContent="#"+n.toLocaleString("en-US");
+if(bt.textContent==="…"){const a=await rpc("eth_getBlockByNumber",["0x"+n.toString(16),false]),b=await rpc("eth_getBlockByNumber",["0x"+(n-1000).toString(16),false]);bt.textContent=((parseInt(a.timestamp,16)-parseInt(b.timestamp,16))/1000).toFixed(2)+" s"}}catch(e){blk.textContent="—"}}
+net();setInterval(net,4000);
+setInterval(()=>utc.textContent=new Date().toISOString().slice(0,19).replace("T"," ")+" UTC",1000);
+/* card visuals */
+let cvs=[...document.querySelectorAll(".card canvas:not(.rib)")];cvs.forEach(c=>{c.width=c.clientWidth*D;c.height=c.clientHeight*D});
+renderAI();
+function draw(c,k,t){const x=c.getContext("2d"),w=c.width,h=c.height,m=Math.min(w,h);x.clearRect(0,0,w,h);x.lineWidth=D;const cx2=w/2,cy=h/2;
+const col=(i,a)=>[`rgba(44,62,224,${a})`,`rgba(15,154,98,${a})`,`rgba(106,79,240,${a})`][i%3];
+if(k=="cube"){for(let i=0;i<14;i++){const s=m*.18+i*m*.018,r=t*.0004+i*.06;x.strokeStyle=col(2,.15+i*.04);x.beginPath();for(let j=0;j<5;j++){const an=r+j*Math.PI/2;x.lineTo(cx2+Math.cos(an)*s*1.4,cy+Math.sin(an)*s*.7)}x.stroke()}}
+if(k=="cards"){for(let i=0;i<4;i++){x.save();x.translate(cx2,cy);x.rotate(-.3+i*.12+Math.sin(t*.001+i)*.03);x.strokeStyle=col(0,.3+i*.18);x.strokeRect(-m*.55,-m*.3,m*1.1,m*.6);x.restore()}}
+if(k=="wave"){for(let j=0;j<10;j++){x.strokeStyle=col(1,.15+j*.06);x.beginPath();for(let i=0;i<=60;i++){const X=w*.15+i/60*w*.7;x.lineTo(X,cy+Math.sin(i*.2+t*.002+j*.25)*m*.22*Math.sin(i/60*Math.PI))}x.stroke()}}
+if(k=="ring"){for(let i=0;i<24;i++){x.strokeStyle=col(0,.12+i*.03);x.beginPath();x.ellipse(cx2,cy,m*.42,m*.42*Math.abs(Math.cos(t*.0008+i*.13)),i*.13,0,7);x.stroke()}}
+if(k=="grid"){for(let i=0;i<10;i++)for(let j=0;j<10;j++){const X=cx2+(i-j)*m*.06,Y=cy+(i+j-9)*m*.03+Math.sin(t*.002+i*.5+j*.3)*m*.05;x.fillStyle=col(2,.5);x.fillRect(X,Y,D*2,D*2)}}
+if(k=="book"){for(let i=0;i<9;i++){x.strokeStyle=col(0,.2+i*.08);for(const s of[-1,1]){x.beginPath();x.moveTo(cx2,cy+m*.35-i*m*.02);x.quadraticCurveTo(cx2+s*m*.4,cy-m*.2-i*m*.03+Math.sin(t*.0015)*5,cx2+s*m*.8,cy-m*.05-i*m*.03);x.stroke()}}}
+if(k=="helix"){for(let i=0;i<80;i++){const X=w*.2+i/80*w*.6;for(const s of[0,Math.PI]){const Y=cy+Math.sin(i*.25+t*.002+s)*m*.3;x.fillStyle=col(0,.3+.5*((Math.cos(i*.25+t*.002+s)+1)/2));x.fillRect(X,Y,D*2,D*2)}}}
+if(k=="star"){for(let i=0;i<14;i++){const an=i/14*Math.PI*2+t*.0003,r=m*(.25+.15*(i%2));x.strokeStyle=col(1,.4);x.beginPath();x.moveTo(cx2,cy);x.lineTo(cx2+Math.cos(an)*r,cy+Math.sin(an)*r);x.stroke();x.fillStyle=col(1,.9);x.beginPath();x.arc(cx2+Math.cos(an)*r,cy+Math.sin(an)*r,D*2.5,0,7);x.fill()}x.fillStyle=col(0,1);x.beginPath();x.arc(cx2,cy,D*5,0,7);x.fill()}
+if(k=="lines"){for(let i=0;i<8;i++){const len=(.3+.5*((Math.sin(t*.001+i)+1)/2))*w*.6;x.fillStyle=col(2,.25+i*.07);x.fillRect(w*.2,h*.15+i*h*.09,len,D*3)}}
+if(k=="knot"){x.strokeStyle=col(2,.6);x.beginPath();for(let i=0;i<=300;i++){const u=i/300*Math.PI*2,r=m*.2*(2+Math.cos(3*u+t*.001));x.lineTo(cx2+r*Math.cos(2*u)*.9,cy+r*Math.sin(2*u)*.55)}x.stroke()}}
+
+nlive.textContent=PR.filter(p=>p[1]=="live").length;nplan.textContent=PR.filter(p=>p[1]=="plan").length;
+function counts(){const n=MODELS.length;mcount.textContent=n;mcount2.textContent=n;mkcount.textContent=new Set(MODELS.map(m=>MK[m.id.split("/")[0]]||m.maker)).size}counts();
+new MutationObserver(counts).observe(ag,{childList:true});
+new MutationObserver(()=>fblk.textContent=blk.textContent).observe(blk,{childList:true,characterData:true,subtree:true});
+
+/* product cards on home */
+const PK=["cards","star","wave","cube","helix","ring","lines","cards","helix","star","ring","lines","book"];
+pgrid.innerHTML=PR.map((p,i)=>`<a class="card pc" href="/products/#p${i}"><div class="st2 ${p[1]=="live"?"on":""}"><i></i>${p[1]=="live"?"LIVE":"PLANNED"}</div><span class="ar">↗</span><canvas data-k="${PK[i%PK.length]}"></canvas><h3>${p[0]}</h3><p>${p[2]}</p></a>`).join("");
+{const m=/^#p(\d+)$/.exec(location.hash);if(m&&PR[+m[1]]){pIdx=+m[1];drawP()}}
+let ALL=[];function sizeAll(){ALL=[...document.querySelectorAll("canvas[data-k]")].filter(c=>c.offsetParent);ALL.forEach(c=>{c.width=c.clientWidth*D;c.height=c.clientHeight*D})}
+sizeAll();addEventListener("resize",sizeAll);new MutationObserver(sizeAll).observe(ag,{childList:true});
+/* gas + ticker */
+async function gasF(){try{const g=parseInt(await rpc("eth_gasPrice"),16)/1e9;gas.textContent=(g<0.01?g.toFixed(4):g.toFixed(3))+" gwei"}catch{}}gasF();setInterval(gasF,15000);
+function tick(){const it=[["NETWORK","<i>● online</i>"],["CHAIN ID","4663"],["BLOCK",blk.textContent],["BLOCK TIME",bt.textContent],["GAS",gas.textContent],["AI MODELS",String(MODELS.length)],["WALLET","<i>LIVE</i>"],["SWAP","<i>LIVE</i>"],["LAB","<i>LIVE</i>"],["AI DESK","<i>LIVE</i>"],["VAULT","<i>LIVE</i>"],["TIME",new Date().toISOString().slice(11,16)+" UTC"]];
+const s=it.map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");tk.innerHTML=s+s}tick();setInterval(tick,5000);setTimeout(tick,1500);
+counts();
+/* dot globe */
+let mx=.5,my=.5,tmx=.5,tmy=.5;addEventListener("pointermove",e=>{tmx=e.clientX/innerWidth;tmy=e.clientY/innerHeight});
+const DPR=D;
+function fit(c){const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*DPR)||c.height!==Math.round(h*DPR)){c.width=Math.round(w*DPR);c.height=Math.round(h*DPR)}return[w,h]}
+const GP=[];for(let i=0;i<900;i++){const y=1-2*(i+.5)/900,r=Math.sqrt(1-y*y),th=i*2.39996;GP.push([Math.cos(th)*r,y,Math.sin(th)*r])}
+function globe(c,t,mode){const x=c.getContext("2d"),[W,H]=fit(c);if(!W)return;x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,H);const mob=W<900;
+ let R,ox,oy;if(mode==2){R=mob?Math.min(W*.36,H*.17):Math.min(W*.42,H*.36);ox=mob?W*.5:W*.66;oy=mob?H*.23:H*.5}else if(mode==1){R=mob?H*.22:Math.min(H*.42,W*.2);ox=mob?W*.8:W*.76;oy=mob?H*.24:H*.5}else{R=H*.7;ox=W*.85;oy=H*.6}
+ const a=t*.00016+(mx-.5)*.9,b=.38+(my-.5)*.5;
+ const g=x.createRadialGradient(ox,oy,0,ox,oy,R*1.8);g.addColorStop(0,"rgba(44,62,224,.14)");g.addColorStop(.5,"rgba(106,79,240,.05)");g.addColorStop(1,"rgba(246,242,233,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+ const P=GP.map(([px,py,pz])=>{let X=px*Math.cos(a)+pz*Math.sin(a),Z=-px*Math.sin(a)+pz*Math.cos(a);let Y=py*Math.cos(b)-Z*Math.sin(b);Z=py*Math.sin(b)+Z*Math.cos(b);const w=Math.sin(t*.0012+py*7)*.035;return[ox+X*R*(1+w),oy+Y*R*(1+w),Z,py]});
+ x.lineWidth=.6;for(let i=0;i<P.length;i+=2){const p=P[i],q=P[(i+34)%P.length];if(p[2]>0&&q[2]>0){x.strokeStyle=`rgba(106,79,240,${p[2]*.22})`;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}}
+ const band=Math.sin(t*.0006)*.8;
+ for(const [X,Y,Z,py] of P){const k=(Z+1)/2,hot=Math.abs(py-band)<.06;x.fillStyle=hot&&Z>0?`rgba(15,154,98,${.6+k*.4})`:Z>0?`rgba(44,62,224,${.2+k*.8})`:`rgba(106,79,240,${k*.3})`;const s=(hot?1.6:1)*(1+k*1.9);x.fillRect(X-s/2,Y-s/2,s,s)}
+ for(let j=0;j<3;j++){const rx=R*(1.3+j*.2),ry=R*(.3+j*.07),rot=-.32+j*.22+Math.sin(t*.0003+j)*.05;x.strokeStyle=`rgba(44,62,224,${.22-j*.05})`;x.lineWidth=1;x.beginPath();x.ellipse(ox,oy,rx,ry,rot,0,7);x.stroke();
+  const u=t*.0004*(j+1)+j*2,sx=ox+Math.cos(u)*rx*Math.cos(rot)-Math.sin(u)*ry*Math.sin(rot),sy=oy+Math.cos(u)*rx*Math.sin(rot)+Math.sin(u)*ry*Math.cos(rot);
+  x.fillStyle=["#2c3ee0","#0f9a62","#6a4ff0"][j];x.shadowColor=x.fillStyle;x.shadowBlur=14;x.beginPath();x.arc(sx,sy,3,0,7);x.fill();x.shadowBlur=0}
+ if(mode==2&&!mob){x.font="11px 'JetBrains Mono'";x.fillStyle="rgba(44,62,224,.6)";x.fillText("PRISM CHAIN · MAINNET",ox+R*1.05,oy-R*.95);x.fillStyle="rgba(92,98,112,.7)";x.fillText("BLOCK "+pblk.textContent,ox+R*1.05,oy-R*.95+18)}}
+const heroC=document.getElementById("cv"),rayC=[...document.querySelectorAll(".rays")].filter(c=>c.offsetParent),bandC=document.querySelector(".bandc");
+const VIS=new Set();const vio=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?VIS.add(e.target):VIS.delete(e.target)));
+function watch(){[heroC,bandC,...rayC,...document.querySelectorAll("canvas[data-k]")].forEach(c=>c&&!c._w&&(c._w=1,vio.observe(c)))}watch();new MutationObserver(watch).observe(ag,{childList:true});
+let lt=0,fr=0;function loop(t){requestAnimationFrame(loop);if(t-lt<32)return;lt=t;mx+=(tmx-mx)*.1;my+=(tmy-my)*.1;
+ if(PAGE=="home"){VIS.has(heroC)&&globe(heroC,t,2);bandC&&VIS.has(bandC)&&globe(bandC,t,0)}else rayC.forEach(c=>VIS.has(c)&&globe(c,t,1));
+ if((++fr)%2==0)ALL.forEach(c=>VIS.has(c)&&draw(c,c.dataset.k,t))}
+requestAnimationFrame(loop);
+
+/* ===== motion ===== */
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// headline line reveal
+document.querySelectorAll(".show h1, [data-page].show h2").forEach(h=>{h.innerHTML=h.innerHTML.split(/<br\s*\/?>/i).map((l,i)=>`<span class="ln"><span style="transition-delay:${.12*i}s">${l}</span></span>`).join("")});
+requestAnimationFrame(()=>document.querySelectorAll(".show h1").forEach(h=>h.parentElement.classList.add("go-in")));
+// scroll reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");if(e.target.querySelector("h2"))e.target.classList.add("go-in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
+function arm(root=document){root.querySelectorAll(".sh,.card,.stp,.ghc,.ghflow,.ghst,.wh,.faq details,.lt,.pi,.pdet,.lstage,.band,.st,.phs>div,.filt,.note").forEach((el,i)=>{if(el.classList.contains("rv"))return;el.classList.add("rv");const sib=[...el.parentElement.children].indexOf(el);el.style.setProperty("--d",Math.min(sib,8)*.07+"s");io.observe(el)})}
+if(!RM)arm();else document.querySelectorAll("h1,h2").forEach(h=>h.parentElement.classList.add("go-in"));
+new MutationObserver(()=>{if(!RM)arm(ag)}).observe(ag,{childList:true});
+// typing words
+{const WD=["send.","swap.","approval.","signature.","claim.","transfer."];let wi=0,ci=0,del=false;
+ function ty(){const w=WD[wi];if(!del){ci++;tw.textContent=w.slice(0,ci);if(ci==w.length){del=true;return setTimeout(ty,1500)}}else{ci--;tw.textContent=w.slice(0,ci);if(!ci){del=false;wi=(wi+1)%WD.length}}setTimeout(ty,del?45:90)}
+ if(window.tw)RM?tw.textContent=WD[0]:ty()}
+// count-up for big numbers
+function countUp(el){const txt=el.textContent.trim(),m=/^([^\d]*)([\d,.]+)(.*)$/.exec(txt);if(!m)return;const end=parseFloat(m[2].replace(/,/g,"")),dec=(m[2].split(".")[1]||"").length,t0=performance.now();
+ (function st(n){const k=Math.min(1,(n-t0)/1200),v=end*(1-Math.pow(1-k,3));el.textContent=m[1]+v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[3];if(k<1)requestAnimationFrame(st)})(t0)}
+if(!RM)document.querySelectorAll(".phs b:not([data-nc]),.tile .k,.stp .n").forEach(el=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){countUp(el);o.disconnect()}});o.observe(el)});
+// 3D tilt
+if(!RM&&matchMedia("(pointer:fine)").matches){document.addEventListener("pointermove",e=>{const c=e.target.closest(".card,.stp,.tile");document.querySelectorAll(".tilt").forEach(x=>{if(x!==c){x.classList.remove("tilt");x.style.transform=""}});
+ if(!c||!c.classList.contains("in")&&c.classList.contains("rv"))return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;c.classList.add("tilt");c.style.transition="transform .15s";c.style.transform=`perspective(900px) rotateY(${px*10}deg) rotateX(${-py*10}deg) translateY(-4px)`})}
+// floating background particles + shooting lines
+{const c=bg,x=c.getContext("2d");let W,H;const N=innerWidth<700?25:50,ps=[];
+ function rz(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0)}rz();addEventListener("resize",rz);
+ for(let i=0;i<N;i++)ps.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:.1+Math.random()*.35,r:Math.random()*1.4+.3,h:Math.random()<.5?"127,231,255":Math.random()<.5?"157,140,255":"125,255,196",p:Math.random()*6});
+ let sh=null;
+ let bl=0;(function f(t){if(t-bl<33){requestAnimationFrame(f);return}bl=t;x.clearRect(0,0,W,H);const sy=scrollY*.15;
+  for(const p of ps){p.y-=p.v;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}const a=.25+.35*Math.sin(t*.002+p.p);x.fillStyle=`rgba(${p.h},${a})`;x.beginPath();x.arc(p.x,(p.y+sy)%(H+20),p.r,0,7);x.fill()}
+  if(!sh&&Math.random()<.006)sh={x:Math.random()*W*.8,y:Math.random()*H*.5,l:0};
+  if(sh){sh.l+=14;const g=x.createLinearGradient(sh.x+sh.l-160,sh.y+(sh.l-160)*.35,sh.x+sh.l,sh.y+sh.l*.35);g.addColorStop(0,"rgba(44,62,224,0)");g.addColorStop(1,"rgba(44,62,224,.8)");x.strokeStyle=g;x.lineWidth=1.2;x.beginPath();x.moveTo(sh.x+sh.l-160,sh.y+(sh.l-160)*.35);x.lineTo(sh.x+sh.l,sh.y+sh.l*.35);x.stroke();if(sh.l>W*.5)sh=null}
+  if(!RM)requestAnimationFrame(f)})(40)}
+
+/* ===== 3D parallax ===== */
+{const sl=[...document.querySelectorAll(".slab")],base=[[ -18,-24,6],[14,32,-8],[24,-18,10]];let smx=0,smy=0,tx=0,ty=0;
+ addEventListener("pointermove",e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
+ let ls=-1,lx=9,ly=9;(function p(){smx+=(tx-smx)*.04;smy+=(ty-smy)*.04;const s=scrollY;if(Math.abs(s-ls)<.5&&Math.abs(smx-lx)<.001&&Math.abs(smy-ly)<.001){requestAnimationFrame(p);return}ls=s;lx=smx;ly=smy;
+  sl.forEach((el,i)=>{const z=+el.dataset.z,b=base[i];el.style.transform=`translate3d(${smx*40*z}px,${-s*.12*z+smy*30*z}px,0) rotateX(${b[0]+smy*8+s*.01*z}deg) rotateY(${b[1]+smx*10}deg) rotateZ(${b[2]}deg)`});
+  requestAnimationFrame(p)})()}
+document.querySelectorAll("#pgrid,#ag,.steps,.tiles,.where").forEach(g=>{const w=document.createElement("div");w.className="stage";g.parentNode.insertBefore(w,g);w.appendChild(g);g.classList.add("tilt3");
+ new IntersectionObserver((es,o)=>{es.forEach(e=>{if(e.isIntersecting){g.classList.add("up");o.disconnect()}})},{rootMargin:"0px 0px -25% 0px"}).observe(g)});
+
+/* ===== showcase + board ===== */
+document.querySelectorAll("[data-only]").forEach(e=>{if(e.dataset.only!==PAGE)e.style.display="none"});
+const CC=["#2c3ee0","#0f9a62","#6a4ff0","#b88a00","#2c3ee0","#6a4ff0","#e0761a","#6a4ff0","#2c3ee0","#6a4ff0","#e0761a","#0f9a62","#0f9a62"];
+const L=(x1,y1,x2,y2,c="rgba(18,20,23,.55)",cl="")=>`<path class="${cl}" d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="1.6" fill="none"/>`;
+const Rc=(x,y,w,h,c="rgba(18,20,23,.6)",f="none",r=4,cl="")=>`<rect class="${cl}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="${c}" stroke-width="1.6" fill="${f}"/>`;
+const Tx=(x,y,s,c="rgba(18,20,23,.55)",a="start")=>`<text x="${x}" y="${y}" fill="${c}" font-family="JetBrains Mono" font-size="10" letter-spacing="1.2" text-anchor="${a}">${s}</text>`;
+const dots=(x,y,cols,rows,on,c)=>{let s="";for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const i=r*cols+k;s+=Rc(x+k*16,y+r*16,11,11,on.includes(i)?c:"rgba(18,20,23,.45)",on.includes(i)?c:"none",2,on.includes(i)?"pl":"")}return s};
+function DG(i,c){const W='<svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">',E="</svg>";
+ const nm=PR[i][0],G="rgba(18,20,23,.45)";
+ if(nm=="Console")return W+Rc(16,40,388,170)+L(16,64,404,64)+Tx(30,57,"API KEYS")+[0,1,2].map(k=>Tx(30,92+k*26,"prism_"+["a1","c7","f3"][k]+"…","rgba(18,20,23,.6)")+Rc(200,82+k*26,140,8,k==0?c:G,k==0?c:"none",3)).join("")+Tx(30,190,"AUDIT LOG · UTC",c)+E;
+ if(nm=="Developer API")return W+Rc(16,50,150,60,c)+Tx(91,84,"/v1/chat/completions",c,"middle")+Rc(16,140,150,60)+Tx(91,174,"/v1/messages","rgba(18,20,23,.6)","middle")+L(166,80,240,125,c,"an")+L(166,170,240,125,G)+Rc(240,95,164,60,c)+Tx(322,122,"ONE KEY",c,"middle")+Tx(322,140,"ONE BASE URL",G,"middle")+E;
+ if(nm=="MCP for agents")return W+Rc(16,90,100,70)+Tx(66,129,"AGENT","rgba(18,20,23,.6)","middle")+L(116,125,170,125,c,"an")+Rc(170,60,110,130,c)+Tx(225,86,"6 TOOLS",c,"middle")+dots(185,104,5,4,[0,6,12,18],c)+L(280,125,330,125,G)+Rc(330,95,74,60)+Tx(367,122,"YOU","rgba(18,20,23,.6)","middle")+Tx(367,140,"SIGN",c,"middle")+E;
+ if(nm=="API credits")return W+Rc(16,90,100,70)+Tx(66,122,"WALLET","rgba(18,20,23,.6)","middle")+Tx(66,140,"PRISM",c,"middle")+L(116,125,170,125,c,"an")+Rc(170,90,90,70,c)+Tx(215,122,"0x…dEaD",c,"middle")+Tx(215,140,"BURN",G,"middle")+L(260,125,310,125,c,"an")+Rc(310,90,94,70)+Tx(357,122,"+ CREDITS",c,"middle")+Tx(357,140,"CHECKED",G,"middle")+Tx(210,210,"1,000 PRISM = 1 CREDIT",G,"middle")+E;
+ if(nm=="Models & Trust")return W+[0,1,2,3].map(r=>Tx(26,78+r*36,["WORDS","CHAT","KEY","TX"][r],"rgba(18,20,23,.55)")+[0,1,2,3].map(k=>Rc(110+k*72,64+r*36,58,22,(k==0||(r==1&&k<3)||(r==3&&k==3))?c:G,"none",4)).join("")).join("")+Tx(210,226,"WHERE EACH PIECE GOES",G,"middle")+E;
+ if(nm=="Docs")return W+[0,1,2].map(k=>Rc(70+k*30,40+k*14,150,170,k==2?c:"rgba(18,20,23,.4)","rgba(246,242,233,.9)",6)).join("")+L(150,110,250,110)+L(150,128,240,128)+L(150,146,250,146)+L(150,164,220,164)+Tx(300,230,"15 GUIDES",c)+E;
+ if(i==0)return W+Rc(20,30,190,170)+L(20,52,210,52)+Tx(32,45,"YOUR BROWSER")+Rc(80,90,70,56,c)+`<path d="M95 90v-12a20 20 0 0 1 40 0v12" stroke="${c}" stroke-width="1.6" fill="none"/>`+`<circle cx="115" cy="118" r="5" fill="${c}" class="pl"/>`+Tx(115,182,"AES-256-GCM","rgba(18,20,23,.5)","middle")+L(210,115,300,115,c,"an")+Rc(300,80,100,70,"rgba(18,20,23,.35)","none",4)+Tx(350,112,"SERVER","rgba(18,20,23,.4)","middle")+Tx(350,130,"NO KEY",c,"middle")+Tx(255,105,"NEVER","rgba(18,20,23,.45)","middle")+E;
+ if(i==1)return W+Rc(16,90,80,60)+Tx(56,124,"YOU","rgba(18,20,23,.6)","middle")+L(96,120,160,120,c,"an")+Rc(160,70,110,100,c)+Tx(215,100,"SIMULATE",c,"middle")+dots(176,112,5,2,[3,7],c)+L(270,120,330,120,c,"an")+Rc(330,90,74,60)+Tx(367,124,"0x7A3F…","rgba(18,20,23,.6)","middle")+Tx(215,200,"RESULT · FEE · ADDRESS CHECK","rgba(18,20,23,.45)","middle")+E;
+ if(i==2)return W+Rc(16,100,70,50)+Tx(51,129,"ETH","rgba(18,20,23,.7)","middle")+`<path d="M86 125C140 125 140 50 200 50M86 125H200M86 125C140 125 140 200 200 200" stroke="rgba(18,20,23,.4)" stroke-width="1.6" fill="none"/>`+`<path class="an" d="M86 125H200" stroke="${c}" stroke-width="2" fill="none"/>`+Rc(200,36,90,28)+Tx(245,54,"0.30%","rgba(18,20,23,.5)","middle")+Rc(200,111,90,28,c)+Tx(245,129,"BEST",c,"middle")+Rc(200,186,90,28)+Tx(245,204,"1.00%","rgba(18,20,23,.5)","middle")+L(290,125,340,125,c,"an")+Rc(340,100,64,50,c)+Tx(372,129,"USDG",c,"middle")+E;
+ if(i==3)return W+[0,1,2,3].map(k=>Rc(30+k*95,60,80,110,k==2?c:"rgba(18,20,23,.5)",k==2?"rgba(184,138,0,.06)":"none",8)+Tx(70+k*95,90,"E"+(k+1),k==2?c:"rgba(18,20,23,.5)","middle")+dots(46+k*95,110,3,2,k==2?[1,4]:[],c)).join("")+Tx(210,210,"SIMULATION · MADE-UP DATA","rgba(18,20,23,.45)","middle")+E;
+ if(i==4)return W+Rc(16,80,120,80)+L(30,105,110,105)+L(30,122,90,122)+L(30,139,100,139)+Tx(76,180,"ONE QUESTION","rgba(18,20,23,.45)","middle")+L(136,120,190,120,c,"an")+dots(196,64,8,7,[5,19,26,40,51],c)+Tx(330,180,"AI MODELS","rgba(18,20,23,.45)")+Tx(330,200,"TIMED",c)+E;
+ if(i==5)return W+Rc(16,60,130,130,"rgba(18,20,23,.4)","none",6)+Tx(26,52,"EVERYDAY WALLET")+dots(36,85,5,5,[],c)+Rc(250,50,150,150,c,"rgba(106,79,240,.05)",6)+Tx(260,42,"VAULT · LIVE",c)+dots(268,72,7,7,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48],c)+L(146,125,200,125,"rgba(18,20,23,.4)","an")+Rc(200,113,24,24,c,c,3)+Tx(212,160,"SECOND KEY","rgba(18,20,23,.45)","middle")+E;
+ if(i==6)return W+Rc(16,70,120,110)+Tx(76,62,"ETHEREUM","rgba(18,20,23,.5)","middle")+dots(34,95,5,4,[7],c)+`<path class="an" d="M136 125C200 30 220 30 284 125" stroke="${c}" stroke-width="2" fill="none"/>`+Rc(284,70,120,110,c)+Tx(344,62,"ROBINHOOD CHAIN",c,"middle")+dots(302,95,5,4,[12],c)+Tx(210,210,"FEE + ARRIVAL TIME FIRST · OFFICIAL ROUTE","rgba(18,20,23,.45)","middle")+E;
+ return W+[0,1,2].map(k=>Rc(70+k*30,40+k*14,150,170,k==2?c:"rgba(18,20,23,.4)","rgba(246,242,233,.9)",6)).join("")+L(150,110,250,110)+L(150,128,240,128)+L(150,146,250,146)+L(150,164,220,164)+Tx(320,230,"PLANNED","rgba(18,20,23,.45)")+E}
+let pcur=-1;
+function showP(i,anim=true){if(i===pcur)return;pcur=i;const p=PR[i],c=CC[i];
+ pnav.innerHTML=PR.map((q,k)=>`<button class="pn ${k==i?"on":""}" data-i="${k}"><small>${String(k+1).padStart(2,"0")}</small><b>${q[0]}</b><span class="tag2 ${TL[q[1]][1]}">${TL[q[1]][0]}</span></button>`).join("");
+ if(!desk()){const ab=pnav.querySelector(".pn.on");if(ab)pnav.scrollTo({left:Math.max(0,ab.offsetLeft-pnav.clientWidth/2+ab.offsetWidth/2),behavior:anim?"smooth":"auto"})}
+ ppanel.style.setProperty("--c",c);ppanel.classList.remove("sw");void ppanel.offsetWidth;if(anim)ppanel.classList.add("sw");
+ ppanel.innerHTML=`<div class="pp-top"><div><div class="pp-n">${String(i+1).padStart(2,"0")} / ${String(PR.length).padStart(2,"0")}</div><div class="pp-t">${p[0]}</div><span class="pp-k">${p[2]}</span><p class="pp-d">${p[3]}</p></div><div class="dgm">${DG(i,c)}</div></div>
+ <div class="pp3">${[p[4],p[5],p[6]].map(x=>`<div><small>${x[0].toUpperCase()}</small>${x[1]}</div>`).join("")}</div>
+ <div class="pp-f"><span class="chip"><span class="tag2 ${TL[p[1]][1]}">${TL[p[1]][0]}</span>${p[1]=="live"?"Available today on Robinhood Chain":"Not live yet"}</span>${p[7]?`<a class="b1" href="${p[7]}">${p[8]} →</a>`:""}</div>`}
+const desk=()=>innerWidth>900;
+pnav.onclick=e=>{const b=e.target.closest(".pn");if(!b)return;const i=+b.dataset.i;if(desk()){const r=ptrack.getBoundingClientRect(),top=scrollY+r.top,span=ptrack.offsetHeight-innerHeight;scrollTo({top:top+span*(i+.5)/PR.length,behavior:"smooth"})}else showP(i)};
+function onSc(){if(!desk())return;const r=ptrack.getBoundingClientRect(),span=ptrack.offsetHeight-innerHeight;const p=Math.min(.999,Math.max(0,-r.top/span));showP(Math.floor(p*PR.length))}
+addEventListener("scroll",onSc,{passive:true});
+{const m=/^#p(\d+)$/.exec(location.hash);showP(m&&PR[+m[1]]?+m[1]:0,false);if(m&&desk())setTimeout(()=>pnav.querySelector(`[data-i="${m[1]}"]`)?.click(),300)}
+/* lab board */
+const LD=[["#e0761a",'<svg viewBox="0 0 260 110">'+Rc(4,20,110,22,"#e0334f","rgba(224,51,79,.12)")+Tx(10,35,"UNLIMITED ∞","#e0334f")+Rc(4,62,40,22,"#0f9a62","rgba(15,154,98,.12)")+Tx(52,77,"EXACT 25","#0f9a62")+L(130,31,250,31,"rgba(18,20,23,.3)","an")+L(130,73,170,73,"rgba(18,20,23,.3)")+'</svg>'],
+["#2c3ee0",'<svg viewBox="0 0 260 110">'+Tx(4,30,"0x7A3f91c2E5b8…9e42","rgba(18,20,23,.7)")+Tx(4,58,"0x7A3f91c2E5b8…9e42","rgba(18,20,23,.7)")+Rc(98,46,12,16,"#e0334f","none",2,"pl")+Tx(4,90,"ONE CHARACTER DIFFERS","#2c3ee0")+'</svg>'],
+["#e0334f",'<svg viewBox="0 0 260 110">'+Rc(10,30,56,50,"#b88a00")+L(10,48,66,48,"#b88a00")+L(38,30,38,80,"#b88a00")+L(66,55,150,30,"#e0334f","an")+L(66,55,150,55,"#e0334f","an")+L(66,55,150,80,"#e0334f","an")+Rc(150,20,90,70,"#e0334f","rgba(224,51,79,.08)")+Tx(195,59,"DRAINER","#e0334f","middle")+'</svg>'],
+["#0f9a62",'<svg viewBox="0 0 260 110">'+dots(6,20,6,2,[2,7,10],"#0f9a62")+L(110,34,160,34,"#0f9a62","an")+Rc(160,14,80,44,"#0f9a62")+Tx(200,40,"RESTORED","#0f9a62","middle")+Tx(6,90,"12 WORDS · ANY DEVICE","rgba(18,20,23,.5)")+'</svg>']];
+const LQ=["Why is an unlimited approval a risk?","Which address is your friend?","What does a free claim really do?","How do you get a lost wallet back?"];
+board.innerHTML=LX.map((x,i)=>`<button class="ex ${i==0?"big":i==3?"wide":""}" data-i="${i}" style="--c:${LD[i][0]}"><span class="go">OPEN →</span><small>${x[0]} · SIMULATION</small><b>${x[1]}</b><span class="q">${LQ[i]}</span>${LD[i][1]}</button>`).join("")+`<div class="bcap"><span>LAB · 4 EXHIBITS · MADE-UP DATA</span><span>NO WALLET · NO MONEY · NO NETWORK</span></div>`;
+board.onclick=e=>{const b=e.target.closest(".ex");if(!b)return;lIdx=+b.dataset.i;drawL();board.hidden=true;labv.hidden=false;labv.scrollIntoView({behavior:"smooth",block:"start"})};
+lback.onclick=()=>{labv.hidden=true;board.hidden=false;board.scrollIntoView({behavior:"smooth",block:"start"})};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!labv.hidden)lback.click()});
+
+/* docs toc highlight */
+if(PAGE=="docs"){const links=[...document.querySelectorAll(".dtoc a")];const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.dataset.d===e.target.id))}),{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll(".dsec").forEach(s=>so.observe(s))}
+if(PAGE=="docs"){const go=(id,sm)=>{const s=document.getElementById(id);if(s&&s.classList.contains("dsec")){s.scrollIntoView({behavior:sm?"smooth":"auto"});return true}return false};document.querySelectorAll(".dtoc a").forEach(a=>a.addEventListener("click",e=>{if(go(a.dataset.d,true))e.preventDefault()}));const h=location.hash.slice(1);if(h){history.replaceState(null,"",location.pathname+location.search);requestAnimationFrame(()=>go(h,false))}}
+
+/* bridge live checks */
+if(PAGE=="bridge"){const L1="https://ethereum-rpc.publicnode.com";
+const call=(u,m,p)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:m,params:p})}).then(r=>r.json()).then(j=>j.result);
+const cells=[...document.querySelectorAll(".bk")];let ok=0,done=0;
+cells.forEach(c=>{call(c.dataset.l=="L1"?L1:RPC,"eth_getCode",[c.dataset.a,"latest"]).then(code=>{const g=code&&code.length>2;c.className="bk "+(g?"ok":"bad");c.lastChild.textContent=g?"live":"no code";if(g)ok++}).catch(()=>{c.className="bk bad";c.lastChild.textContent="unreachable"}).finally(()=>{done++;document.getElementById("bok").textContent=ok+" / "+cells.length;if(done==cells.length){const d=new Date();document.getElementById("bwhen").textContent="Checked "+d.toISOString().slice(0,16).replace("T"," ")+" UTC"}})});
+call(L1,"eth_gasPrice",[]).then(g=>{const v=parseInt(g,16)/1e9;document.getElementById("l1g").textContent=(v<1?v.toFixed(2):v.toFixed(1))+" gwei"}).catch(()=>{document.getElementById("l1g").textContent="n/a"})}
+
+/* github status list from PR */
+(()=>{const g=document.getElementById("gst");if(!g)return;g.innerHTML=PR.map(p=>`<div><span>${p[0]}</span><i class="${p[1]=="live"?"":"p"}">${p[1]=="live"?"LIVE":"PLANNED"}</i></div>`).join("")})();
+</script><script>document.querySelectorAll('.cab').forEach(b=>b.addEventListener('click',async()=>{const v=b.dataset.ca;let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){try{const x=document.createElement('textarea');x.value=v;document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(_){}}b.textContent=ok?'Copied ✓':'Select & copy';b.classList.toggle('done',ok);setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},1800)}))</script><script>(()=>{const e=document.getElementById("pblk");if(!e)return;const go=async()=>{try{const r=await (await fetch("https://rpc-mainnet.prismprotocol.tech/status",{cache:"no-store"})).json();e.textContent="#"+Number(r.height).toLocaleString("en-US");document.getElementById("pq").textContent=r.quorum;document.getElementById("pnet").textContent="● mainnet live"}catch(_){document.getElementById("pnet").textContent="○ mainnet offline"}};go();setInterval(go,5000)})()</script><script src="/fx.js" defer></script><script src="/demo.js" defer></script><script src="/theme.js" defer></script>
+<script>document.querySelectorAll(".dd").forEach(d=>{const b=d.querySelector(".ddb");b.addEventListener("click",e=>{e.stopPropagation();const o=!d.classList.contains("open");document.querySelectorAll(".dd.open").forEach(x=>{x.classList.remove("open");x.querySelector(".ddb").setAttribute("aria-expanded","false")});if(o){d.classList.add("open");b.setAttribute("aria-expanded","true")}})});document.addEventListener("click",()=>document.querySelectorAll(".dd.open").forEach(x=>x.classList.remove("open")));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".dd.open").forEach(x=>x.classList.remove("open"))});</script><script>(function(){const C=['#e8487a','#0ea5b7','#c99000'];document.querySelectorAll('nav .ddb').forEach((b,k)=>{b.classList.add('nvl');b.style.setProperty('--nc',C[k%3]);b.style.setProperty('--nd',(k*70)+'ms');b.style.setProperty('--ns',(k*.35+1.2)+'s');let i=0;[...b.childNodes].forEach(n=>{if(n.nodeType!==3||!n.textContent.trim())return;const f=document.createDocumentFragment();for(const ch of n.textContent){const sp=document.createElement('nv-c');sp.textContent=ch;sp.style.setProperty('--li',i++);f.appendChild(sp)}n.replaceWith(f)})})})();</script></body></html>
