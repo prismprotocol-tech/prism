@@ -2,6 +2,19 @@
 
 Dates are in UTC.
 
+## 2026-12-27
+
+### Added
+- `site/draw/`: Verify a draw. Giveaway winners are picked from a PRISM Chain block that did not exist when the draw started; anyone can paste a result and re-check it.
+- `site/apis/`: Image from text, paid in PRISM per result. The page shows the image and checks its ML-DSA-44 signed receipt.
+- `site/intro/`: a new intro screen when the website opens.
+
+### Changed
+- `site/stake/`: live staking activity (every stake, unstake and claim) read from the contract.
+- `site/compute/`: a public receipt for every GPU job, a daily spend limit checked before you sign, and "Pick for me" with fast machines first.
+- `site/chain/bridge/`: the daily bridge limit is now 10,000,000 PRISM each way.
+- Every page uses the dark grid look.
+
 ## 2026-12-25
 
 ### Added

@@ -1,0 +1,253 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRISM Lens</title>
+<meta name="description" content="PRISM Lens: 12 short chapters on PRISM Chain, ML-DSA-44, the AI desk, Lumen, APIs for agents, GPU Compute, PRISM Desktop, wallet safety and staking.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* VOICE everyday learning, calm and clear
+   IDEA a field notebook: twelve numbered chapters in three parts, each page with one drawing and one thing to try
+   PICTURE the chapter map at the top: six stops on one line from "a key" to "staking", each with its own small glyph
+   COLOUR cream ground, ink, blue for ML-DSA-44, orange for ECDSA, mint for valid
+   TYPE Inter Tight display + Inter text + JetBrains Mono labels
+   LAYOUT laptop: chapter list sticky on the left, chapters on the right with text beside its drawing; phone: one column */
+
+:root{--bg:#121417;--ln:#2c3038;--ln2:#3a3f48;--ink:#ffffff;--mut:#9aa1ad;--soft:#d3d6dc;--ice:#7c8cff;--mint:#3ddc97;--vio:#a28bff;--red:#ff5a6e;--org:#ff9f43;--card:#1b1e23}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+body{background-image:linear-gradient(#2d281f 1px,transparent 1px),linear-gradient(90deg,#2d281f 1px,transparent 1px);background-size:40px 40px}
+#porb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+a{color:var(--ice)}.w{max-width:min(1240px,100%);margin:0 auto;padding:0 max(4vw,16px)}
+nav{border-bottom:1px solid var(--ln);position:sticky;top:0;background:rgba(18,20,23,.92);backdrop-filter:blur(8px);z-index:5}
+nav .w{display:flex;align-items:center;gap:14px;height:60px}
+.plogo{display:inline-flex;align-items:center;gap:9px;font:800 15px "Inter Tight",Inter,sans-serif;letter-spacing:.08em;color:var(--ink);text-decoration:none}
+.lsep{color:var(--ln2)}.ttl{font-weight:600}.sp{flex:1}.nl{font-size:14px;font-weight:600;color:var(--soft);text-decoration:none}.nl:hover{color:var(--ice)}
+.k{font:600 12px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--vio);text-transform:uppercase}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:44px;padding:48px 0 30px;align-items:start}
+h1{font:800 clamp(38px,5vw,62px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.035em;margin:14px 0 16px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ff5a6e,#ff9f43,#3ddc97,#7c8cff,#a28bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--soft);max-width:34em;margin:0}
+.ctl{margin-top:24px;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.ctl label{font:600 12px "JetBrains Mono";letter-spacing:.12em;color:var(--mut)}
+textarea{width:100%;margin-top:8px;border:1px solid var(--ln2);border-radius:14px;padding:12px 14px;font:500 15px "JetBrains Mono",monospace;background:#1b1e23;color:var(--ink);resize:vertical;min-height:74px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 18px;font:600 14px Inter;border:1px solid var(--ink);background:var(--ink);color:#1b1e23;cursor:pointer}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--ln2)}.btn:hover{border-color:var(--ice)}.btn:disabled{opacity:.5;cursor:wait}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.bench{background:#f2f3f5;color:#121417;border-radius:26px;padding:24px;min-width:0;box-shadow:0 30px 60px -30px rgba(255,255,255,.45)}
+.bench .t{font:600 12px "JetBrains Mono";letter-spacing:.16em;color:#5b5d62}
+.bench h3{font:800 24px "Inter Tight";letter-spacing:-.02em;margin:6px 0 4px}
+.bench p{margin:0;font-size:13px;color:#484a4e}
+.scale{margin-top:16px;display:grid;gap:14px}
+.sr .lb{display:flex;justify-content:space-between;gap:10px;font:600 12px "JetBrains Mono";color:#323437}
+.sr .lb b{font-weight:600}.sr .lb .e{color:#f0a35e}.sr .lb .m{color:#1a2058}
+.cells{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+.cells i{width:7px;height:7px;border-radius:1.5px;display:block}
+.cells.e i{background:var(--org)}.cells.m i{background:#5b6cff}
+.leg{margin-top:14px;font:500 12px "JetBrains Mono";color:#5b5d62}
+.sec{padding:30px 0}.sec h2{font:800 clamp(28px,3.4vw,40px)/1.08 "Inter Tight";letter-spacing:-.03em;margin:0 0 8px}
+.sub{color:var(--soft);margin:0 0 20px;max-width:46em}
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.lane{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:20px;min-width:0}
+.lane.m{border-top:4px solid var(--ice)}.lane.e{border-top:4px solid var(--org)}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lh h3{font:800 22px "Inter Tight";margin:0;letter-spacing:-.02em}.tag{font:600 11px "JetBrains Mono";letter-spacing:.12em;padding:5px 10px;border-radius:999px}
+.tag.q{background:rgba(61,220,151,.12);color:var(--mint)}.tag.x{background:rgba(255,90,110,.1);color:var(--red)}
+.kv{margin-top:14px;display:grid;gap:10px}
+.kv div{min-width:0}.kv span{display:flex;justify-content:space-between;font:600 11px "JetBrains Mono";letter-spacing:.1em;color:var(--mut)}
+.hex{font:500 12px/1.45 "JetBrains Mono";color:var(--soft);background:#252119;border-radius:10px;padding:8px 10px;margin-top:4px;max-height:84px;overflow:auto;word-break:break-all}
+.res{margin-top:14px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#252119;font-weight:600}
+.res .d{width:12px;height:12px;border-radius:50%;background:#414141;flex:none}
+.res.ok{background:rgba(61,220,151,.1);color:var(--mint)}.res.ok .d{background:var(--mint)}
+.res.bad{background:rgba(255,90,110,.08);color:var(--red)}.res.bad .d{background:var(--red)}
+.res small{margin-left:auto;font:500 12px "JetBrains Mono";color:var(--mut)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--ln);border-radius:18px}
+table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--ln);font-size:15px}
+th{font:600 12px "JetBrains Mono";letter-spacing:.1em;color:var(--mut)}td.n{font:600 14px "JetBrains Mono";text-align:right}th.n{text-align:right}
+tr:last-child td{border-bottom:0}.cm{color:var(--ice)}.ce{color:var(--org)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:22px;min-width:0}.card h3{font:800 22px "Inter Tight";margin:0 0 8px;letter-spacing:-.02em}.card p{margin:0 0 10px;color:var(--soft)}
+.bars{display:grid;gap:12px;margin-top:6px}.bar span{display:flex;justify-content:space-between;font:600 12px "JetBrains Mono";color:var(--mut)}
+.bar .tr{height:12px;background:#2a261c;border-radius:6px;margin-top:5px;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:6px;width:0;transition:width .6s}
+main .lane.m{background:linear-gradient(180deg,#0b0e25,#1b1e23 60%)!important;border-top:4px solid var(--ice)!important}main .lane.e{background:linear-gradient(180deg,#281b0f,#1b1e23 60%)!important;border-top:4px solid var(--org)!important}
+footer{border-top:1px solid var(--ln);padding:22px 0;color:var(--mut);font-size:13px;margin-top:20px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:24px;padding-top:32px}.hero>div:first-child{display:contents}.hero .intro{order:-2}.bench{order:-1}.ctl{order:0}.lanes,.two{grid-template-columns:1fr}}
+@media(max-width:560px){.nl{display:none}}
+
+.map3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 6px}.pc{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:20px;min-width:0;transition:.2s}.pc:hover{border-color:var(--ice);transform:translateY(-3px)}.pc b{display:block;font:800 24px "Inter Tight";letter-spacing:-.02em;margin:6px 0 4px}.pc small{display:block;color:var(--mut);font-size:14px}
+.toc h6{font:600 11px "JetBrains Mono";letter-spacing:.14em;color:var(--mut);margin:14px 12px 4px}.toc h6:first-child{margin-top:0}
+.part{padding:30px 0 6px;border-top:2px solid var(--ink)}.part:first-child{border-top:0;padding-top:0}.part h3{font:800 clamp(26px,3vw,34px)/1.1 "Inter Tight";letter-spacing:-.03em;margin:8px 0 0}
+.part+.ch{border-top:0}
+.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:28px 0 6px;position:relative}
+.map:before{content:"";position:absolute;left:4%;right:4%;top:34px;height:3px;background:linear-gradient(90deg,#ff5a6e,#ff9f43,#3ddc97,#7c8cff,#a28bff);border-radius:3px;z-index:0}
+.stop{position:relative;z-index:1;text-align:center;text-decoration:none;color:var(--ink);min-width:0}
+.stop .g{width:68px;height:68px;margin:0 auto;border-radius:50%;background:var(--card);border:1.5px solid var(--ln2);display:grid;place-items:center;font:800 20px "Inter Tight";transition:.2s}
+.stop:hover .g{border-color:var(--ice);transform:translateY(-3px)}
+.stop b{display:block;margin-top:8px;font:600 14px Inter}.stop small{display:block;font:500 11px "JetBrains Mono";color:var(--mut);letter-spacing:.08em}
+.book{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:26px 0}
+.toc{position:sticky;top:84px;align-self:start;display:grid;gap:4px}
+.toc a{display:block;padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--soft);font-size:14px;font-weight:500}
+.toc a:hover{background:rgba(124,140,255,.07);color:var(--ice)}.toc a i{font:600 11px "JetBrains Mono";font-style:normal;color:var(--mut);margin-right:8px}
+.ch{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:30px;padding:34px 0;border-top:1px solid var(--ln);scroll-margin-top:70px}
+.ch:first-child{border-top:0;padding-top:0}
+.ch .n{font:600 12px "JetBrains Mono";letter-spacing:.16em;color:var(--vio)}
+.ch h2{font:800 clamp(28px,3.2vw,38px)/1.08 "Inter Tight";letter-spacing:-.03em;margin:8px 0 12px}
+.ch p{margin:0 0 12px;color:var(--soft)}.ch ul{margin:0 0 12px;padding-left:20px;color:var(--soft)}.ch li{margin:4px 0}
+.fig{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:18px;min-width:0;align-self:start}
+.fig svg{width:100%;height:auto;display:block}
+.fig .cap{font:500 12px "JetBrains Mono";color:var(--mut);margin-top:10px}
+.try{margin-top:14px;border-top:1px dashed var(--ln2);padding-top:14px}
+.try .lbl{font:600 11px "JetBrains Mono";letter-spacing:.14em;color:var(--ice)}
+.out{font:500 13px/1.5 "JetBrains Mono";background:#252119;border-radius:10px;padding:10px 12px;margin-top:8px;word-break:break-all;color:var(--soft);min-height:42px}
+.out .ok{color:var(--mint);font-weight:600}.out .bad{color:var(--red);font-weight:600}
+.btn.s{padding:8px 14px;font-size:13px}
+.next{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+@media(max-width:980px){.book{grid-template-columns:1fr}.toc{display:none}.ch{grid-template-columns:1fr}}
+@media(max-width:700px){.map3{grid-template-columns:1fr}.map{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.map:before{display:none}}
+</style><style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="plogo" href="/home/" title="Back to PRISM" data-nv="1"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><linearGradient id="gsg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#gsg)" stroke-width="1.4"/></svg>PRISM</a><span class="lsep">/</span><span class="ttl">Lens</span><span class="sp"></span><a class="nl" href="/playground/">Playground</a><a class="nl" href="/verify/">Check the chain</a></div></nav>
+
+<svg width="0" height="0" style="position:absolute"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffffff"/></marker></defs></svg>
+<main class="w">
+<section style="padding:44px 0 10px">
+<div class="k">PRISM Lens · 12 short chapters · live demos</div>
+<h1>Everything PRISM does,<br><em>explained simply.</em></h1>
+<p class="lead">From quantum-resistant signatures to AI models, agents, GPUs and staking. Each chapter has one drawing and a link to try it, and the demos run in your browser.</p>
+<div class="map3">
+<a class="pc" href="#keys"><span class="k">PART 1</span><b>The chain</b><small>Keys · Quantum · ML-DSA-44 · Blocks · Bridge</small></a>
+<a class="pc" href="#aidesk"><span class="k">PART 2</span><b>AI on PRISM</b><small>AI desk · Models · Lumen · APIs · GPU Compute · Desktop</small></a>
+<a class="pc" href="#wallet"><span class="k">PART 3</span><b>Your wallet</b><small>Safety · Vault · Lab · Staking</small></a>
+</div>
+</section>
+
+<div class="book">
+<aside class="toc"><h6>THE CHAIN</h6><a href="#keys"><i>01</i>Keys and signatures</a><a href="#quantum"><i>02</i>Quantum computers</a><a href="#mldsa"><i>03</i>How ML-DSA-44 works</a><a href="#blocks"><i>04</i>Blocks and finality</a><a href="#bridge"><i>05</i>The bridge</a><h6>AI ON PRISM</h6><a href="#aidesk"><i>06</i>AI desk and Models</a><a href="#lumen"><i>07</i>Lumen</a><a href="#apis"><i>08</i>APIs for agents</a><a href="#compute"><i>09</i>GPU Compute</a><a href="#desktop"><i>10</i>PRISM Desktop</a><h6>YOUR WALLET</h6><a href="#wallet"><i>11</i>Wallet and safety</a><a href="#staking"><i>12</i>Staking</a><a href="/playground/" style="color:var(--ice)"><i>→</i>Open the playground</a></aside>
+<div>
+
+<div class="part"><div class="k">PART 1 · THE CHAIN</div><h3>How PRISM Chain keeps your signature safe</h3></div>
+<section class="ch" id="keys"><div>
+<div class="n">CHAPTER 01</div><h2>Keys and signatures</h2>
+<p>A wallet is a pair of keys. The <b>private key</b> stays with you. The <b>public key</b> can be shown to anyone, and your address comes from it.</p>
+<p>When you send a transaction, your wallet signs it with the private key. Anyone can then use your public key to check two things: that the signature was made by your key, and that not one bit of the transaction changed after you signed.</p>
+<p>Nobody needs your private key to check a signature. That is why the private key must never leave your device.</p>
+</div>
+<div class="fig">
+<svg viewBox="0 0 420 210" role="img" aria-label="Private key signs a message, public key checks it">
+<rect x="10" y="20" width="120" height="58" rx="12" fill="#ffffff"/><text x="70" y="45" fill="#121417" font-family="JetBrains Mono" font-size="11" text-anchor="middle">PRIVATE KEY</text><text x="70" y="63" fill="#5b5d62" font-family="Inter" font-size="11" text-anchor="middle">stays with you</text>
+<rect x="150" y="20" width="120" height="58" rx="12" fill="#1b1e23" stroke="#3a3f48"/><text x="210" y="45" fill="#ffffff" font-family="JetBrains Mono" font-size="11" text-anchor="middle">MESSAGE</text><text x="210" y="63" fill="#9aa1ad" font-family="Inter" font-size="11" text-anchor="middle">"send 5 PRISM"</text>
+<path d="M130 49h18" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="290" y="20" width="120" height="58" rx="12" fill="#0b0e25" stroke="#7c8cff"/><text x="350" y="45" fill="#7c8cff" font-family="JetBrains Mono" font-size="11" text-anchor="middle">SIGNATURE</text><text x="350" y="63" fill="#9aa1ad" font-family="Inter" font-size="11" text-anchor="middle">made from both</text>
+<path d="M270 49h18" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M350 78v40" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="150" y="128" width="120" height="58" rx="12" fill="#1b1e23" stroke="#3a3f48"/><text x="210" y="153" fill="#ffffff" font-family="JetBrains Mono" font-size="11" text-anchor="middle">PUBLIC KEY</text><text x="210" y="171" fill="#9aa1ad" font-family="Inter" font-size="11" text-anchor="middle">anyone can see it</text>
+<rect x="290" y="128" width="120" height="58" rx="12" fill="#17251f" stroke="#3ddc97"/><text x="350" y="153" fill="#3ddc97" font-family="JetBrains Mono" font-size="11" text-anchor="middle">CHECK ✓</text><text x="350" y="171" fill="#9aa1ad" font-family="Inter" font-size="11" text-anchor="middle">valid or not</text>
+<path d="M270 157h18" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffffff"/></marker></defs>
+</svg>
+<div class="try"><div class="lbl">TRY IT · ML-DSA-44 IN THIS TAB</div>
+<div class="row" style="margin-top:8px"><button class="btn s" id="k1">Sign "send 5 PRISM"</button><button class="btn o s" id="k2">Change it to "send 50 PRISM"</button></div>
+<div class="out" id="ko">Press the first button to make a key and sign.</div></div>
+</div></section>
+<section class="ch" id="quantum"><div>
+<div class="n">CHAPTER 02</div><h2>What a quantum computer changes</h2>
+<p>Most chains sign with <b>ECDSA</b>. It is safe because working out a private key from a public key is far too hard for normal computers.</p>
+<p>A large enough quantum computer could run <b>Shor's algorithm</b>, which solves exactly that problem. Then anyone who can see your public key could work out your private key and sign as you.</p>
+<ul><li>On most chains, your public key becomes visible on chain once you send a transaction from that address.</li><li>Funds already sitting at those addresses would be exposed the day such a machine exists.</li><li>Nobody knows exactly when that will be. Moving early is easier than moving in a hurry.</li></ul>
+</div>
+<div class="fig">
+<svg viewBox="0 0 420 200" role="img" aria-label="ECDSA lock breaks under a quantum computer, ML-DSA-44 lock holds">
+<g transform="translate(40,20)"><rect x="0" y="50" width="130" height="100" rx="16" fill="#281b0f" stroke="#ff9f43" stroke-width="2"/><path d="M30 50V30a35 35 0 0 1 70 0v20" fill="none" stroke="#ff9f43" stroke-width="8"/><path d="M50 70l14 24-10 6 18 30" fill="none" stroke="#ff5a6e" stroke-width="4" stroke-linecap="round"/><text x="65" y="172" font-family="JetBrains Mono" font-size="12" fill="#ff9f43" text-anchor="middle">ECDSA</text><text x="65" y="188" font-family="Inter" font-size="11" fill="#ff5a6e" text-anchor="middle">broken by Shor</text></g>
+<g transform="translate(250,20)"><rect x="0" y="50" width="130" height="100" rx="16" fill="#0b0e25" stroke="#7c8cff" stroke-width="2"/><path d="M30 50V30a35 35 0 0 1 70 0v20" fill="none" stroke="#7c8cff" stroke-width="8"/><circle cx="65" cy="95" r="12" fill="#7c8cff"/><rect x="60" y="100" width="10" height="24" rx="3" fill="#7c8cff"/><text x="65" y="172" font-family="JetBrains Mono" font-size="12" fill="#7c8cff" text-anchor="middle">ML-DSA-44</text><text x="65" y="188" font-family="Inter" font-size="11" fill="#3ddc97" text-anchor="middle">no known quantum attack</text></g>
+</svg>
+<div class="cap">Grover's algorithm also exists, but it only speeds up guessing. It does not break either lock.</div>
+</div></section>
+<section class="ch" id="mldsa"><div>
+<div class="n">CHAPTER 03</div><h2>How ML-DSA-44 works</h2>
+<p>ML-DSA-44 is built on <b>lattices</b>: huge grids of points in hundreds of dimensions. The private key is a set of short, secret vectors. The public key hides them inside a noisy equation. Finding those short vectors again is a problem that no known algorithm, quantum or normal, can solve in practice.</p>
+<p>When it signs, it mixes in fresh randomness and checks its own result. If the signature could reveal anything about the key, it throws it away and tries again. Because of that, the same message gives a different signature every time, and every one is valid.</p>
+<p>NIST published it in August 2024 as <b>FIPS 204</b>. ML-DSA-44 is the smallest setting, with a 1,312 byte public key and a 2,420 byte signature.</p>
+</div>
+<div class="fig">
+<svg viewBox="0 0 420 190" role="img" aria-label="A lattice of points with a short secret vector">
+<g id="lat"></g>
+<path d="M210 95l38-19" stroke="#7c8cff" stroke-width="4" stroke-linecap="round"/><circle cx="210" cy="95" r="6" fill="#ffffff"/><circle cx="248" cy="76" r="6" fill="#7c8cff"/>
+<text x="258" y="70" font-family="JetBrains Mono" font-size="11" fill="#7c8cff">short secret vector</text>
+</svg>
+<div class="try"><div class="lbl">TRY IT · SIGN THE SAME MESSAGE TWICE</div>
+<div class="row" style="margin-top:8px"><button class="btn s" id="m1">Sign "gm" twice</button></div>
+<div class="out" id="mo">Press the button. You will see two different signatures for one message.</div></div>
+</div></section>
+<section class="ch" id="blocks"><div>
+<div class="n">CHAPTER 04</div><h2>Blocks and finality on PRISM Chain</h2>
+<p>PRISM Chain makes a new block about every 5 seconds. Four validators run the chain: Amsterdam, London, Chicago and Singapore, all run by the PRISM team today.</p>
+<p>A block is final once <b>3 of the 4</b> validators have signed it with ML-DSA-44. One validator alone cannot write a block, and one validator going offline does not stop the chain.</p>
+<p>You don't have to trust this page. Your browser can download a block and check every signature itself.</p>
+<div class="next"><a class="btn" href="/verify/">Check a block yourself</a><a class="btn o" href="/live/">Watch blocks live</a></div>
+</div>
+<div class="fig">
+<svg viewBox="0 0 420 200" role="img" aria-label="A block signed by 3 of 4 validators">
+<rect x="140" y="62" width="140" height="76" rx="14" fill="#f2f3f5"/><text x="210" y="96" fill="#121417" font-family="Inter Tight" font-weight="800" font-size="18" text-anchor="middle">BLOCK</text><text x="210" y="116" fill="#5b5d62" font-family="JetBrains Mono" font-size="11" text-anchor="middle">about every 5 s</text>
+<g font-family="JetBrains Mono" font-size="10" text-anchor="middle">
+<circle cx="60" cy="50" r="26" fill="#17251f" stroke="#3ddc97" stroke-width="2"/><text x="60" y="54" fill="#3ddc97">AMS ✓</text><path d="M86 58l52 18" stroke="#3ddc97" stroke-width="2"/>
+<circle cx="360" cy="50" r="26" fill="#17251f" stroke="#3ddc97" stroke-width="2"/><text x="360" y="54" fill="#3ddc97">LON ✓</text><path d="M334 58l-52 18" stroke="#3ddc97" stroke-width="2"/>
+<circle cx="60" cy="150" r="26" fill="#17251f" stroke="#3ddc97" stroke-width="2"/><text x="60" y="154" fill="#3ddc97">CHI ✓</text><path d="M86 142l52-18" stroke="#3ddc97" stroke-width="2"/>
+<circle cx="360" cy="150" r="26" fill="#1b1e23" stroke="#3a3f48" stroke-width="2" stroke-dasharray="4 4"/><text x="360" y="154" fill="#9aa1ad">SGP</text>
+</g>
+<text x="210" y="186" fill="#ffffff" font-family="JetBrains Mono" font-size="12" text-anchor="middle">3 of 4 signed · final</text>
+</svg>
+</div></section>
+<section class="ch" id="bridge"><div>
+<div class="n">CHAPTER 05</div><h2>The bridge</h2>
+<p>PRISM lives on two chains. The token is on Robinhood Chain, and PRISM Chain has its own native PRISM. The bridge moves it between them <b>1:1</b>.</p>
+<ul><li>Going in: PRISM is held by the bridge contract on Robinhood Chain, and the same amount appears on PRISM Chain.</li><li>Going out: the validators sign the exit with ML-DSA-44, and the bridge needs <b>3 of 4</b> signatures before it releases anything.</li><li>A small daily limit keeps the amount that can move in one day low.</li></ul>
+<div class="next"><a class="btn o" href="/bridge/">Open the bridge</a></div>
+</div>
+<div class="fig">
+<svg viewBox="0 0 420 170" role="img" aria-label="PRISM moving 1:1 between Robinhood Chain and PRISM Chain">
+<rect x="10" y="40" width="150" height="90" rx="16" fill="#1b1e23" stroke="#3a3f48"/><text x="85" y="78" font-family="Inter Tight" font-weight="800" font-size="15" fill="#ffffff" text-anchor="middle">Robinhood Chain</text><text x="85" y="100" font-family="JetBrains Mono" font-size="11" fill="#9aa1ad" text-anchor="middle">PRISM token</text>
+<rect x="260" y="40" width="150" height="90" rx="16" fill="#f2f3f5"/><text x="335" y="78" font-family="Inter Tight" font-weight="800" font-size="15" fill="#121417" text-anchor="middle">PRISM Chain</text><text x="335" y="100" font-family="JetBrains Mono" font-size="11" fill="#5b5d62" text-anchor="middle">native PRISM</text>
+<path d="M165 68h88" stroke="#7c8cff" stroke-width="3" marker-end="url(#ab)"/><text x="210" y="60" font-family="JetBrains Mono" font-size="11" fill="#7c8cff" text-anchor="middle">1:1 in</text>
+<path d="M255 104h-88" stroke="#3ddc97" stroke-width="3" marker-end="url(#ag)"/><text x="210" y="124" font-family="JetBrains Mono" font-size="11" fill="#3ddc97" text-anchor="middle">out · 3 of 4 sign</text>
+<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#7c8cff"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3ddc97"/></marker></defs>
+</svg>
+</div></section>
+<div class="part"><div class="k">PART 2 · AI ON PRISM</div><h3>Models, agents and machines</h3></div>
+<section class="ch" id="aidesk"><div><div class="n">CHAPTER 06</div><h2>AI desk and Models</h2><p>The <b>AI desk</b> lets you ask many AI models from one page and see how long each one takes to answer. PRISM does not store your chat.</p><p>The <b>Models</b> page lists every model with its price, context size and features, and the trust page shows where each piece of your data goes and what PRISM never keeps.</p><div class="next"><a class="btn" href="/ai/">Open the AI desk</a><a class="btn o" href="/models/">See every model</a></div></div><div class="fig"><svg viewBox="0 0 420 130" role="img"><rect x="10" y="25" width="123" height="80" rx="14" fill="#1b1e23" stroke="#3a3f48" stroke-width="1.5"/><text x="71" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#ffffff" text-anchor="middle">You ask</text><text x="71" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">one question</text><path d="M135 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="149" y="25" width="123" height="80" rx="14" fill="#f2f3f5" stroke="#f2f3f5" stroke-width="1.5"/><text x="210" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#121417" text-anchor="middle">AI desk</text><text x="210" y="80" font-family="JetBrains Mono" font-size="10" fill="#5b5d62" text-anchor="middle">many models</text><path d="M273 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="287" y="25" width="123" height="80" rx="14" fill="#0b0e25" stroke="#7c8cff" stroke-width="1.5"/><text x="349" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#7c8cff" text-anchor="middle">Answers</text><text x="349" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">with timings</text></svg><div class="cap">Pick a model, or compare several on one page.</div></div></section>
+<section class="ch" id="lumen"><div><div class="n">CHAPTER 07</div><h2>Lumen: a model stored on chain</h2><p><b>Lumen</b> is a tiny language model trained by PRISM, with 293,744 weights. Every piece of it is stored on PRISM Chain and signed with ML-DSA-44.</p><p>Your browser reads the pieces from the chain, checks them, and runs the model itself. No server answers for it, so what you talk to is exactly what is on chain.</p><div class="next"><a class="btn" href="/mind/">Talk to Lumen</a></div></div><div class="fig"><svg viewBox="0 0 420 130" role="img"><rect x="10" y="25" width="123" height="80" rx="14" fill="#f2f3f5" stroke="#f2f3f5" stroke-width="1.5"/><text x="71" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#121417" text-anchor="middle">PRISM Chain</text><text x="71" y="80" font-family="JetBrains Mono" font-size="10" fill="#5b5d62" text-anchor="middle">model pieces</text><path d="M135 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="149" y="25" width="123" height="80" rx="14" fill="#0b0e25" stroke="#7c8cff" stroke-width="1.5"/><text x="210" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#7c8cff" text-anchor="middle">Your browser</text><text x="210" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">checks + runs</text><path d="M273 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="287" y="25" width="123" height="80" rx="14" fill="#17251f" stroke="#3ddc97" stroke-width="1.5"/><text x="349" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#3ddc97" text-anchor="middle">Lumen answers</text><text x="349" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">no server</text></svg></div></section>
+<section class="ch" id="apis"><div><div class="n">CHAPTER 08</div><h2>APIs for AI agents</h2><p>AI agents can pay for what they use, call by call. An agent tops up PRISM once, signs every call with ML-DSA-44, and gets a signed receipt for every answer.</p><p>Receipts are rolled up on PRISM Chain, so every paid call can be checked later. Builders also get a developer API in the OpenAI and Anthropic request formats, with a free daily allowance, and an MCP server with read-only chain tools.</p><div class="next"><a class="btn" href="/apis/">See the APIs</a><a class="btn o" href="/docs/">Read the docs</a></div></div><div class="fig"><svg viewBox="0 0 420 130" role="img"><rect x="10" y="25" width="123" height="80" rx="14" fill="#1b1e23" stroke="#3a3f48" stroke-width="1.5"/><text x="71" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#ffffff" text-anchor="middle">Agent</text><text x="71" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">signs a call</text><path d="M135 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="149" y="25" width="123" height="80" rx="14" fill="#f2f3f5" stroke="#f2f3f5" stroke-width="1.5"/><text x="210" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#121417" text-anchor="middle">PRISM API</text><text x="210" y="80" font-family="JetBrains Mono" font-size="10" fill="#5b5d62" text-anchor="middle">answers</text><path d="M273 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="287" y="25" width="123" height="80" rx="14" fill="#0b0e25" stroke="#7c8cff" stroke-width="1.5"/><text x="349" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#7c8cff" text-anchor="middle">Receipt</text><text x="349" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">on PRISM Chain</text></svg><div class="cap">Every call signed, every answer with a receipt.</div></div></section>
+<section class="ch" id="compute"><div><div class="n">CHAPTER 09</div><h2>GPU Compute</h2><p>Rent a GPU by the minute with <b>PRISM Compute Credit</b> at a fixed price: 100 credits = 1 USD.</p><p>Your credits wait in an escrow contract on Robinhood Chain while the machine runs. When you stop, every unused minute comes back to your wallet.</p><div class="next"><a class="btn" href="/compute/">Rent a GPU</a></div></div><div class="fig"><svg viewBox="0 0 420 130" role="img"><rect x="10" y="25" width="88" height="80" rx="14" fill="#1b1e23" stroke="#3a3f48" stroke-width="1.5"/><text x="54" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#ffffff" text-anchor="middle">Credits</text><text x="54" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">100 = 1 USD</text><path d="M100 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="114" y="25" width="88" height="80" rx="14" fill="#f2f3f5" stroke="#f2f3f5" stroke-width="1.5"/><text x="158" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#121417" text-anchor="middle">Escrow</text><text x="158" y="80" font-family="JetBrains Mono" font-size="10" fill="#5b5d62" text-anchor="middle">holds them</text><path d="M204 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="218" y="25" width="88" height="80" rx="14" fill="#0b0e25" stroke="#7c8cff" stroke-width="1.5"/><text x="262" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#7c8cff" text-anchor="middle">GPU runs</text><text x="262" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">by the minute</text><path d="M308 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="322" y="25" width="88" height="80" rx="14" fill="#17251f" stroke="#3ddc97" stroke-width="1.5"/><text x="366" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#3ddc97" text-anchor="middle">Refund</text><text x="366" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">unused minutes</text></svg></div></section>
+<section class="ch" id="desktop"><div><div class="n">CHAPTER 10</div><h2>PRISM Desktop</h2><p>A Linux desktop with a browser, terminal and files that your AI agent drives through one MCP link. You can watch it live and take over any time.</p><p>Files and browser logins stay for your next session. It is paid by the minute with PRISM Compute Credit through the same escrow contract, and unused minutes come back to your wallet.</p><div class="next"><a class="btn" href="/desk/">Open PRISM Desktop</a></div></div><div class="fig"><svg viewBox="0 0 420 130" role="img"><rect x="10" y="25" width="123" height="80" rx="14" fill="#1b1e23" stroke="#3a3f48" stroke-width="1.5"/><text x="71" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#ffffff" text-anchor="middle">Your agent</text><text x="71" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">one MCP link</text><path d="M135 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="149" y="25" width="123" height="80" rx="14" fill="#f2f3f5" stroke="#f2f3f5" stroke-width="1.5"/><text x="210" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#121417" text-anchor="middle">Desktop</text><text x="210" y="80" font-family="JetBrains Mono" font-size="10" fill="#5b5d62" text-anchor="middle">browser + terminal</text><path d="M273 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="287" y="25" width="123" height="80" rx="14" fill="#0b0e25" stroke="#7c8cff" stroke-width="1.5"/><text x="349" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#7c8cff" text-anchor="middle">You</text><text x="349" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">watch or take over</text></svg></div></section>
+<div class="part"><div class="k">PART 3 · YOUR WALLET</div><h3>Safe sends, safe approvals, and earning</h3></div>
+<section class="ch" id="wallet"><div><div class="n">CHAPTER 11</div><h2>Wallet and safety</h2><p>Before you sign anything, the PRISM wallet runs it on Robinhood Chain first and shows the result, the fee and the exact address. It warns you when an address only looks like one you used before.</p><ul><li>Swaps show every route side by side, and approvals are for the exact amount, never unlimited.</li><li>A vault adds a second key: funds leave only when your vault key also signs that exact action with ML-DSA-44.</li><li>The Lab shows how scams work with made-up data, so you can see the risk before it is real.</li></ul><div class="next"><a class="btn" href="/app/">Open the wallet</a><a class="btn o" href="/lab/">Visit the Lab</a></div></div><div class="fig"><svg viewBox="0 0 420 130" role="img"><rect x="10" y="25" width="123" height="80" rx="14" fill="#1b1e23" stroke="#3a3f48" stroke-width="1.5"/><text x="71" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#ffffff" text-anchor="middle">Your send</text><text x="71" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">not signed yet</text><path d="M135 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="149" y="25" width="123" height="80" rx="14" fill="#f2f3f5" stroke="#f2f3f5" stroke-width="1.5"/><text x="210" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#121417" text-anchor="middle">Simulate</text><text x="210" y="80" font-family="JetBrains Mono" font-size="10" fill="#5b5d62" text-anchor="middle">result + fee</text><path d="M273 65h11" stroke="#ffffff" stroke-width="2" marker-end="url(#ar)"/><rect x="287" y="25" width="123" height="80" rx="14" fill="#17251f" stroke="#3ddc97" stroke-width="1.5"/><text x="349" y="60" font-family="Inter Tight" font-weight="800" font-size="14" fill="#3ddc97" text-anchor="middle">You sign</text><text x="349" y="80" font-family="JetBrains Mono" font-size="10" fill="#9aa1ad" text-anchor="middle">only if it looks right</text></svg><div class="cap">Simulated first, signed second.</div></div></section>
+<section class="ch" id="staking"><div>
+<div class="n">CHAPTER 12</div><h2>Staking</h2>
+<p>Stake PRISM in the staking contract and receive tokenized NVDA, streamed every second a round runs. The PRISM team adds tokenized NVDA to the contract in rounds.</p>
+<ul><li>Your share is your stake out of 100,000,000 PRISM. If more than that is staked, each round is split by stake.</li><li>No lock period. Unstake and claim any time.</li><li>The contract can never move your staked PRISM or the NVDA you have earned.</li></ul>
+<div class="next"><a class="btn" href="/stake/">Go to staking</a></div>
+</div>
+<div class="fig">
+<svg viewBox="0 0 420 170" role="img" aria-label="Staked PRISM earns NVDA every second">
+<rect x="20" y="45" width="130" height="80" rx="16" fill="#0b0e25" stroke="#7c8cff"/><text x="85" y="82" font-family="Inter Tight" font-weight="800" font-size="16" fill="#7c8cff" text-anchor="middle">PRISM</text><text x="85" y="102" font-family="JetBrains Mono" font-size="11" fill="#9aa1ad" text-anchor="middle">you stake</text>
+<rect x="270" y="45" width="130" height="80" rx="16" fill="#17251f" stroke="#3ddc97"/><text x="335" y="82" font-family="Inter Tight" font-weight="800" font-size="16" fill="#3ddc97" text-anchor="middle">NVDA</text><text x="335" y="102" font-family="JetBrains Mono" font-size="11" fill="#9aa1ad" text-anchor="middle">every second</text>
+<g id="drip"></g>
+<text x="210" y="150" font-family="JetBrains Mono" font-size="12" fill="#ffffff" text-anchor="middle">earned: <tspan id="earn">0.000000</tspan> (example)</text>
+</svg>
+</div></section>
+<section class="ch" style="grid-template-columns:1fr"><div>
+<div class="n">NEXT</div><h2>Now try it for real.</h2>
+<p>The playground puts ML-DSA-44 and ECDSA side by side: key sizes, signature sizes, speed, and what happens when you change one bit.</p>
+<div class="next"><a class="btn" href="/playground/">Open the playground</a><a class="btn o" href="/verify/">Check the chain</a></div>
+</div></section>
+
+</div></div>
+</main>
+<footer><div class="w">PRISM Lens · 12 chapters · demos run in this tab · <a href="/playground/">Playground</a> · <a href="/home/">prismprotocol.tech</a></div></footer>
+<script src="/vault/pq.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);const te=new TextEncoder();const hx=u=>Array.from(u,b=>b.toString(16).padStart(2,'0')).join('');
+const D=window.PQ.ml_dsa44;let K,S;const short=u=>hx(u.slice(0,24))+'… ('+u.length.toLocaleString('en-US')+' bytes)';
+$('#k1').onclick=()=>{K=D.keygen();const m=te.encode('send 5 PRISM');S=D.sign(m,K.secretKey);$('#ko').innerHTML='Signed "send 5 PRISM".<br>Signature: '+short(S)+'<br>Check with the public key: <span class="ok">valid ✓</span>'};
+$('#k2').onclick=()=>{if(!S){$('#k1').click()}const ok=D.verify(S,te.encode('send 50 PRISM'),K.publicKey);$('#ko').innerHTML='Same signature, message changed to "send 50 PRISM".<br>Check with the public key: '+(ok?'<span class="ok">valid</span>':'<span class="bad">rejected ✗</span>')+'<br>One changed character is enough to break it.'};
+$('#m1').onclick=()=>{const k=D.keygen(),m=te.encode('gm');const a=D.sign(m,k.secretKey),b=D.sign(m,k.secretKey);$('#mo').innerHTML='First: '+short(a)+'<br>Second: '+short(b)+'<br>Different: '+(hx(a)!==hx(b)?'<span class="ok">yes</span>':'no')+' · both valid: '+(D.verify(a,m,k.publicKey)&&D.verify(b,m,k.publicKey)?'<span class="ok">yes ✓</span>':'<span class="bad">no</span>')};
+(function(){let s='';for(let x=-4;x<=5;x++)for(let y=-3;y<=3;y++){const px=210+x*44+y*16,py=95+y*26-x*6;if(px>8&&px<412&&py>8&&py<182)s+='<circle cx="'+px+'" cy="'+py+'" r="3" fill="#46423a"/>'}document.getElementById('lat').innerHTML=s})();
+(function(){const g=document.getElementById('drip');let s='';for(let i=0;i<5;i++)s+='<circle r="5" fill="#3ddc97"><animate attributeName="cx" from="155" to="265" dur="2.5s" begin="'+(i*.5)+'s" repeatCount="indefinite"/><animate attributeName="cy" values="85;80;85" dur="2.5s" begin="'+(i*.5)+'s" repeatCount="indefinite"/></circle>';g.innerHTML=s;let e=0;setInterval(()=>{e+=0.000017;document.getElementById('earn').textContent=e.toFixed(6)},1000)})();
+</script>
+<script src="/theme.js" defer></script>
+</body></html>

@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Playground · PRISM</title>
+<meta name="description" content="Make an ML-DSA-44 key, sign a message and verify it in your browser, side by side with ECDSA. Nothing leaves this tab.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* VOICE work-grade, calm and exact
+   IDEA a signing bench: one message, two locks, weighed and tested side by side
+   PICTURE a dark bench card where each key and signature is drawn to true byte scale, ECDSA beside ML-DSA-44
+   COLOUR cream ground, ink, blue for ML-DSA-44, orange for ECDSA, mint valid, red broken
+   TYPE Inter Tight display + Inter text + JetBrains Mono data
+   LAYOUT laptop: title and message left, bench right; lanes full width below; phone: title, bench, controls */
+:root{--bg:#121417;--ln:#2c3038;--ln2:#3a3f48;--ink:#ffffff;--mut:#9aa1ad;--soft:#d3d6dc;--ice:#7c8cff;--mint:#3ddc97;--vio:#a28bff;--red:#ff5a6e;--org:#ff9f43;--card:#1b1e23}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+body{background-image:linear-gradient(#2d281f 1px,transparent 1px),linear-gradient(90deg,#2d281f 1px,transparent 1px);background-size:40px 40px}
+#porb{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+a{color:var(--ice)}.w{max-width:min(1240px,100%);margin:0 auto;padding:0 max(4vw,16px)}
+nav{border-bottom:1px solid var(--ln);position:sticky;top:0;background:rgba(18,20,23,.92);backdrop-filter:blur(8px);z-index:5}
+nav .w{display:flex;align-items:center;gap:14px;height:60px}
+.plogo{display:inline-flex;align-items:center;gap:9px;font:800 15px "Inter Tight",Inter,sans-serif;letter-spacing:.08em;color:var(--ink);text-decoration:none}
+.lsep{color:var(--ln2)}.ttl{font-weight:600}.sp{flex:1}.nl{font-size:14px;font-weight:600;color:var(--soft);text-decoration:none}.nl:hover{color:var(--ice)}
+.k{font:600 12px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--vio);text-transform:uppercase}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:44px;padding:48px 0 30px;align-items:start}
+h1{font:800 clamp(38px,5vw,62px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.035em;margin:14px 0 16px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ff5a6e,#ff9f43,#3ddc97,#7c8cff,#a28bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--soft);max-width:34em;margin:0}
+.ctl{margin-top:24px;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.ctl label{font:600 12px "JetBrains Mono";letter-spacing:.12em;color:var(--mut)}
+textarea{width:100%;margin-top:8px;border:1px solid var(--ln2);border-radius:14px;padding:12px 14px;font:500 15px "JetBrains Mono",monospace;background:#1b1e23;color:var(--ink);resize:vertical;min-height:74px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 18px;font:600 14px Inter;border:1px solid var(--ink);background:var(--ink);color:#1b1e23;cursor:pointer}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--ln2)}.btn:hover{border-color:var(--ice)}.btn:disabled{opacity:.5;cursor:wait}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.bench{background:#1b1e23;border:1px solid #2c3038;color:#f6f2e9;border-radius:26px;padding:24px;min-width:0;box-shadow:0 30px 60px -30px rgba(18,20,23,.45)}
+.bench .t{font:600 12px "JetBrains Mono";letter-spacing:.16em;color:#8b8f98}
+.bench h3{font:800 24px "Inter Tight";letter-spacing:-.02em;margin:6px 0 4px}
+.bench p{margin:0;font-size:13px;color:#a7abb3}
+.scale{margin-top:16px;display:grid;gap:14px}
+.sr .lb{display:flex;justify-content:space-between;gap:10px;font:600 12px "JetBrains Mono";color:#c9ccd2}
+.sr .lb b{font-weight:600}.sr .lb .e{color:#f0a35e}.sr .lb .m{color:#8f9bff}
+.cells{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+.cells i{width:7px;height:7px;border-radius:1.5px;display:block}
+.cells.e i{background:var(--org)}.cells.m i{background:#5b6cff}
+.leg{margin-top:14px;font:500 12px "JetBrains Mono";color:#8b8f98}
+.sec{padding:30px 0}.sec h2{font:800 clamp(28px,3.4vw,40px)/1.08 "Inter Tight";letter-spacing:-.03em;margin:0 0 8px}
+.sub{color:var(--soft);margin:0 0 20px;max-width:46em}
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.lane{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:20px;min-width:0}
+.lane.m{border-top:4px solid var(--ice)}.lane.e{border-top:4px solid var(--org)}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lh h3{font:800 22px "Inter Tight";margin:0;letter-spacing:-.02em}.tag{font:600 11px "JetBrains Mono";letter-spacing:.12em;padding:5px 10px;border-radius:999px}
+.tag.q{background:rgba(61,220,151,.12);color:var(--mint)}.tag.x{background:rgba(255,90,110,.1);color:var(--red)}
+.kv{margin-top:14px;display:grid;gap:10px}
+.kv div{min-width:0}.kv span{display:flex;justify-content:space-between;font:600 11px "JetBrains Mono";letter-spacing:.1em;color:var(--mut)}
+.hex{font:500 12px/1.45 "JetBrains Mono";color:var(--soft);background:#252119;border-radius:10px;padding:8px 10px;margin-top:4px;max-height:84px;overflow:auto;word-break:break-all}
+.res{margin-top:14px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#252119;font-weight:600}
+.res .d{width:12px;height:12px;border-radius:50%;background:#414141;flex:none}
+.res.ok{background:rgba(61,220,151,.1);color:var(--mint)}.res.ok .d{background:var(--mint)}
+.res.bad{background:rgba(255,90,110,.08);color:var(--red)}.res.bad .d{background:var(--red)}
+.res small{margin-left:auto;font:500 12px "JetBrains Mono";color:var(--mut)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--ln);border-radius:18px}
+table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--ln);font-size:15px}
+th{font:600 12px "JetBrains Mono";letter-spacing:.1em;color:var(--mut)}td.n{font:600 14px "JetBrains Mono";text-align:right}th.n{text-align:right}
+tr:last-child td{border-bottom:0}.cm{color:var(--ice)}.ce{color:var(--org)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:22px;min-width:0}.card h3{font:800 22px "Inter Tight";margin:0 0 8px;letter-spacing:-.02em}.card p{margin:0 0 10px;color:var(--soft)}
+.bars{display:grid;gap:12px;margin-top:6px}.bar span{display:flex;justify-content:space-between;font:600 12px "JetBrains Mono";color:var(--mut)}
+.bar .tr{height:12px;background:#2a261c;border-radius:6px;margin-top:5px;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:6px;width:0;transition:width .6s}
+main .lane.m{background:linear-gradient(180deg,#0b0e25,#1b1e23 60%)!important;border-top:4px solid var(--ice)!important}main .lane.e{background:linear-gradient(180deg,#281b0f,#1b1e23 60%)!important;border-top:4px solid var(--org)!important}
+footer{border-top:1px solid var(--ln);padding:22px 0;color:var(--mut);font-size:13px;margin-top:20px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:24px;padding-top:32px}.hero>div:first-child{display:contents}.hero .intro{order:-2}.bench{order:-1}.ctl{order:0}.lanes,.two{grid-template-columns:1fr}}
+@media(max-width:560px){.nl{display:none}}
+</style><style>:root{color-scheme:dark}.bench,.bench h3{color:#f6f2e9}.bench .t,.bench p,.bench .leg{color:#9aa1ad}</style></head><body>
+<nav><div class="w"><a class="plogo" href="/home/" title="Back to PRISM" data-nv="1"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><linearGradient id="gsg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#gsg)" stroke-width="1.4"/></svg>PRISM</a><span class="lsep">/</span><span class="ttl">Playground</span><span class="sp"></span><a class="nl" href="/lens/">Lens</a><a class="nl" href="/verify/">Check the chain</a></div></nav>
+
+<main class="w">
+<section class="hero">
+<div>
+<div class="intro"><div class="k">Playground · ML-DSA-44 · in your browser</div>
+<h1>Sign it yourself.<br><em>Quantum-resistant.</em></h1>
+<p class="lead">Make a key, sign a message and check the signature, right here. Every PRISM Chain transaction is signed with ML-DSA-44. Most wallets today use ECDSA. Both run side by side below, so you can see what changes.</p></div>
+<div class="ctl">
+<label for="msg">YOUR MESSAGE</label>
+<textarea id="msg">gm from PRISM Chain</textarea>
+<div class="row"><button class="btn" id="go">Sign with both</button><button class="btn o" id="nk">New keys</button></div>
+<div class="row"><button class="btn o" id="t1">Flip 1 bit in each signature</button><button class="btn o" id="t2">Change 1 letter</button><button class="btn o" id="t0">Back to the real one</button></div>
+<p class="note" id="st">Keys are made in this tab and never sent anywhere. They are for learning only. Don't use them for real funds.</p>
+</div>
+</div>
+<div class="bench">
+<div class="t">THE BENCH · DRAWN TO SCALE</div>
+<h3>Bigger signatures, built to resist quantum attacks.</h3>
+<p>Each square is 16 bytes. These are the sizes your browser just made.</p>
+<div class="scale" id="scale"></div>
+<div class="leg">Orange: ECDSA (secp256k1) · Blue: ML-DSA-44</div>
+</div>
+</section>
+
+<section class="sec">
+<h2>Side by side</h2>
+<p class="sub">The same message goes to both. Each one makes its own key, signs, then checks its own signature. Try the buttons above to break them.</p>
+<div class="lanes">
+<div class="lane m"><div class="lh"><h3>ML-DSA-44</h3><span class="tag q">QUANTUM-RESISTANT</span></div>
+<div class="kv"><div><span>PUBLIC KEY<b id="mPkL"></b></span><div class="hex" id="mPk">…</div></div><div><span>SIGNATURE<b id="mSgL"></b></span><div class="hex" id="mSg">…</div></div></div>
+<div class="res" id="mR"><i class="d"></i><span>Waiting…</span><small></small></div></div>
+<div class="lane e"><div class="lh"><h3>ECDSA</h3><span class="tag x">BREAKABLE BY QUANTUM</span></div>
+<div class="kv"><div><span>PUBLIC KEY<b id="ePkL"></b></span><div class="hex" id="ePk">…</div></div><div><span>SIGNATURE<b id="eSgL"></b></span><div class="hex" id="eSg">…</div></div></div>
+<div class="res" id="eR"><i class="d"></i><span>Waiting…</span><small></small></div></div>
+</div>
+</section>
+
+<section class="sec two">
+<div class="card"><h3>Speed in your browser</h3><p>Signs the message 30 times with each, then shows the middle time. Your numbers depend on your device.</p>
+<div class="row" style="margin-top:0"><button class="btn o" id="bm">Run the speed test</button></div>
+<div class="bars" id="bars"><div class="bar"><span><b class="cm">ML-DSA-44 sign</b><b id="b1">not run yet</b></span><div class="tr"><i id="b1i" style="background:var(--ice)"></i></div></div>
+<div class="bar"><span><b class="ce">ECDSA sign</b><b id="b2">not run yet</b></span><div class="tr"><i id="b2i" style="background:var(--org)"></i></div></div>
+<div class="bar"><span><b class="cm">ML-DSA-44 verify</b><b id="b3">not run yet</b></span><div class="tr"><i id="b3i" style="background:var(--ice)"></i></div></div>
+<div class="bar"><span><b class="ce">ECDSA verify</b><b id="b4">not run yet</b></span><div class="tr"><i id="b4i" style="background:var(--org)"></i></div></div></div></div>
+<div class="card"><h3>Why the size is worth it</h3><p>ECDSA is safe because one maths problem, the discrete logarithm, is hard for normal computers. A large enough quantum computer running Shor's algorithm could solve it and work out a private key from a public key.</p><p>ML-DSA-44 is built on lattice problems instead. NIST standardized it in August 2024 as FIPS 204, and no known quantum algorithm breaks it. The price is size: bigger keys and signatures. PRISM Chain pays that price on every block.</p><p><a href="/lens/">Learn how it works in PRISM Lens →</a></p></div>
+</section>
+
+<section class="sec">
+<h2>The numbers</h2>
+<p class="sub">Sizes come from the keys your browser made above.</p>
+<div class="tbl"><table><thead><tr><th></th><th class="n">ECDSA (secp256k1)</th><th class="n">ML-DSA-44</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+</main>
+<footer><div class="w">Playground · ML-DSA-44 and ECDSA run in this tab · nothing is sent · <a href="/lens/">Lens</a> · <a href="/home/">prismprotocol.tech</a></div></footer>
+<script src="/vault/pq.min.js"></script>
+<script src="/playground/k1.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);const te=new TextEncoder();
+const hx=u=>Array.from(u,b=>b.toString(16).padStart(2,'0')).join('');
+const D=window.PQ.ml_dsa44,K=window.K1;let mk,ek,msg,mS,eS;
+function keys(){mk=D.keygen();ek=K.keygen();}
+function cells(n){let s='';for(let i=0;i<Math.ceil(n/16);i++)s+='<i></i>';return s}
+function drawScale(){const rows=[['ECDSA public key','e',ek.publicKey.length],['ECDSA signature','e',eS.length],['ML-DSA-44 public key','m',mk.publicKey.length],['ML-DSA-44 signature','m',mS.length]];
+ $('#scale').innerHTML=rows.map(r=>'<div class="sr"><div class="lb"><b class="'+r[1]+'">'+r[0]+'</b><b>'+r[2].toLocaleString('en-US')+' bytes</b></div><div class="cells '+r[1]+'">'+cells(r[2])+'</div></div>').join('');
+ const tr=[['Public key',ek.publicKey.length,mk.publicKey.length,' bytes'],['Private key',ek.secretKey.length,mk.secretKey.length,' bytes'],['Signature',eS.length,mS.length,' bytes'],['Safe against a large quantum computer','No','Yes',''],['Standard','SEC 2','NIST FIPS 204','']];
+ $('#tb').innerHTML=tr.map(r=>'<tr><td>'+r[0]+'</td><td class="n ce">'+(typeof r[1]=='number'?r[1].toLocaleString('en-US')+r[3]:r[1])+'</td><td class="n cm">'+(typeof r[2]=='number'?r[2].toLocaleString('en-US')+r[3]:r[2])+'</td></tr>').join('')}
+function show(){ $('#mPk').textContent=hx(mk.publicKey);$('#mPkL').textContent=mk.publicKey.length.toLocaleString('en-US')+' bytes';$('#mSg').textContent=hx(mS);$('#mSgL').textContent=mS.length.toLocaleString('en-US')+' bytes';
+ $('#ePk').textContent=hx(ek.publicKey);$('#ePkL').textContent=ek.publicKey.length+' bytes';$('#eSg').textContent=hx(eS);$('#eSgL').textContent=eS.length+' bytes'}
+function res(el,ok,ms,why){el.className='res '+(ok?'ok':'bad');el.querySelector('span').textContent=ok?'Valid signature':'Rejected: '+why;el.querySelector('small').textContent='checked in '+ms.toFixed(2)+' ms'}
+function check(m,ms,es,why){let t=performance.now();const a=D.verify(ms,m,mk.publicKey);const ta=performance.now()-t;t=performance.now();let b=false;try{b=K.verify(es,m,ek.publicKey)}catch(e){b=false}const tb=performance.now()-t;res($('#mR'),a,ta,why);res($('#eR'),b,tb,why)}
+function sign(){msg=te.encode($('#msg').value||' ');mS=D.sign(msg,mk.secretKey);eS=K.sign(msg,ek.secretKey);show();drawScale();check(msg,mS,eS,'');$('#st').textContent='Signed '+msg.length+' bytes with both. Keys stay in this tab and are for learning only.'}
+$('#go').onclick=sign;$('#nk').onclick=()=>{keys();sign()};
+$('#t1').onclick=()=>{if(!mS)return;const a=mS.slice(),b=eS.slice();a[1200]^=1;b[20]^=1;$('#mSg').textContent=hx(a);$('#eSg').textContent=hx(b);check(msg,a,b,'1 bit changed');$('#st').textContent='Flipped one bit in each signature. Both checks fail, so a changed signature cannot pass.'};
+$('#t2').onclick=()=>{if(!mS)return;const m=msg.slice();m[0]^=1;check(m,mS,eS,'message changed');$('#st').textContent='Changed one letter of the message and kept the old signatures. Both checks fail.'};
+$('#t0').onclick=()=>{if(!mS)return;show();check(msg,mS,eS,'');$('#st').textContent='Back to the real message and signatures. Both pass again.'};
+function med(f){const t=[];for(let i=0;i<30;i++){const s=performance.now();f();t.push(performance.now()-s)}t.sort((a,b)=>a-b);return t[15]}
+$('#bm').onclick=()=>{$('#bm').disabled=true;$('#bm').textContent='Running…';setTimeout(()=>{const r=[med(()=>D.sign(msg,mk.secretKey)),med(()=>K.sign(msg,ek.secretKey)),med(()=>D.verify(mS,msg,mk.publicKey)),med(()=>K.verify(eS,msg,ek.publicKey))];const mx=Math.max(...r);
+ r.forEach((v,i)=>{$('#b'+(i+1)).textContent=v.toFixed(2)+' ms';$('#b'+(i+1)+'i').style.width=Math.max(3,v/mx*100)+'%'});$('#bm').disabled=false;$('#bm').textContent='Run again'},30)};
+keys();sign();
+</script>
+<script src="/theme.js" defer></script>
+</body></html>

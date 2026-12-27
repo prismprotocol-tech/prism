@@ -3,14 +3,14 @@
 if(window.__prismfx)return;window.__prismfx=1;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css=`
-html{background:#f6f2e9}
+html{background:#121417}
 @media(min-width:1300px){.w,.wrap{max-width:min(1560px,100%)!important}}
 body.fxbg{background:transparent!important}
-.fx-space{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 70% 0%,#eae9f7 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#eaf3fa 0%,transparent 60%),#f6f2e9;perspective:1100px}
-.fx-floor{position:absolute;left:-50%;right:-50%;bottom:-38vh;height:90vh;transform:rotateX(76deg);transform-origin:50% 100%;background-image:linear-gradient(rgba(44,62,224,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(44,62,224,.14) 1px,transparent 1px);background-size:70px 70px;-webkit-mask:linear-gradient(transparent,#f6f2e9 45%);mask:linear-gradient(transparent,#f6f2e9 45%);animation:fxfl 6s linear infinite}
+.fx-space{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 70% 0%,#161524 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#121c24 0%,transparent 60%),#121417;perspective:1100px}
+.fx-floor{position:absolute;left:-50%;right:-50%;bottom:-38vh;height:90vh;transform:rotateX(76deg);transform-origin:50% 100%;background-image:linear-gradient(rgba(124,140,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(124,140,255,.14) 1px,transparent 1px);background-size:70px 70px;-webkit-mask:linear-gradient(transparent,#121417 45%);mask:linear-gradient(transparent,#121417 45%);animation:fxfl 6s linear infinite}
 @keyframes fxfl{to{background-position:0 70px}}
-.fx-slab{position:absolute;border:1px solid rgba(18,20,23,.09);border-radius:28px;background:linear-gradient(140deg,rgba(18,20,23,.06),rgba(18,20,23,.01) 60%);box-shadow:inset 0 1px 0 rgba(18,20,23,.08),0 30px 60px rgba(246,242,233,.35);will-change:transform}
-.fx-slab::before{content:"";position:absolute;inset:18px;border-radius:18px;background-image:linear-gradient(rgba(18,20,23,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(18,20,23,.05) 1px,transparent 1px);background-size:34px 34px}
+.fx-slab{position:absolute;border:1px solid rgba(255,255,255,.09);border-radius:28px;background:linear-gradient(140deg,rgba(255,255,255,.06),rgba(255,255,255,.01) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px rgba(18,20,23,.35);will-change:transform}
+.fx-slab::before{content:"";position:absolute;inset:18px;border-radius:18px;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:34px 34px}
 .fx-s1{width:46vw;height:62vh;right:-12vw;top:8vh}.fx-s2{width:30vw;height:40vh;left:-10vw;top:46vh}.fx-s3{width:22vw;height:26vh;right:20vw;top:70vh;opacity:.7}
 #fxbg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 @media(max-width:900px){.fx-s1{width:80vw;height:40vh;right:-30vw}.fx-s2{width:60vw;height:30vh;left:-25vw}.fx-s3{display:none}}
@@ -20,15 +20,15 @@ body.fxbg{background:transparent!important}
 span.fxwhole,em.fxwhole{display:inline-block}
 .fxl.fxin{opacity:1;transform:none;filter:none}
 .fxin .fxwhole{animation:fxglow 4s ease-in-out infinite 1.2s}
-@keyframes fxglow{0%,100%{filter:none}50%{filter:brightness(1.25) drop-shadow(0 0 14px rgba(44,62,224,.35))}}
+@keyframes fxglow{0%,100%{filter:none}50%{filter:brightness(1.25) drop-shadow(0 0 14px rgba(124,140,255,.35))}}
 .fxin .fxl.fxwave{animation:fxwave 5s ease-in-out infinite;animation-delay:calc(var(--i)*70ms + 1s)}
 @keyframes fxwave{0%,88%,100%{transform:none}93%{transform:translateY(-.08em)}}
-.fxshine{background:linear-gradient(100deg,currentColor 40%,#2c3ee0 48%,#6a4ff0 52%,currentColor 60%) 0 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fxsh 6s linear infinite}
+.fxshine{background:linear-gradient(100deg,currentColor 40%,#7c8cff 48%,#a28bff 52%,currentColor 60%) 0 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fxsh 6s linear infinite}
 @keyframes fxsh{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
 .fxcard{position:relative;overflow:hidden}
-.fxcard::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,-30%),rgba(44,62,224,.10),transparent 60%);opacity:.6;transition:opacity .3s}
+.fxcard::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,-30%),rgba(124,140,255,.10),transparent 60%);opacity:.6;transition:opacity .3s}
 .fxcard:hover::after{opacity:1}
-.fxcard::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background-image:radial-gradient(rgba(18,20,23,.07) 1px,transparent 1.2px);background-size:16px 16px;-webkit-mask:linear-gradient(180deg,#f6f2e9,transparent 70%);mask:linear-gradient(180deg,#f6f2e9,transparent 70%);animation:fxdots 14s linear infinite}
+.fxcard::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:16px 16px;-webkit-mask:linear-gradient(180deg,#121417,transparent 70%);mask:linear-gradient(180deg,#121417,transparent 70%);animation:fxdots 14s linear infinite}
 @keyframes fxdots{to{background-position:16px 16px}}
 .fxcard>*{position:relative;z-index:1}
 .fxart{animation:fxfloat 5s ease-in-out infinite;transform-origin:50% 50%}
@@ -60,7 +60,7 @@ function bg(){
  (function f(t){if(t-bl<33){requestAnimationFrame(f);return}bl=t;x.clearRect(0,0,W,H);const sy=scrollY*.15;
   for(const p of ps){p.y-=p.v;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}const a=.25+.35*Math.sin(t*.002+p.p);x.fillStyle=`rgba(${p.h},${a})`;x.beginPath();x.arc(p.x,(p.y+sy)%(H+20),p.r,0,7);x.fill()}
   if(!sh&&Math.random()<.006)sh={x:Math.random()*W*.8,y:Math.random()*H*.5,l:0};
-  if(sh){sh.l+=14;const g=x.createLinearGradient(sh.x+sh.l-160,sh.y+(sh.l-160)*.35,sh.x+sh.l,sh.y+sh.l*.35);g.addColorStop(0,"rgba(44,62,224,0)");g.addColorStop(1,"rgba(44,62,224,.8)");x.strokeStyle=g;x.lineWidth=1.2;x.beginPath();x.moveTo(sh.x+sh.l-160,sh.y+(sh.l-160)*.35);x.lineTo(sh.x+sh.l,sh.y+sh.l*.35);x.stroke();if(sh.l>W*.5)sh=null}
+  if(sh){sh.l+=14;const g=x.createLinearGradient(sh.x+sh.l-160,sh.y+(sh.l-160)*.35,sh.x+sh.l,sh.y+sh.l*.35);g.addColorStop(0,"rgba(124,140,255,0)");g.addColorStop(1,"rgba(124,140,255,.8)");x.strokeStyle=g;x.lineWidth=1.2;x.beginPath();x.moveTo(sh.x+sh.l-160,sh.y+(sh.l-160)*.35);x.lineTo(sh.x+sh.l,sh.y+sh.l*.35);x.stroke();if(sh.l>W*.5)sh=null}
   if(!RM)requestAnimationFrame(f)})(40);
  const sl=[...sp.querySelectorAll(".fx-slab")],base=[[-18,-24,6],[14,32,-8],[24,-18,10]];let smx=0,smy=0,tx=0,ty=0;
  addEventListener("pointermove",e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
@@ -81,7 +81,7 @@ function splitEl(el){
    c.replaceWith(fr)}
   else if(c.nodeType===1&&!/^(SVG|BR|IMG|CANVAS|INPUT|BUTTON|SELECT|TEXTAREA)$/i.test(c.tagName)){
    const cs=getComputedStyle(c);
-   if(cs.webkitBackgroundClip==="text"||cs.backgroundClip==="text"||cs.webkitTextFillColor==="rgba(246,242,233, 0)"||cs.webkitTextFillColor==="transparent"){
+   if(cs.webkitBackgroundClip==="text"||cs.backgroundClip==="text"||cs.webkitTextFillColor==="rgba(18,20,23, 0)"||cs.webkitTextFillColor==="transparent"){
     c.classList.add("fxl","fxwhole");c.style.setProperty("--i",i);i+=6}
    else walk(c)}})})(el);
  el.setAttribute("aria-label",el.textContent);
