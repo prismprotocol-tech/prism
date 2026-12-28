@@ -1,0 +1,109 @@
+# Changelog
+
+Dates are in UTC.
+
+## 2026-12-28
+
+### Added
+- `site/scan/`: PRISM Scan. Paste any address and see if its public key is already exposed on Ethereum, Robinhood Chain, Base, Arbitrum and Optimism. Read-only, with a share card.
+- `site/lucky/`: PRISM Lucky Block. Free giveaways: lock a list, and a future PRISM Chain block signed with ML-DSA-44 picks the winners. The same result in every browser.
+- `site/stats/`: PRISM Stats. Live numbers read straight from PRISM Chain, Robinhood Chain and PRISM APIs, plus a search box for PRISM Chain.
+- `site/track/`: Bridge Tracker. Follow a bridge transfer step by step: locked, signed by the validators, arrived.
+- `site/start/`: Start Here. Buy, stake and bridge PRISM in 3 steps, with a read-only progress check.
+- `site/apis/`: Voice APIs. Text to speech and speech to text, paid in PRISM, with a signed receipt. Record or upload a clip on the page.
+
+### Changed
+- `site/stake/`: your own stake, unstake and claim history, and earned NVDA marked live.
+- `site/chain/`: searching a Robinhood Chain hash now says what it is, and bridge transfers link to the tracker. The bridge page links to the tracker after a lock.
+- `site/theme.js`: the home page orbit now shows the new tools.
+
+## 2026-12-27
+
+### Added
+- `site/draw/`: Verify a draw. Giveaway winners are picked from a PRISM Chain block that did not exist when the draw started; anyone can paste a result and re-check it.
+- `site/apis/`: Image from text, paid in PRISM per result. The page shows the image and checks its ML-DSA-44 signed receipt.
+- `site/intro/`: a new intro screen when the website opens.
+
+### Changed
+- `site/stake/`: live staking activity (every stake, unstake and claim) read from the contract.
+- `site/compute/`: a public receipt for every GPU job, a daily spend limit checked before you sign, and "Pick for me" with fast machines first.
+- `site/chain/bridge/`: the daily bridge limit is now 10,000,000 PRISM each way.
+- Every page uses the dark grid look.
+
+## 2026-12-25
+
+### Added
+- `bridge/`, `staking/`, `compute/`: source and tests for PrismBridge, PrismStaking, PrismCredit and ComputeEscrow, the contracts deployed on Robinhood Chain mainnet.
+- `mind/`: PRISM Mind, a small model stored on PRISM Chain and run in the browser, with its training script and storage contract.
+- `site/`: every page now live on prismprotocol.tech, including PRISM Chain (explorer, blocks, transactions, validators, wallet, faucet, bridge, contracts), Live, Stake, Bridge, Compute, Desk, Connect (`connect.js`), Create, Build with a starter dapp, Gate, APIs, Mind and Verify.
+- `builder-kit/`: contracts and new examples (deploy and call a contract, create a token, faucet).
+
+### Changed
+- README: PRISM is presented as a quantum-resistant Layer 1. New banner.
+- Site wording: the GitHub, AI desk and staking texts now say exactly what is public and what the staking owner can do.
+
+## 2026-12-22
+
+### Changed
+- **New interface on every page.** Light paper background with a fine grid, ink text and one blue accent, wider pages (up to 1600px) and the Inter Tight typeface for titles. Every word on every page is the same as before; only the look changed.
+- Home: a particle prism with slow orbits in the first screen, and slow orbit lines behind every page.
+- Home: six product cards (PRISM Chain, GPU Compute, PRISM Desktop, Wallet, Console, AI desk), each with its own moving line drawing.
+- AI desk: every model card has its own moving ribbon in its own colour.
+- Cards and panels now have their own tint and a soft light sweep, so they stand out from the page.
+- Titles slide in word by word; the accent line has a slow blue shine.
+- People who turn on "reduce motion" in their system settings get a still page.
+
+### Added
+- `site/theme.css` and `site/theme.js`: the new look as one layer on top of the existing pages. No build step.
+- `site/fx.js` and `site/demo.js`: the shared title motion and the example chat on each page, now in the repo.
+
+## 2026-12-21
+
+### Added
+- **One Bit** (`/onebit/`): your browser makes a fresh ML-DSA-44 key, signs a payment message, and lets you flip any single bit of the message, signature or public key to watch the check refuse it. Nothing is sent anywhere.
+- Credits paid in ETH: **Pay ETH** in the Console sends ETH from your own wallet to the PRISM credits address, after a balance check and a simulation. The worker reads the payment on Robinhood Chain and adds credits. History shows burns and payments together.
+- Console: **Sign in with PRISM wallet**. The PRISM app opens in a small window on the same site; you unlock your wallet there and confirm every signature and transaction in it. Buying credits works the same way.
+- App: message signing now shows the full message before you confirm.
+- Vault: optional encrypted backup file for the vault key. Your 24 words, locked in the browser with a password (AES-256-GCM, PBKDF2-SHA256, 600,000 rounds), and a matching "Restore from backup file". The file never leaves the browser unless you move it.
+- `GET /v1/limits`: read your holder tier, what is left today and your credits with an API key. It does not count as a request.
+- Docs section "Holder tiers".
+- Console sidebar shows your holder tier instead of always saying "Free plan".
+- **"What is live today"** table on the home and products pages, the same list as this README.
+- Products page now covers all 13 features, including Console, Developer API, MCP for agents, API credits and Models & Trust.
+
+### Changed
+- Products list is more compact so all 13 fit on one screen. On phones the status table becomes stacked cards.
+
+### Added (Console)
+- **Holder tier**: wallets that hold PRISM get a larger free daily allowance. From 100,000 PRISM: 100 API requests and 600 MCP calls a day. From 1,000,000 PRISM: 200 and 1,200. The balance is read on Robinhood Chain at sign-in, at most once an hour after that, or on Refresh. Nothing is locked or sent.
+- Console sign-in now uses the private Robinhood Chain RPC when it is set, with the public RPC as a fallback.
+
+### Fixed
+- Docs pages no longer run wider than a phone screen.
+- On phones, the products menu now scrolls to the product you are viewing.
+
+## 2026-12-20
+
+### Added
+- **Console** for developers: wallet sign-in, API keys stored as hashes, usage, limits and an audit log in UTC.
+- **Developer API** in the OpenAI (`/v1/chat/completions`) and Anthropic (`/v1/messages`) formats, with a free daily allowance.
+- **MCP server** for AI agents with six read-only Robinhood Chain tools and unsigned transfer drafts.
+- **API credits**: burn PRISM from your own wallet to go past the free limit. Each transaction can be claimed once; failed calls give the credit back.
+- **Daily credit cap per API key.**
+- **Models** page and **Trust** page.
+- Docs: guides for the developer API, MCP and API credits (15 guides).
+
+### Changed
+- Every product is out of beta. The vault keeps its small limits.
+
+### Added (vault)
+- **Vault** on Robinhood Chain: a contract you own that moves funds only when your wallet sends the transaction and your vault key signs the exact action with ML-DSA-44, checked on chain. Nonce, 10-minute deadline and a per-token 24-hour limit on every action.
+- Vault page with mainnet and testnet, a review step and a simulation before every signature. Caps in the app: 0.05 ETH per day, 0.1 ETH per deposit.
+- Vault guide in the docs.
+- `contracts/` with `PQVault.sol` and the MIT-licensed ML-DSA verifier.
+- Automated vault tests (23 checks) that run on every push.
+
+## Earlier
+
+### Added
+- Website, wallet app, Lab, AI desk, Bridge page and Docs.
