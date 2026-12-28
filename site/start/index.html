@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start here · PRISM in 3 steps</title>
+<meta name="description" content="New to PRISM? Buy PRISM on Robinhood Chain, stake it for tokenized NVDA, and bridge to PRISM Chain. Three steps, each one simulated before you sign.">
+<link href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>/* VOICE everyday · IDEA a boarding pass with three gates · PICTURE three numbered gates that light up as your wallet completes them */
+:root{--bg:#121417;--ln:#2c3038;--ink:#ffffff;--mut:#9aa1ad;--soft:#d3d6dc;--ice:#7c8cff;--mint:#3ddc97;--vio:#a28bff;--red:#ff5a6e;--org:#ff9f43}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(ellipse at 85% -10%,#171626 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#121e24 0,transparent 50%),var(--bg);min-height:100vh}
+a{color:var(--ice);text-decoration:none}[hidden]{display:none!important}
+.w{max-width:1160px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:rgba(18,20,23,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+nav .w{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px Inter Tight;letter-spacing:.08em;color:var(--ink)}.logo svg{width:28px;height:28px}
+.nl{color:var(--soft);font-size:14px;margin-left:16px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding:48px 0 30px;align-items:start}
+.k{font:600 12px 'JetBrains Mono';letter-spacing:.2em;color:var(--vio)}
+h1{font:700 clamp(38px,5.4vw,64px)/1.02 Inter Tight;letter-spacing:-.03em;margin:12px 0 14px}h1 em{font-style:normal;background:linear-gradient(90deg,var(--red),var(--org),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--soft);margin:0 0 22px;font-size:17px;max-width:560px}
+.inp{display:flex;gap:8px;background:#0e1014;border:1px solid var(--ln);border-radius:16px;padding:6px}
+.inp input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font:500 15px 'JetBrains Mono';padding:12px 10px}
+.inp:focus-within{border-color:var(--vio)}
+button.b{font:600 15px Inter;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:linear-gradient(135deg,var(--vio),var(--ice));color:#121417;white-space:nowrap}
+button.s{font:600 14px Inter;border-radius:12px;padding:10px 14px;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--ln)}
+button.s:hover{border-color:var(--vio)}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:20px}
+.card{border:1px solid var(--ln);border-radius:22px;padding:22px;background:linear-gradient(160deg,rgba(21,25,33,.92),rgba(18,20,23,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.06);min-width:0}
+.res .vt{display:flex;align-items:center;gap:14px}
+.badge{font:700 12px 'JetBrains Mono';letter-spacing:.14em;padding:6px 10px;border-radius:999px;border:1px solid currentColor}
+.verd{font:700 clamp(26px,3.2vw,36px)/1.1 Inter Tight;letter-spacing:-.02em;margin:14px 0 6px}
+.sub{color:var(--soft);margin:0 0 16px}
+.addr{font:500 13px 'JetBrains Mono';color:var(--mut);overflow-wrap:anywhere}
+.meter{height:10px;border-radius:99px;background:#1c2028;overflow:hidden;margin:6px 0 18px}.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
+.ch .dot{width:12px;height:12px;border-radius:50%;background:#3a3f48}
+.ch b{font-weight:600}.ch small{display:block;color:var(--mut);font-size:13px}
+.ch .st{font:600 12px 'JetBrains Mono';letter-spacing:.06em;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.st.ex{background:rgba(255,90,110,.14);color:var(--red)}.st.hd{background:rgba(61,220,151,.12);color:var(--mint)}.st.ct{background:rgba(124,140,255,.14);color:var(--ice)}.st.na{background:#1c2028;color:var(--mut)}.st.ld{background:#1c2028;color:var(--soft)}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+.empty svg{width:120px;height:120px;display:block;margin:0 auto 14px;opacity:.9}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.prism{margin-top:16px;border:1px solid rgba(61,220,151,.35);background:rgba(61,220,151,.06);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--soft)}
+.prism b{color:var(--mint)}
+section.how{padding:20px 0 60px}
+.how h2{font:700 clamp(26px,3vw,36px)/1.1 Inter Tight;letter-spacing:-.02em;margin:0 0 18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g3 .card h3{margin:8px 0 6px;font:700 19px Inter Tight}.g3 .card p{margin:0;color:var(--soft);font-size:15px}
+.g3 .n{font:600 12px 'JetBrains Mono';color:var(--vio);letter-spacing:.12em}
+.faq{margin-top:22px;display:grid;gap:10px}
+.faq details{border:1px solid var(--ln);border-radius:14px;padding:14px 16px;background:rgba(21,25,33,.6)}.faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--soft);margin:10px 0 0;font-size:15px}
+footer{border-top:1px solid var(--ln);padding:22px 0;color:var(--mut);font-size:13px}
+@media(max-width:860px){.top{grid-template-columns:1fr;padding-top:30px}.g3{grid-template-columns:1fr}.nl{margin-left:10px}}
+
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-top:8px}
+.bk{border:1px solid var(--ln);border-radius:12px;padding:10px 8px;background:#0e1014;min-width:0;transition:border-color .6s,background .6s}
+.bk.new{border-color:var(--mint);background:rgba(61,220,151,.08)}
+.bk b{display:block;font:700 13px 'JetBrains Mono';overflow:hidden;text-overflow:ellipsis}.bk i{display:block;font:500 11px 'JetBrains Mono';color:var(--mut);font-style:normal;margin-top:4px}
+.bk .sg{display:flex;gap:3px;margin-top:8px}.bk .sg span{flex:1;height:5px;border-radius:3px;background:#2a2f38}.bk .sg span.on{background:var(--mint)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.tl{border:1px solid var(--ln);border-radius:16px;padding:16px;background:rgba(255,255,255,.02);min-width:0}
+.tl .lb{font:600 12px 'JetBrains Mono';letter-spacing:.08em;color:var(--mut)}.tl .v{font:700 clamp(24px,2.6vw,34px) 'Inter Tight';letter-spacing:-.02em;margin:6px 0 2px;overflow-wrap:anywhere}
+.tl .s{font-size:13px;color:var(--soft)}.tl a{color:inherit}
+.grp{font:600 12px 'JetBrains Mono';letter-spacing:.14em;color:var(--mut);margin:30px 0 0}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.big .h{font:700 clamp(44px,6vw,76px) 'JetBrains Mono';letter-spacing:-.03em}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:pl 2s infinite}@keyframes pl{70%{box-shadow:0 0 0 10px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+@media(max-width:980px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.strip{grid-template-columns:repeat(6,minmax(0,1fr))}.strip .bk:nth-child(n+7){display:none}}
+@media(max-width:520px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.strip .bk:nth-child(n+5){display:none}}
+
+.route{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.route:before{content:"";position:absolute;left:8%;right:8%;top:26px;height:3px;background:#2a2f38;border-radius:2px}
+.route .bar{position:absolute;left:8%;top:26px;height:3px;background:linear-gradient(90deg,var(--vio),var(--mint));border-radius:2px;width:0;transition:width 1s}
+.stn{position:relative;text-align:center;min-width:0}
+.stn .o{width:52px;height:52px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#16191f;border:2px solid #2a2f38;font:700 18px 'JetBrains Mono';color:var(--mut);transition:all .5s}
+.stn.done .o{border-color:var(--mint);color:#0e1014;background:var(--mint)}
+.stn.now .o{border-color:var(--vio);color:var(--vio);animation:pl2 1.6s infinite}@keyframes pl2{50%{box-shadow:0 0 0 10px rgba(162,139,255,.12)}}
+.stn h3{margin:12px 0 4px;font-size:16px}.stn p{margin:0;font-size:13px;color:var(--soft);overflow-wrap:anywhere}.stn p a{color:inherit}
+.sgs{display:flex;gap:4px;justify-content:center;margin-top:8px}.sgs span{width:18px;height:6px;border-radius:3px;background:#2a2f38}.sgs span.on{background:var(--mint)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ln)}th{font:600 12px 'JetBrains Mono';color:var(--mut);letter-spacing:.06em}td.m{font-family:'JetBrains Mono';font-size:13px}
+tr.ck{cursor:pointer}tr.ck:hover td{background:rgba(255,255,255,.03)}
+.tx{background:#0e1014;border:1px solid var(--ln);border-radius:12px;color:var(--ink);font:500 14px 'JetBrains Mono';padding:12px 14px;outline:0}.tx:focus{border-color:var(--vio)}
+.ok{color:var(--mint)}.wt{color:var(--vio)}
+@media(max-width:640px){.stn h3{font-size:14px}.stn p{font-size:12px}}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.stp{position:relative;border:1px solid var(--ln);border-radius:20px;padding:22px;background:rgba(255,255,255,.02);min-width:0;display:flex;flex-direction:column;transition:border-color .5s,background .5s}
+.stp.ok{border-color:rgba(61,220,151,.6);background:rgba(61,220,151,.05)}
+.stp .num{font:700 64px 'JetBrains Mono';line-height:1;letter-spacing:-.04em;color:var(--c)}
+.stp h2{margin:10px 0 6px;font-size:24px}.stp p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.stp ol{margin:0 0 14px;padding-left:18px;color:var(--soft);font-size:14px}.stp ol li{margin:4px 0}
+.stp .go{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.stp .st{position:absolute;top:18px;right:18px;font:600 12px 'JetBrains Mono';padding:4px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--mut)}
+.stp.ok .st{border-color:rgba(61,220,151,.6);color:var(--mint)}
+a.b,a.s{display:inline-flex;align-items:center;text-decoration:none}
+a.b{font:600 15px Inter;border-radius:12px;padding:12px 20px;background:linear-gradient(135deg,var(--vio),var(--ice));color:#121417}
+.ca{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 0;font:500 13px 'JetBrains Mono';color:var(--soft)}.ca code{overflow-wrap:anywhere;color:var(--ink)}
+.warn{border:1px solid rgba(255,159,67,.45);background:rgba(255,159,67,.07);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--soft);margin:0 0 12px}
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/theme.css">
+<style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lg)" stroke-width="1.4"/></svg>PRISM</a><span><a class="nl" href="/stake/">Staking</a><a class="nl" href="/stats/">PRISM Stats</a></span></div></nav>
+<main class="w">
+ <div class="k">START HERE · PRISM IN 3 STEPS</div>
+ <h1>Buy. Stake. Bridge.</h1>
+ <p class="lead">New to PRISM? These three steps take you from a wallet with ETH on Robinhood Chain to staking PRISM and using PRISM Chain. Every transaction is simulated first and only sent when you sign it.</p>
+ <div class="row" style="margin-top:16px"><button class="b" id="chk" type="button">Check my progress</button><span class="note" id="cn">Read-only. It only reads your balances, nothing is signed.</span></div>
+ <div class="steps">
+  <div class="stp" id="k1" style="--c:#a28bff"><span class="st" id="t1">STEP 1</span><div class="num">01</div><h2>Buy PRISM</h2>
+   <p>PRISM lives on Robinhood Chain. Swap a little ETH for PRISM.</p>
+   <ol><li>Open the PRISM Wallet and connect or create a wallet.</li><li>Have some ETH on Robinhood Chain for the swap and network fees.</li><li>Open Swap, pick ETH → PRISM, check the quote and sign.</li></ol>
+   <div class="warn">Always check the contract address below. Any other "PRISM" token is not ours.</div>
+   <div class="go"><a class="b" href="/app/">Open PRISM Wallet →</a></div></div>
+  <div class="stp" id="k2" style="--c:#3ddc97"><span class="st" id="t2">STEP 2</span><div class="num">02</div><h2>Stake PRISM</h2>
+   <p>Stake PRISM on Robinhood Chain and earn tokenized NVDA, paid out every second.</p>
+   <ol><li>Open Staking and connect the same wallet.</li><li>Approve exactly the amount you want to stake, then stake it.</li><li>Watch your NVDA count up live. Claim any time.</li></ol>
+   <p class="note" style="margin:0 0 12px">The PRISM team adds tokenized NVDA to the contract in rounds. Unstake whenever you like.</p>
+   <div class="go"><a class="b" href="/stake/">Open Staking →</a></div></div>
+  <div class="stp" id="k3" style="--c:#4cc9f0"><span class="st" id="t3">STEP 3</span><div class="num">03</div><h2>Bridge to PRISM Chain</h2>
+   <p>Move PRISM to PRISM Chain, the layer 1 where every block is signed with quantum-resistant ML-DSA-44.</p>
+   <ol><li>Make a PRISM Chain wallet on the bridge page.</li><li>Lock PRISM in the bridge on Robinhood Chain.</li><li>The validators sign it and your PRISM arrives on PRISM Chain.</li></ol>
+   <div class="warn">The PRISM you bridge arrives on PRISM Chain, not Robinhood Chain. Use it there for PRISM APIs, GPU Compute and more.</div>
+   <div class="go"><a class="b" href="/chain/bridge/">Open the bridge →</a><a class="s" href="/track/" style="padding:10px 14px;border-radius:12px;border:1px solid var(--ln);color:var(--ink);font:600 14px Inter">Track a transfer</a></div></div>
+ </div>
+ <div class="ca">PRISM contract on Robinhood Chain (chain ID 4663): <code>0x5fd0489393f1219c36d24df9452a1016b03919ed</code><button class="s" id="cp" type="button">Copy</button></div>
+ <section class="how"><div class="faq">
+  <details><summary>Do I need to bridge to stake?</summary><p>No. Staking runs on Robinhood Chain, so step 2 uses the PRISM you bought in step 1. Bridging is for using PRISM on PRISM Chain.</p></details>
+  <details><summary>What do I need before step 1?</summary><p>A browser wallet, or a new one made in the PRISM Wallet, and some ETH on Robinhood Chain for the swap and the network fees.</p></details>
+  <details><summary>Is anything signed when I check my progress?</summary><p>No. The check asks your wallet for its address, then reads your PRISM balance and your stake from Robinhood Chain. It cannot move funds.</p></details>
+ </div></section>
+</main>
+<footer><div class="w">Start here · times in UTC · <a href="/home/">prismprotocol.tech</a></div></footer>
+<script>
+const EVM="https://rpc.mainnet.chain.robinhood.com",TOK="0x5fd0489393f1219c36d24df9452a1016b03919ed",STK="0xd39F4D67BE110FfB95689432f2a76fE1f48c4b52";
+const $=id=>document.getElementById(id),N=x=>Number(x).toLocaleString("en-US",{maximumFractionDigits:2});
+async function ec(to,data){for(let k=0;k<3;k++){try{const r=await fetch(EVM,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{to,data},"latest"]})});if(r.status!==429){const j=await r.json();if(j.result)return BigInt(j.result)}}catch(e){}await new Promise(r=>setTimeout(r,1000*(k+1)))}return null}
+const mark=(n,ok,t)=>{$("k"+n).classList.toggle("ok",ok);$("t"+n).textContent=t};
+$("chk").onclick=async()=>{const w=window.ethereum;if(!w){$("cn").textContent="No browser wallet found. Start with step 1 to make one in the PRISM Wallet.";return}
+ try{$("chk").disabled=true;$("cn").textContent="Reading Robinhood Chain…";const [a]=await w.request({method:"eth_requestAccounts"});const pad="000000000000000000000000"+a.slice(2).toLowerCase();
+  const bal=await ec(TOK,"0x70a08231"+pad);const st=await ec(STK,"0x98807d84"+pad);if(bal===null||st===null)throw new Error("Robinhood Chain did not answer. Try again.");
+  const b=Number(bal/10n**14n)/1e4,s=Number(st/10n**14n)/1e4;
+  mark(1,b>0||s>0,b>0||s>0?"✓ DONE":"TO DO");mark(2,s>0,s>0?"✓ "+N(s)+" STAKED":"TO DO");mark(3,false,"OPTIONAL");
+  $("cn").textContent=`Wallet ${a.slice(0,6)}…${a.slice(-4)} · ${N(b)} PRISM in the wallet · ${N(s)} PRISM staked.`+(s>0?" Nice, you're earning NVDA.":b>0?" Next: stake it in step 2.":" Next: buy PRISM in step 1.")}
+ catch(e){$("cn").textContent=e.code===4001?"You closed the wallet request. Nothing was read.":(e.message||"Could not read your wallet.")}finally{$("chk").disabled=false}};
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(TOK);$("cp").textContent="Copied"}catch(e){$("cp").textContent="Copy failed"}setTimeout(()=>$("cp").textContent="Copy",1600)};
+</script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>
+</body></html>

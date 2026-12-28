@@ -79,13 +79,14 @@ i.uP,i.uN{font-style:normal}
 
 <section class="sec2">
 <div class="card" id="me"><h2>Your stake</h2><p class="mut" id="meNote">Every transaction is simulated first and sent only when you sign it.</p>
-<button id="bConnect">Connect browser wallet</button><div id="mConn"></div><div class="bal" id="ghost"><div><span>Wallet</span><b>–</b><span><i class="uP">PRISM</i></span></div><div><span>Staked</span><b>–</b><span><i class="uP">PRISM</i></span></div><div class="earn"><span>Earned</span><b>–</b><span><i class="uN">NVDA</i>, counts up every second</span></div></div>
+<button id="bConnect">Connect browser wallet</button><div id="mConn"></div><div class="bal" id="ghost"><div><span>Wallet</span><b>–</b><span><i class="uP">PRISM</i></span></div><div><span>Staked</span><b>–</b><span><i class="uP">PRISM</i></span></div><div class="earn"><span>Earned <i style="font-style:normal;color:var(--mint,#3ddc97);font-size:11px">● live</i></span><b>–</b><span><i class="uN">NVDA</i>, counts up every second</span></div></div>
 <div id="panel" hidden>
-<div class="bal"><div><span>Wallet</span><b id="bW">…</b><span><i class="uP">PRISM</i></span></div><div><span>Staked</span><b id="bS">…</b><span id="bPct"><i class="uP">PRISM</i></span></div><div class="earn"><span>Earned</span><b id="bE">…</b><span><i class="uN">NVDA</i></span></div></div>
+<div class="bal"><div><span>Wallet</span><b id="bW">…</b><span><i class="uP">PRISM</i></span></div><div><span>Staked</span><b id="bS">…</b><span id="bPct"><i class="uP">PRISM</i></span></div><div class="earn"><span>Earned <i style="font-style:normal;color:var(--mint,#3ddc97);font-size:11px">● live</i></span><b id="bE">…</b><span><i class="uN">NVDA</i></span></div></div>
 <div class="tabs"><button class="on" data-t="stake">Stake</button><button data-t="unstake">Unstake</button></div>
 <div class="amt"><input id="amt" inputmode="decimal" placeholder="0.0" aria-label="Amount"><span class="u"><i class="uP">PRISM</i></span><button class="sec" id="bMax">Max</button></div>
 <div class="acts"><button id="bGo">Review stake</button><button class="sec" id="bClaim">Review claim</button><button class="sec" id="bFaucet" hidden>Get 100 test tPRISM</button></div>
-<div id="mTx"></div></div></div>
+<div id="mTx"></div>
+<div id="myH" hidden style="margin-top:18px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px"><h3 style="margin:0 0 4px;font-size:16px">Your history</h3><p class="mut" id="myS" style="margin:0 0 8px;font-size:13px"></p><div class="tx"><table><thead><tr><th>Time (UTC)</th><th>Action</th><th>Amount</th><th class="hx">Tx</th></tr></thead><tbody id="myT"></tbody></table></div></div></div></div>
 
 <div class="card calc"><h2>What would I get?</h2><p class="mut">Your share = your stake ÷ <span class="bL">100,000,000 PRISM</span>. If more than that is staked, the round is split by stake.</p>
 <div class="amt"><input id="cIn" inputmode="decimal" value="1000000" aria-label="PRISM to stake"><span class="u">PRISM</span></div>
@@ -153,7 +154,7 @@ $('bConnect').onclick=async()=>{try{if(!W())return $('mConn').innerHTML='<div cl
  try{await W().request({method:'wallet_switchEthereumChain',params:[{chainId:EVM.hex}]})}catch(e){if(e.code===4902||/unrecognized|not added/i.test(e.message||''))await W().request({method:'wallet_addEthereumChain',params:[{chainId:EVM.hex,chainName:EVM.name,nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[EVM.rpc],blockExplorerUrls:[EVM.exp]}]});else throw e}
  if(parseInt(await W().request({method:'eth_chainId'}),16)!==EVM.id)return $('mConn').innerHTML=`<div class="msg bad">Switch your wallet to ${EVM.name}.</div>`;
  acct=getAddress(a);$('bConnect').hidden=true;$('mConn').innerHTML=`<div class="msg ok">Connected ${short(acct)}</div>`;$("panel").hidden=false;$("ghost").hidden=true;
- W().on?.('accountsChanged',()=>location.reload());W().on?.('chainChanged',()=>location.reload());loadMe()}catch(e){$('mConn').innerHTML=`<div class="msg bad">${esc(reason(e))}</div>`}};
+ W().on?.('accountsChanged',()=>location.reload());W().on?.('chainChanged',()=>location.reload());loadMe();myHist()}catch(e){$('mConn').innerHTML=`<div class="msg bad">${esc(reason(e))}</div>`}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));mode=b.dataset.t;setGo()});
 $('amt').oninput=setGo;$('bMax').onclick=()=>{$('amt').value=formatEther(mode==='stake'?U.wallet||0n:U.staked||0n);setGo()};
 $('bGo').onclick=()=>{const v=amt();if(v<=0n)return $('mTx').innerHTML='<div class="msg bad">Enter an amount above zero.</div>';const n=formatEther(v);
@@ -177,6 +178,7 @@ loadGlobal();setInterval(()=>{loadGlobal();loadMe()},30000);
 const ACT={start:145090000,T:{'0x9e71bc8e':['Stake','s',UP],'0x0f5bb821':['Unstake','u',UP],'0xd8138f8a':['Claim','c',UN]}},BT={};
 async function loadAct(){try{const tip=parseInt(await rpc('eth_blockNumber',[]),16);const L=[];
  for(let fr=ACT.start;fr<=tip;fr+=9000000){const to=fr+8999999>=tip?'latest':Q(fr+8999999);const R=await Promise.all(['Staked','Unstaked','Claimed'].map(n=>rpc('eth_getLogs',[{address:C.staking,fromBlock:Q(fr),toBlock:to,topics:[ST.getEvent(n).topicHash]}])));R.forEach(r=>L.push(...r))}
+ ALL=L;myHist();
  let claimed=0n;for(const l of L)if(l.topics[0].startsWith('0xd8138f8a'))claimed+=BigInt(l.data);
  $('aClaimed').textContent=fmt(claimed,6);$('aCount').textContent=L.length.toLocaleString('en-US');
  if(G.totalStaked!==undefined){$('aStaked').textContent=fmt(G.totalStaked,0);$('aWallets').textContent=String(G.stakers)}
@@ -185,6 +187,13 @@ async function loadAct(){try{const tip=parseInt(await rpc('eth_blockNumber',[]),
  $('aTab').innerHTML=last.length?last.map(l=>{const [n,c,u]=ACT.T[l.topics[0].slice(0,10)];const who=getAddress('0x'+l.topics[1].slice(26));
   return `<tr><td class="m">${esc(new Date(BT[l.blockNumber]*1000).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}))}</td><td><span class="ev ${c}">${n}</span></td><td class="m wl">${esc(short(who))}</td><td>${esc(fmt(BigInt(l.data),c==='c'?6:0))}<span class="un"> ${esc(u)}</span></td><td class="hx">${txLink(l.transactionHash)}</td></tr>`}).join(''):'<tr><td colspan="5" style="color:var(--mut)">No activity yet.</td></tr>'
 }catch(e){$('aTab').innerHTML=`<tr><td colspan="5" style="color:var(--mut)">Could not read activity right now: ${esc(reason(e))}</td></tr>`}}
+let ALL=null;
+async function myHist(){if(!acct||!ALL)return;const me='0x'+acct.slice(2).toLowerCase().padStart(64,'0');const M=ALL.filter(l=>(l.topics[1]||'').toLowerCase()===me).sort((a,b)=>parseInt(b.blockNumber,16)-parseInt(a.blockNumber,16)||parseInt(b.logIndex,16)-parseInt(a.logIndex,16));
+ $('myH').hidden=false;if(!M.length){$('myS').textContent='No stake, unstake or claim from this wallet yet.';$('myT').innerHTML='';return}
+ let si=0n,so=0n,cl=0n;for(const l of M){const k=l.topics[0].slice(0,10),v=BigInt(l.data);if(k==='0x9e71bc8e')si+=v;else if(k==='0x0f5bb821')so+=v;else cl+=v}
+ $('myS').textContent=`${M.length} action${M.length>1?'s':''} · staked ${fmt(si,0)} ${UP} · unstaked ${fmt(so,0)} ${UP} · claimed ${fmt(cl,6)} ${UN}`;
+ const R=M.slice(0,25);await Promise.all([...new Set(R.map(l=>l.blockNumber))].filter(b=>!BT[b]).map(async b=>{const k=await rpc('eth_getBlockByNumber',[b,false]);BT[b]=parseInt(k.timestamp,16)}));
+ $('myT').innerHTML=R.map(l=>{const [n,c,u]=ACT.T[l.topics[0].slice(0,10)];return `<tr><td class="m">${esc(new Date(BT[l.blockNumber]*1000).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}))}</td><td><span class="ev ${c}">${n}</span></td><td>${esc(fmt(BigInt(l.data),c==='c'?6:0))}<span class="un"> ${esc(u)}</span></td><td class="hx">${txLink(l.transactionHash)}</td></tr>`}).join('')}
 loadAct();setInterval(loadAct,60000);
 
 // background: slow orbit dots, 3D-ish

@@ -53,21 +53,83 @@
   const PO = [{ a: 1.42, b: .5, tx: 1.15, tz: .35, sp: .11 }, { a: 1.5, b: .58, tx: 1.0, tz: -.55, sp: -.08 }, { a: 1.32, b: .44, tx: 1.3, tz: 1.45, sp: .14 }];
   function psize() { if (!pc) return; const d = DPR(), r = pc.getBoundingClientRect(); PW = r.width; PH = r.height; pc.width = PW * d; pc.height = PH * d; px.setTransform(d, 0, 0, d, 0, 0); }
   function rot3(v, ry, rx, rz) { let [X, Y, Z] = v; let c = Math.cos(rz), s = Math.sin(rz);[X, Y] = [X * c - Y * s, X * s + Y * c]; c = Math.cos(rx); s = Math.sin(rx);[Y, Z] = [Y * c - Z * s, Y * s + Z * c]; c = Math.cos(ry); s = Math.sin(ry);[X, Z] = [X * c + Z * s, -X * s + Z * c]; return [X, Y, Z]; }
+  const TL = hero ? [
+    ['Start Here', '#ffffff', '/start/', 'New to PRISM? Buy, stake and bridge in 3 steps.'],
+    ['Wallet', '#ff5a6e', '/app/', 'Your wallet in the browser. Every send simulated first.'],
+    ['PRISM Scan', '#ff9f43', '/scan/', 'Is your wallet already exposed to a quantum attack?'],
+    ['PRISM Chain', '#7c8cff', '/chain/', 'Quantum-resistant Layer 1. 4 validators, 5 second blocks.'],
+    ['Live', '#3ddc97', '/live/', 'Watch every block and every signer, live.'],
+    ['PRISM Stats', '#3ddc97', '/stats/', 'Live numbers read straight from the chain.'],
+    ['Staking', '#9bd648', '/stake/', 'Stake PRISM. Earn tokenized NVDA, second by second.'],
+    ['Bridge', '#3fd0e0', '/chain/bridge/', 'PRISM moves 1:1 between Robinhood Chain and PRISM Chain.'],
+    ['Bridge Tracker', '#4cc9f0', '/track/', 'Follow a bridge transfer live, step by step.'],
+    ['GPU Compute', '#ff9f43', '/compute/', 'Rent a GPU by the minute. Unused minutes come back.'],
+    ['PRISM Desktop', '#f5c542', '/desk/', 'A desktop your AI agent drives through one MCP link.'],
+    ['PRISM APIs', '#3fd0e0', '/apis/', 'AI and image APIs, paid in PRISM.'],
+    ['Console', '#ff6b9a', '/console/', 'API keys and usage, signed in with your wallet.'],
+    ['AI Desk', '#a28bff', '/ai/', 'Many models, one chat. Reply time measured live.'],
+    ['Models', '#7c8cff', '/models/', 'Every model on PRISM, sorted by price.'],
+    ['Lumen', '#c38bff', '/mind/', 'A tiny model stored on PRISM Chain. Your browser runs it.'],
+    ['Lumen Lab', '#3ddc97', '/lumen-lab/', 'Train a small language model right in your browser.'],
+    ['Build', '#f5c542', '/build/', 'Contracts, tokens and multi-sig on PRISM mainnet.'],
+    ['Create', '#ff9f43', '/create/', 'A token, an escrow or a multi-sig. No code.'],
+    ['Safety Lab', '#ff6b9a', '/lab/', 'Try the risk before it is real.'],
+    ['Vault', '#ff5a6e', '/vault/', 'A vault that needs a second key.'],
+    ['Lucky Block', '#f5c542', '/lucky/', 'Free giveaways picked by a future PRISM Chain block.'],
+    ['Playground', '#9bd648', '/playground/', 'Make an ML-DSA-44 key and sign, side by side with ECDSA.'],
+    ['One Bit', '#ff6b9a', '/onebit/', 'Flip one bit of a signature. Watch the check fail.'],
+    ['Verify', '#3ddc97', '/verify/', 'Your browser checks a block and every validator signature.'],
+    ['Lens', '#a28bff', '/lens/', '12 short chapters on how PRISM works.']] : null;
+  const HIT = []; let HOV = -1, SPOT = -1;
+  function tdraw(p, tl, fr, t) {
+    const i = TL.indexOf(tl), on = i == SPOT, f = 3 / (3 - p[2]), al = fr ? 1 : .45;
+    px.save(); px.globalAlpha = on ? 1 : al * .85;
+    px.shadowColor = tl[1]; px.shadowBlur = on ? 22 : 10; px.beginPath(); px.arc(p[0], p[1], (on ? 5.5 : 3.6) * f, 0, 7); px.fillStyle = tl[1]; px.fill(); px.shadowBlur = 0;
+    if (on) { const rr = 9 + 10 * ((t * 1.4) % 1); px.globalAlpha = 1 - ((t * 1.4) % 1); px.beginPath(); px.arc(p[0], p[1], rr, 0, 7); px.strokeStyle = tl[1]; px.lineWidth = 1.5; px.stroke(); px.globalAlpha = 1; }
+    if (!on && (p[0] < 110 || p[0] > PW - 70)) { px.restore(); return; }
+    const fs = Math.round((on ? 12.5 : 11) * Math.min(1.12, f)); px.font = '600 ' + fs + "px 'JetBrains Mono',ui-monospace,monospace";
+    const w = px.measureText(tl[0]).width + 16, h = fs + 10, lx = Math.max(6, Math.min(PW - w - 6, p[0] - w / 2)), ly = p[1] - 12 - h;
+    px.beginPath(); px.roundRect ? px.roundRect(lx, ly, w, h, h / 2) : px.rect(lx, ly, w, h); px.fillStyle = on ? 'rgba(18,20,23,.92)' : 'rgba(18,20,23,.72)'; px.fill();
+    px.strokeStyle = tl[1]; px.globalAlpha = on ? 1 : al * .55; px.lineWidth = 1; px.stroke();
+    px.globalAlpha = on ? 1 : al * .8; px.fillStyle = '#fff'; px.textAlign = 'center'; px.textBaseline = 'middle'; px.fillText(tl[0], lx + w / 2, ly + h / 2 + .5);
+    px.restore(); if (fr || on) HIT.push([lx - 6, ly - 6, w + 12, h + 30, i]);
+    if (on) SPOTP = p;
+  }
+  let SPOTP = null;
+  function spotCard(t) {
+    if (!TL || SPOT < 0 || pc.id != 'pc' || PW <= 700) return; const tl = TL[SPOT];
+    const cw = Math.min(PW * .82, 520), cx0 = PW / 2 - cw / 2, cy0 = Math.min(PH - 70, PH * .5 + Math.min(PW, PH) * .34 * .62 + 64);
+    if (SPOTP && cy0 > SPOTP[1]) { px.save(); px.globalAlpha = .5; px.strokeStyle = tl[1]; px.setLineDash([3, 5]); px.beginPath(); px.moveTo(SPOTP[0], SPOTP[1] + 6); px.lineTo(PW / 2, cy0); px.stroke(); px.restore(); }
+    px.save(); px.beginPath(); px.roundRect ? px.roundRect(cx0, cy0, cw, 62, 14) : px.rect(cx0, cy0, cw, 62); px.fillStyle = 'rgba(18,20,23,.9)'; px.fill(); px.strokeStyle = tl[1]; px.lineWidth = 1.2; px.stroke();
+    px.textAlign = 'left'; px.textBaseline = 'middle'; px.font = "600 11px 'JetBrains Mono',ui-monospace,monospace"; px.fillStyle = tl[1];
+    px.fillText(String(SPOT + 1).padStart(2, '0') + ' / ' + TL.length, cx0 + 16, cy0 + 20);
+    px.font = "700 15px Inter,system-ui,sans-serif"; px.fillStyle = '#fff'; px.fillText(tl[0] + '  →', cx0 + 86, cy0 + 20);
+    px.font = "13px Inter,system-ui,sans-serif"; px.fillStyle = 'rgba(220,224,232,.85)'; px.fillText(tl[3], cx0 + 16, cy0 + 43, cw - 32);
+    px.restore(); HIT.push([cx0, cy0, cw, 62, SPOT]);
+  }
+  if (hero && TL) {
+    const at = e => { if (!pc || e.target.closest('a,button,input,textarea,select,.hca,.hgh')) return -1; const r = pc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; for (let k = HIT.length - 1; k >= 0; k--) { const h = HIT[k]; if (x >= h[0] && x <= h[0] + h[2] && y >= h[1] && y <= h[1] + h[3]) return h[4]; } return -1; };
+    hero.addEventListener('pointermove', e => { HOV = at(e); hero.style.cursor = HOV >= 0 ? 'pointer' : ''; });
+    hero.addEventListener('pointerleave', () => { HOV = -1; hero.style.cursor = ''; });
+    hero.addEventListener('click', e => { const i = at(e); if (i >= 0) location.href = TL[i][2]; });
+  }
   function pdraw(t) {
     if (!pc || !visible(pc)) return; { const r = pc.getBoundingClientRect(); if (Math.abs(r.width - (PW || 0)) > .5 || Math.abs(r.height - (PH || 0)) > .5) psize(); if (!PW) return; }
     const S = Math.min(PW, PH) * .34, cx = PW / 2, cy = PH * .5; px.clearRect(0, 0, PW, PH);
     const ry = Math.sin(t * .35) * .45, proj = v => { const f = 3 / (3 - v[2]); return [cx + v[0] * S * f, cy + v[1] * S * f, v[2]]; };
     const g = px.createRadialGradient(cx, cy, 0, cx, cy, S * 1.6); g.addColorStop(0, 'rgba(124,140,255,.13)'); g.addColorStop(1, 'rgba(124,140,255,0)'); px.fillStyle = g; px.fillRect(0, 0, PW, PH);
-    const back = [], front = [];
+    const back = [], front = []; HIT.length = 0;
+    if (TL) { const k = Math.floor(t / 2.4) % TL.length; SPOT = HOV >= 0 ? HOV : k; }
     for (const o of PO) {
       const pts = []; for (let k = 0; k <= 160; k++) { const a = k / 160 * TAU; pts.push(proj(rot3([Math.cos(a) * o.a, Math.sin(a) * o.b, 0], ry, o.tx, o.tz))); }
       for (let k = 0; k < 160; k++) { (pts[k][2] < 0 ? back : front).push(['l', pts[k], pts[k + 1]]); }
-      for (let j = 0; j < 3; j++) { const a = (t * o.sp + j / 3) * TAU; const p = proj(rot3([Math.cos(a) * o.a, Math.sin(a) * o.b, 0], ry, o.tx, o.tz)); (p[2] < 0 ? back : front).push(['n', p, j == 1 ? '#ff9f43' : '#7c8cff']); }
+      if (TL && pc.id == 'pc' && PW > 700) { const oi = PO.indexOf(o), mine = TL.filter((_, i) => i % 3 == oi); mine.forEach((tl, j) => { const a = (t * o.sp * .55 + j / mine.length) * TAU; const p = proj(rot3([Math.cos(a) * o.a, Math.sin(a) * o.b, 0], ry, o.tx, o.tz)); (p[2] < 0 ? back : front).push(['t', p, tl]); }); }
+      else for (let j = 0; j < 3; j++) { const a = (t * o.sp + j / 3) * TAU; const p = proj(rot3([Math.cos(a) * o.a, Math.sin(a) * o.b, 0], ry, o.tx, o.tz)); (p[2] < 0 ? back : front).push(['n', p, j == 1 ? '#ff9f43' : '#7c8cff']); }
     }
-    const seg = (L, al) => { for (const e of L) { if (e[0] == 'l') { px.beginPath(); px.moveTo(e[1][0], e[1][1]); px.lineTo(e[2][0], e[2][1]); px.strokeStyle = 'rgba(124,140,255,' + al + ')'; px.lineWidth = 1.3; px.stroke(); } else { const [p, col] = [e[1], e[2]]; px.save(); px.shadowColor = col; px.shadowBlur = 16; px.globalAlpha = Math.min(1, al * 2.4); px.beginPath(); px.arc(p[0], p[1], 4.2, 0, 7); px.fillStyle = col; px.fill(); px.restore(); } } };
+    const seg = (L, al) => { for (const e of L) { if (e[0] == 'l') { px.beginPath(); px.moveTo(e[1][0], e[1][1]); px.lineTo(e[2][0], e[2][1]); px.strokeStyle = 'rgba(124,140,255,' + al + ')'; px.lineWidth = 1.3; px.stroke(); } else if (e[0] == 't') { tdraw(e[1], e[2], al > .3, t); } else { const [p, col] = [e[1], e[2]]; px.save(); px.shadowColor = col; px.shadowBlur = 16; px.globalAlpha = Math.min(1, al * 2.4); px.beginPath(); px.arc(p[0], p[1], 4.2, 0, 7); px.fillStyle = col; px.fill(); px.restore(); } } };
     seg(back, .18);
     for (const p of P) { const v = proj(rot3([p.x, p.y, p.z], ry, 0, 0)); const tw = .55 + .45 * Math.sin(t * 2.2 + p.ph); px.globalAlpha = .35 + .55 * tw; px.beginPath(); px.arc(v[0], v[1], p.r * (1 + v[2] * .4), 0, 7); px.fillStyle = p.c; px.fill(); }
-    px.globalAlpha = 1; seg(front, .42);
+    px.globalAlpha = 1; seg(front, .42); spotCard(t);
   }
 
   /* ---------- living line art for cards ---------- */

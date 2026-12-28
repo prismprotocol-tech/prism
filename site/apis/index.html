@@ -127,6 +127,7 @@ footer{border-top:1px solid var(--ln);padding:26px 0 40px;color:var(--mut);font-
 <h3>Make a paid call</h3><p class="sub">Pick an API, change the inputs if you like, then run it.</p>
 <label for="api">API</label><select class="in" id="api"></select>
 <label for="params">Inputs (JSON)</label><textarea id="params" spellcheck="false"></textarea>
+<div id="vbox" hidden style="margin-top:10px;border:1px dashed #3a3f48;border-radius:12px;padding:12px"><div style="font:600 12px 'JetBrains Mono';letter-spacing:.1em;color:#9aa1ad;margin-bottom:8px">YOUR VOICE CLIP</div><div class="btns"><button class="btn sec" id="bRec" type="button">● Record</button><label class="btn sec" style="cursor:pointer">Upload a clip<input id="vFile" type="file" accept="audio/*" hidden></label></div><div id="vInfo" style="font-size:13px;color:#9aa1ad;margin-top:8px">Record up to 60 seconds, or upload an audio file under 4 MB.</div><audio id="vPrev" controls hidden style="width:100%;margin-top:8px"></audio></div>
 <div class="btns" style="margin-top:12px"><button class="btn" id="bRun">Run</button></div>
 <div class="msg" id="m2"></div>
 <div id="res"></div>
@@ -246,18 +247,31 @@ $('bOut').onclick = async () => {
   } catch (e) { say('m1', e.message, 'err'); } b.disabled = false;
 };
 // ---- paid call ----
-function pick() { const a = APIS.find(x => x.id === $('api').value); if (!a) return; $('params').value = JSON.stringify(a.example || {}, null, 1); $('bRun').textContent = `Run · ${a.price} PRISM`; }
+let VOICE = null, REC = null;
+function pick() { const a = APIS.find(x => x.id === $('api').value); if (!a) return; const v = a.id === 'transcribe'; $('vbox').hidden = !v; $('params').value = JSON.stringify(v ? { audio: VOICE ? '(your clip below, ' + Math.round(VOICE.length * 0.75 / 1024) + ' KB)' : '(record or upload a clip below)', language: 'en' } : (a.example || {}), null, 1); $('bRun').textContent = `Run · ${a.price} PRISM`; }
+function setVoice(d, label) { VOICE = d; $('vPrev').src = d; $('vPrev').hidden = false; $('vInfo').textContent = label + ' · ' + Math.round(d.length * 0.75 / 1024) + ' KB, ready to send.'; pick(); }
+const readAsData = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+$('vFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 4 * 1024 * 1024) { $('vInfo').textContent = 'That file is over 4 MB. Use a shorter clip.'; return; } const d = await readAsData(f); setVoice(d.replace(/^data:[^;,]*/, 'data:' + (f.type && f.type.startsWith('audio/') ? f.type : 'audio/mpeg')), f.name); };
+$('bRec').onclick = async () => {
+  if (REC) { REC.stop(); return; }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true }); const ch = []; REC = new MediaRecorder(st); const t0 = Date.now();
+    REC.ondataavailable = e => e.data.size && ch.push(e.data);
+    REC.onstop = async () => { st.getTracks().forEach(t => t.stop()); clearInterval(REC._t); REC = null; $('bRec').textContent = '● Record again'; const blob = new Blob(ch, { type: ch[0]?.type || 'audio/webm' }); setVoice((await readAsData(blob)).replace(/^data:([^;,]*)[^,]*,/, (m, t) => 'data:' + (t.split(';')[0] || 'audio/webm') + ';base64,'), 'Recorded ' + Math.round((Date.now() - t0) / 1000) + ' s'); };
+    REC.start(); $('bRec').textContent = '■ Stop'; REC._t = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $('vInfo').textContent = 'Recording… ' + s + ' s'; if (s >= 60 && REC) REC.stop(); }, 500);
+  } catch (e) { REC = null; $('vInfo').textContent = 'The microphone is not available here. Upload a clip instead.'; }
+};
 $('api').onchange = pick;
 $('bRun').onclick = async () => {
   const b = $('bRun'); b.disabled = true; say('m2', 'Signing the call with ML-DSA-44…'); $('res').innerHTML = '';
   try {
-    const id = $('api').value; let params; try { params = JSON.parse($('params').value || '{}'); } catch { throw new Error('Inputs are not valid JSON.'); }
+    const id = $('api').value; let params; try { params = JSON.parse($('params').value || '{}'); } catch { throw new Error('Inputs are not valid JSON.'); } if (id === 'transcribe') { if (!VOICE) throw new Error('Record or upload a voice clip first.'); params.audio = VOICE; }
     const nonce = PG.hex(crypto.getRandomValues(new Uint8Array(8))).slice(2), ts = Date.now();
     const sig = PG.hex(PG.sign(PG.callMsg(CHAIN, INFO.gate, K.addr, id, nonce, ts, PG.H(PG.canon(params))), K.sk));
     const r = await post(GATE + '/call/' + id, { addr: K.addr, pk: PG.hex(K.pk), nonce, ts, params, sig });
     const okSig = PG.verify(r.receipt.sig, PG.receiptMsg(r.receipt), INFO.gatePk), okRes = r.receipt.res === PG.H(PG.canon(r.result));
     say('m2', `Paid ${r.receipt.priceText} PRISM. ${r.balance} PRISM left in your balance.`, 'ok');
-    const IMG = r.result && typeof r.result.image === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(r.result.image) ? r.result.image : null; $('res').innerHTML = `${IMG ? `<img alt="Generated image" src="${IMG}" style="display:block;width:100%;max-width:520px;border-radius:14px;margin:0 0 12px;border:1px solid #3a3f48">` : ''}<pre class="out">${esc(JSON.stringify(IMG ? { ...r.result, image: '(image above, ' + Math.round(IMG.length * 0.75 / 1024) + ' KB)' } : r.result, null, 2))}</pre><div class="vf">${okSig && okRes ? '✓ Receipt #' + r.receipt.id + ' checked: signed with ML-DSA-44 and matches this answer' : '✕ Receipt did not check'}</div>`;
+    const AUD = r.result && typeof r.result.audio === 'string' && /^data:audio\/(mpeg|wav|mp3);base64,[A-Za-z0-9+/=]+$/.test(r.result.audio) ? r.result.audio : null; const IMG = r.result && typeof r.result.image === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(r.result.image) ? r.result.image : null; $('res').innerHTML = `${AUD ? `<audio controls src="${AUD}" style="display:block;width:100%;max-width:520px;margin:0 0 12px"></audio>` : ''}${IMG ? `<img alt="Generated image" src="${IMG}" style="display:block;width:100%;max-width:520px;border-radius:14px;margin:0 0 12px;border:1px solid #3a3f48">` : ''}<pre class="out">${esc(JSON.stringify(IMG ? { ...r.result, image: '(image above, ' + Math.round(IMG.length * 0.75 / 1024) + ' KB)' } : AUD ? { ...r.result, audio: '(audio above, ' + Math.round(AUD.length * 0.75 / 1024) + ' KB)' } : r.result, null, 2))}</pre><div class="vf">${okSig && okRes ? '✓ Receipt #' + r.receipt.id + ' checked: signed with ML-DSA-44 and matches this answer' : '✕ Receipt did not check'}</div>`;
     mine(); stats(); loadApis();
   } catch (e) { say('m2', e.message, 'err'); } b.disabled = false;
 };

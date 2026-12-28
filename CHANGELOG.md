@@ -2,6 +2,21 @@
 
 Dates are in UTC.
 
+## 2026-12-28
+
+### Added
+- `site/scan/`: PRISM Scan. Paste any address and see if its public key is already exposed on Ethereum, Robinhood Chain, Base, Arbitrum and Optimism. Read-only, with a share card.
+- `site/lucky/`: PRISM Lucky Block. Free giveaways: lock a list, and a future PRISM Chain block signed with ML-DSA-44 picks the winners. The same result in every browser.
+- `site/stats/`: PRISM Stats. Live numbers read straight from PRISM Chain, Robinhood Chain and PRISM APIs, plus a search box for PRISM Chain.
+- `site/track/`: Bridge Tracker. Follow a bridge transfer step by step: locked, signed by the validators, arrived.
+- `site/start/`: Start Here. Buy, stake and bridge PRISM in 3 steps, with a read-only progress check.
+- `site/apis/`: Voice APIs. Text to speech and speech to text, paid in PRISM, with a signed receipt. Record or upload a clip on the page.
+
+### Changed
+- `site/stake/`: your own stake, unstake and claim history, and earned NVDA marked live.
+- `site/chain/`: searching a Robinhood Chain hash now says what it is, and bridge transfers link to the tracker. The bridge page links to the tracker after a lock.
+- `site/theme.js`: the home page orbit now shows the new tools.
+
 ## 2026-12-27
 
 ### Added
