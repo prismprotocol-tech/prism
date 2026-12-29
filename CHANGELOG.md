@@ -2,6 +2,20 @@
 
 Dates are in UTC.
 
+## 2026-12-29
+
+### Added
+- `site/builder/`: Site Builder. Describe a page in one sentence and get a live link. Ask for changes and it rebuilds. Paid in PRISM per page, with a receipt signed with ML-DSA-44.
+- `site/studio/`: Image Studio. Make a picture from text, then paint over a part to redraw it. Paid in PRISM per result.
+- `site/video/`: Video Studio. The clip is written out with timings; click a sentence to cut it and save the edited video. Editing runs in your browser.
+- `site/automations/`: Automations. Free price alerts and page-change alerts, here on the page or in your own channel through a webhook. Up to 5 watches.
+- `site/tools.js`, `site/tools.css`: shared wallet panel for the new tools: browser key, balances, top up and take back.
+
+### Changed
+- `site/models/`: now the Model Directory. Pay-per-call models in PRISM APIs sit at the top of the page, each linked to the tool that uses it.
+- `site/pricing/`: every price of the new tools in one table.
+- `site/home/` and the menus on other pages: the new tools and the Model Directory are listed under Products.
+
 ## 2026-12-28
 
 ### Added

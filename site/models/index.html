@@ -158,7 +158,20 @@ footer a{color:var(--soft)}
 }
 </style>
 <link rel="stylesheet" href="/theme.css">
-<style>:root{color-scheme:dark}</style></head>
+<style>:root{color-scheme:dark}</style><style>
+.ppcs{margin-top:30px;border:1px solid rgba(61,220,151,.35);border-radius:20px;padding:20px;background:linear-gradient(180deg,rgba(61,220,151,.07),rgba(61,220,151,0))}
+.ppch{display:flex;justify-content:space-between;gap:24px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+.ppch .ppt{margin:0;font:700 24px/1.2 'Inter Tight',sans-serif}.ppch .ppt span{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em;background:#3ddc97;color:#06150e;border-radius:6px;padding:3px 7px;vertical-align:4px;margin-right:6px}
+.ppch p{margin:0;max-width:560px;color:var(--soft,#b9bcc2);font-size:15px}
+.ppcg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ppc{display:flex;flex-direction:column;gap:4px;border:1px solid var(--ln,#262a31);border-radius:14px;padding:14px;background:#14171c;text-decoration:none;color:inherit;transition:.15s;min-width:0}
+.ppc:hover{border-color:#3ddc97;transform:translateY(-2px)}
+.ppc small{color:var(--mut,#8a9099);font-size:12.5px}.ppc b{font-size:16px}
+.ppc span{font-size:13px;color:var(--mut,#8a9099)}.ppc em{font:600 15px 'JetBrains Mono',monospace;font-style:normal;color:#3ddc97}
+.ppc i{font-style:normal;font-size:13px;margin-top:auto;padding-top:8px;color:#7c8cff}
+@media(max-width:1000px){.ppcg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){.ppcg{grid-template-columns:1fr}}
+</style>
+</head>
 <body class="mtitle-ink">
 <nav><div class="w">
  <a class="brand" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#sg)" stroke-width="1.4"/></svg>PRISM</a>
@@ -168,9 +181,9 @@ footer a{color:var(--soft)}
 <header class="top"><div class="w">
  <div class="hrow">
   <div>
-   <p class="kick"><i></i>LIVE MODEL LIST</p>
+   <p class="kick"><i></i>MODEL DIRECTORY · LIVE</p>
    <h1>Every model, <span>by price.</span></h1>
-   <p class="lede">The models behind the PRISM AI desk and developer API. Pick one, copy its id, and use it in the Console. Prices are USD per 1 million tokens.</p>
+   <p class="lede">The models behind the PRISM AI desk, the developer API and the pay-per-call tools. Pick one, copy its id, and use it in the Console. Prices are USD per 1 million tokens.</p>
   </div>
   <div class="figs" id="figs">
    <div class="fig"><b id="fN">–</b><small>models</small></div>
@@ -180,6 +193,11 @@ footer a{color:var(--soft)}
   </div>
  </div>
 
+
+ <section id="pay-per-call" class="ppcs" aria-label="Pay-per-call models">
+  <div class="ppch"><div class="ppt" role="heading" aria-level="2"><span>NEW</span> Pay-per-call models in PRISM APIs</div><p>Image, page and voice models you pay for per call in PRISM. Every call gets a receipt signed with ML-DSA-44, and nothing is charged if a call fails.</p></div>
+  <div class="ppcg"><a class="ppc" href="/studio/"><small>Image from text</small><b>FLUX.1 schnell</b><span><em>2,000 PRISM</em> per call</span><i>Use it in Image Studio →</i></a><a class="ppc" href="/studio/"><small>Paint over a part, redraw it</small><b>Stable Diffusion 1.5 inpainting</b><span><em>2,500 PRISM</em> per call</span><i>Use it in Image Studio →</i></a><a class="ppc" href="/builder/"><small>Builds a whole web page</small><b>Llama 3.3 70B</b><span><em>3,000 PRISM</em> per call</span><i>Use it in Site Builder →</i></a><a class="ppc" href="/video/"><small>Speech to text, with timings</small><b>Whisper large v3 turbo</b><span><em>1,500 PRISM</em> per call</span><i>Use it in Video Studio →</i></a><a class="ppc" href="/apis/"><small>Text to speech</small><b>MeloTTS</b><span><em>1,000 PRISM</em> per call</span><i>Use it in PRISM APIs →</i></a></div>
+ </section>
  <div class="pdemo" data-demo="models" style="margin-top:28px"></div>
  <section class="spec" aria-label="Price spectrum">
   <div class="spec-h"><h2>Price spectrum · output price per 1M tokens</h2><p>Each dot is a model. Left is cheaper. Tap a dot to find it below.</p></div>

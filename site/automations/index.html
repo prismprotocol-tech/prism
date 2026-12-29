@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automations · PRISM</title>
+<meta name="description" content="Free price alerts and web page change alerts. Set a watch once and get told on this page or in your Discord or Slack channel. Times in UTC.">
+<link href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools.css">
+<style>/* VOICE work · IDEA a signal board · PICTURE live list of watches and alerts · COLOUR PRISM dark + mint/ice · TYPE Inter Tight/Inter · LAYOUT feed left, form right; phone: feed then form */
+
+.feed{border:1px solid var(--ln);border-radius:18px;overflow:hidden;min-width:0}
+.fh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--ln);background:#15181e}
+.fh b{font:700 17px Inter Tight}
+.w1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid #1f232b}
+.w1 .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 13px 'JetBrains Mono';background:rgba(61,220,151,.12);color:var(--mint)}
+.w1 .ic.pg{background:rgba(124,140,255,.14);color:var(--ice)}
+.w1 b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.w1 small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al{padding:12px 18px;border-bottom:1px solid #1f232b;font-size:14px;color:var(--soft)}.al time{display:block;font:12px 'JetBrains Mono';color:var(--mut)}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg .on{border-color:var(--mint);color:var(--mint)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.free{font:600 11px 'JetBrains Mono';letter-spacing:.12em;color:var(--mint)}
+</style><link rel="stylesheet" href="/theme.css">
+<style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lg)" stroke-width="1.4"/></svg>PRISM</a><span><a class="nl" href="/apis/">APIs</a><a class="nl" href="/pricing/">Pricing</a><a class="nl" href="/home/">All tools</a></span></div></nav>
+<main class="w">
+
+<div class="top"><div class="k">AUTOMATIONS · LIVE · FREE</div>
+<h1>Set it once. <em>Get told when it happens.</em></h1>
+<p class="lead">Watch a token price or any web page. PRISM checks on a schedule and tells you when a price crosses your line or a page changes: here on this page, and in your own chat app through a webhook. Free, up to 5 watches.</p></div>
+<div class="split">
+<div class="feed"><div class="fh"><b>Your watches</b><span class="sm" id="cnt">0 of 5</span></div><div id="list"><div class="al">No watches yet. Add one on the right: a ready example is filled in.</div></div>
+<div class="fh" style="border-top:1px solid var(--ln)"><b>Alerts</b><button class="b2" id="ref" type="button" style="padding:6px 10px;font-size:13px">Refresh</button></div><div id="alerts"><div class="al">Alerts land here, newest first, with the time in UTC.</div></div></div>
+<div class="card"><h3>Add a watch <span class="free">FREE</span></h3>
+<div class="seg"><button class="b2 on" id="kP" type="button">Token price</button><button class="b2" id="kG" type="button">Web page</button></div>
+<div id="fP"><label for="tok">Token contract (Robinhood Chain or other chains)</label><input id="tok" value="0x5fd0489393f1219c36d24df9452a1016b03919ed" spellcheck="false">
+<div class="two"><div><label for="op">When price is</label><select id="op"><option value="above">above</option><option value="below">below</option></select></div><div><label for="val">USD</label><input id="val" inputmode="decimal" placeholder="0.0001"></div></div></div>
+<div id="fG" hidden><label for="url">Page link (https)</label><input id="url" placeholder="https://example.com/news" spellcheck="false"><p class="sm">You get an alert when the text on the page changes.</p></div>
+<label for="lab">Name (optional)</label><input id="lab" maxlength="60" placeholder="PRISM price">
+<label for="hook">Webhook (optional)</label><input id="hook" placeholder="https://discord.com/api/webhooks/…" spellcheck="false">
+<p class="sm">Paste a Discord or Slack incoming-webhook link to get alerts in your channel. Leave it empty to see alerts on this page only.</p>
+<div class="row"><button class="b1" id="add" type="button">Add watch</button></div>
+<div class="msg" id="m" aria-live="polite"></div>
+<p class="sm">Your watches are tied to a private key made in this browser. Clearing site data removes access to them.</p></div>
+</div>
+<div class="steps"><div><b>Price lines</b><p>Pick a token and a line in USD. You hear about it once when it crosses, then again only after it crosses back.</p></div><div style="--c:var(--ice)"><b>Page changes</b><p>Docs, listings, announcements: get told when the words on the page change.</p></div><div style="--c:var(--yel)"><b>Times in UTC</b><p>Every alert carries the time it fired, in UTC.</p></div></div>
+
+</main>
+<footer><div class="w">PRISM tools run on PRISM Chain, where every block is signed with quantum-resistant ML-DSA-44. All times in UTC. Prices can change; the price on the button is the one that counts.</div></footer>
+<script>
+const GATE = 'https://prism-apis.prismprotocoltech.workers.dev', $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const post = async (p, b) => { const r = await fetch(GATE + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json().catch(() => ({ error: 'No answer, try again.' })); if (!r.ok || j.error) throw new Error(j.error || r.status); return j; };
+let TOK = null; try { TOK = localStorage.getItem('pa_watch_key'); } catch {}
+if (!TOK || !/^[0-9a-f]{64}$/.test(TOK)) { TOK = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('pa_watch_key', TOK); } catch {} }
+const utc = t => new Date(t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const usd = v => { v = Number(v); return v >= 1 ? v.toFixed(2) : v.toFixed(12).replace(/0+$/, ''); };
+let kind = 'price';
+function setKind(k) { kind = k; $('fP').hidden = k !== 'price'; $('fG').hidden = k !== 'page'; $('kP').classList.toggle('on', k === 'price'); $('kG').classList.toggle('on', k === 'page'); }
+$('kP').onclick = () => setKind('price'); $('kG').onclick = () => setKind('page');
+async function load() {
+  try {
+    const r = await post('/watches', { token: TOK }); $('cnt').textContent = r.watches.length + ' of 5';
+    $('list').innerHTML = r.watches.length ? r.watches.map(w => `<div class="w1"><div class="ic ${w.kind === 'page' ? 'pg' : ''}">${w.kind === 'page' ? 'WEB' : '$'}</div><div><b>${esc(w.label || (w.kind === 'page' ? w.target : w.target.slice(0, 10) + '…' + w.target.slice(-4)))}</b><small>${w.kind === 'price' ? `Alert when ${esc(w.op)} $${esc(usd(w.value))} · last seen $${esc(usd(w.last))}` : esc(w.target)} · checked ${w.checked ? esc(utc(w.checked)) : 'soon'}${w.hasHook ? ' · webhook on' : ''}</small></div><button class="b2" data-id="${w.id}" type="button" style="padding:6px 10px;font-size:13px">Remove</button></div>`).join('') : '<div class="al">No watches yet. Add one on the right: a ready example is filled in.</div>';
+    $('list').querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => { b.disabled = true; try { await post('/watch/delete', { token: TOK, id: +b.dataset.id }); } catch (e) { alertMsg(e.message, 'err'); } load(); });
+    $('alerts').innerHTML = r.alerts.length ? r.alerts.map(a => `<div class="al"><time>${esc(utc(a.time))}</time>${esc(a.text.replace(/^PRISM Automations: /, ''))}</div>`).join('') : '<div class="al">Alerts land here, newest first, with the time in UTC.</div>';
+  } catch (e) { $('alerts').innerHTML = `<div class="al">${esc(e.message)}</div>`; }
+}
+const alertMsg = (t, c = '') => { $('m').textContent = t; $('m').className = 'msg ' + c; };
+$('add').onclick = async () => {
+  const b = $('add'); b.disabled = true; alertMsg('Checking it once now…');
+  try {
+    const body = { token: TOK, kind, label: $('lab').value.trim(), hook: $('hook').value.trim() || undefined };
+    if (kind === 'price') Object.assign(body, { target: $('tok').value.trim(), op: $('op').value, value: Number($('val').value) }); else body.target = $('url').value.trim();
+    const r = await post('/watch', body); alertMsg(r.now ? `Added. Price right now: $${usd(r.now)}.` : 'Added. You will be told when the page changes.', 'ok'); load();
+  } catch (e) { alertMsg(e.message, 'err'); } b.disabled = false;
+};
+$('ref').onclick = load; load(); setInterval(load, 60000);
+</script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>
+</body></html>

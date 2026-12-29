@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site Builder · PRISM</title>
+<meta name="description" content="Describe a web page in plain words and PRISM builds it, with its own link. Edit it by asking. Pay per use in PRISM with signed receipts.">
+<link href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools.css">
+<style>/* VOICE everyday · IDEA a browser window that fills itself · PICTURE live preview frame · COLOUR PRISM dark + mint · TYPE Inter Tight/Inter · LAYOUT preview left, controls right; phone: preview then controls */
+
+.frame{border:1px solid var(--ln);border-radius:18px;overflow:hidden;background:#0e1013;min-width:0}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln);background:#15181e}
+.bar i{width:10px;height:10px;border-radius:50%;background:#2c3038;display:inline-block}
+.bar code{flex:1;min-width:0;font:12px 'JetBrains Mono';color:var(--mut);background:#0e1013;border:1px solid var(--ln);border-radius:8px;padding:6px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame iframe{display:block;width:100%;height:min(62vh,560px);border:0;background:#fff}
+.tag{font:600 11px 'JetBrains Mono';letter-spacing:.12em;color:var(--yel)}
+.hist a{display:block;font:13px 'JetBrains Mono';padding:6px 0;border-bottom:1px solid #1f232b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style><link rel="stylesheet" href="/theme.css">
+<style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lg)" stroke-width="1.4"/></svg>PRISM</a><span><a class="nl" href="/apis/">APIs</a><a class="nl" href="/pricing/">Pricing</a><a class="nl" href="/home/">All tools</a></span></div></nav>
+<main class="w">
+
+<div class="top"><div class="k">SITE BUILDER · LIVE</div>
+<h1>Describe a page. <em>Get a link.</em></h1>
+<p class="lead">Write what you want in plain words. PRISM builds a finished one-page site, shows it here, and gives it its own link. Want a change? Say it, and the page is rebuilt with your edit.</p></div>
+<div class="split">
+<div class="frame"><div class="bar"><i></i><i></i><i></i><code id="url">example page · build yours on the right</code><a class="b2" id="open" href="#" target="_blank" rel="noopener" hidden style="padding:6px 10px;font-size:13px">Open</a></div>
+<iframe id="view" sandbox="allow-scripts" title="Page preview"></iframe></div>
+<div>
+<div class="card"><h3 id="h3">1 · Say what you want</h3>
+<label for="p">Your page</label><textarea id="p" maxlength="1500">A one-page site for a small coffee stand called Morning Lab: short welcome, menu with 6 drinks and prices, opening hours, address block, warm cream and brown colours.</textarea>
+<div id="presets"><button class="chip" data-p="A personal portfolio for a 3D artist: big name header, 6 project cards with colour gradients, short bio, contact email shown as text.">Portfolio</button><button class="chip" data-p="A landing page for a weekend hackathon: date and time in UTC, schedule, prizes, FAQ, and a big join button that links to a Telegram group.">Event</button><button class="chip" data-p="A clean one-page menu for a ramen shop with 8 bowls, prices, spice levels and allergy notes. Dark red and black.">Menu</button></div>
+<div class="row"><button class="b1" id="go" type="button">Build page · 3,000 PRISM</button></div>
+<div class="msg" id="m" aria-live="polite"></div><div class="rec" id="rec"></div>
+<div id="edit" hidden><label for="c">2 · Change it</label><input id="c" maxlength="1500" placeholder="Make the header green and add a gallery section"><div class="row"><button class="b2" id="go2" type="button">Apply change · 3,000 PRISM</button><button class="b2" id="copy" type="button">Copy link</button></div></div>
+</div>
+<div class="card" style="margin-top:14px" id="wallet"></div>
+</div></div>
+<div class="steps"><div><b>Plain words in</b><p>No code, no templates to fight with. Ask for sections, colours and text.</p></div><div style="--c:var(--ice)"><b>Edit by asking</b><p>Each change starts from your last page, so the parts you liked stay.</p></div><div style="--c:var(--vio)"><b>Safe by design</b><p>Pages run in a locked sandbox: no forms, no outside requests, nothing that can ask visitors for a seed phrase.</p></div></div>
+<section><div class="sh"><div><h2>Your pages</h2><p>Kept in this browser. Every page stays at its link.</p></div></div><div class="hist" id="hist"><p class="sm">Nothing built yet.</p></div></section>
+
+</main>
+<footer><div class="w">PRISM tools run on PRISM Chain, where every block is signed with quantum-resistant ML-DSA-44. All times in UTC. Prices can change; the price on the button is the one that counts.</div></footer>
+<script src="/apis/pg.js"></script><script src="/tools.js"></script><script>
+const $ = id => document.getElementById(id);
+const SAMPLE = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font:16px system-ui,sans-serif;background:#f6efe4;color:#3b2a1e}header{padding:56px 24px;background:linear-gradient(135deg,#6b3f22,#a86b3c);color:#fff}h1{margin:0;font-size:40px}main{padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.c{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001}.c b{display:block;font-size:18px}.t{position:fixed;left:10px;top:10px;font:600 11px monospace;background:#0008;color:#fff;padding:4px 8px;border-radius:6px}</style></head><body><div class="t">EXAMPLE</div><header><h1>Morning Lab</h1><p>Coffee from 07:00 UTC.</p></header><main><div class="c"><b>Flat white</b>$3.80</div><div class="c"><b>Cold brew</b>$4.20</div><div class="c"><b>Mocha</b>$4.50</div><div class="c"><b>Matcha</b>$4.00</div></main></body></html>`;
+$('view').srcdoc = SAMPLE;
+let cur = null; const H = (() => { try { return JSON.parse(localStorage.getItem('pb_sites') || '[]'); } catch { return []; } })();
+function hist() { $('hist').innerHTML = H.length ? H.slice().reverse().map(x => `<a href="${T.esc(x.url)}" target="_blank" rel="noopener">${T.esc(new Date(x.t).toISOString().slice(0, 16).replace('T', ' '))} UTC · ${T.esc(x.p.slice(0, 70))}</a>`).join('') : '<p class="sm">Nothing built yet.</p>'; }
+hist();
+document.querySelectorAll('#presets .chip').forEach(b => b.onclick = () => { $('p').value = b.dataset.p; });
+async function show(r, p) {
+  cur = r.result; const s = await T.J(T.GATE + '/src/' + cur.id);
+  $('view').removeAttribute('srcdoc'); $('view').srcdoc = s.html;
+  $('url').textContent = cur.url; $('open').href = cur.url; $('open').hidden = false; $('edit').hidden = false;
+  $('rec').innerHTML = T.receipt(r);
+  H.push({ id: cur.id, url: cur.url, p, t: Date.now() }); try { localStorage.setItem('pb_sites', JSON.stringify(H.slice(-30))); } catch {} hist();
+}
+async function run(btn, params) {
+  btn.disabled = true; $('m').className = 'msg'; $('m').textContent = 'Building your page… this takes 20 to 60 seconds.';
+  try { const r = await T.call('site', params); $('m').className = 'msg ok'; $('m').textContent = 'Done. Your page has its own link.'; await show(r, params.prompt); }
+  catch (e) { $('m').className = 'msg err'; $('m').textContent = e.message; }
+  btn.disabled = false;
+}
+$('go').onclick = () => run($('go'), { prompt: $('p').value.trim() });
+$('go2').onclick = () => { if (!cur) return; const c = $('c').value.trim(); if (c.length < 5) { $('m').className = 'msg err'; $('m').textContent = 'Say what to change.'; return; } run($('go2'), { prompt: c, base: cur.id }); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(cur.url); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = cur.url; } setTimeout(() => $('copy').textContent = 'Copy link', 2000); };
+</script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>
+</body></html>

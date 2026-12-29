@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing · PRISM</title>
+<meta name="description" content="Every PRISM price in one place: APIs per call, GPU Compute and PRISM Desktop per minute, Console credits and AI models per 1M tokens. Free to start.">
+<link href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>/* VOICE work · IDEA a printed rate card · PICTURE four rate tiles, then one ruled table per product, read live from the chain and the APIs */
+:root{--bg:#121417;--ln:#2c3038;--ink:#ffffff;--mut:#9aa1ad;--soft:#d3d6dc;--ice:#7c8cff;--mint:#3ddc97;--vio:#a28bff;--red:#ff5a6e;--org:#ff9f43;--yel:#ffd166}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(ellipse at 85% -10%,#171626 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#121e24 0,transparent 50%),var(--bg);min-height:100vh}
+a{color:var(--ice);text-decoration:none}[hidden]{display:none!important}
+.w{max-width:1160px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:rgba(18,20,23,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+nav .w{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px Inter Tight;letter-spacing:.08em;color:var(--ink)}.logo svg{width:28px;height:28px}
+.nl{color:var(--soft);font-size:14px;margin-left:16px}
+.k{font:600 12px 'JetBrains Mono';letter-spacing:.2em;color:var(--mint)}
+h1{font:700 clamp(38px,5.4vw,60px)/1.02 Inter Tight;letter-spacing:-.03em;margin:12px 0 14px}h1 em{font-style:normal;color:var(--mint)}
+.lead{color:var(--soft);margin:0;font-size:17px;max-width:640px}
+.top{padding:48px 0 26px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0 10px}
+.tile{border:1px solid var(--ln);border-radius:20px;padding:20px;background:linear-gradient(160deg,rgba(21,25,33,.92),rgba(18,20,23,.92));min-width:0;display:block;color:var(--ink);border-top:3px solid var(--c)}
+.tile:hover{border-color:var(--c)}
+.tile small{font:600 11px 'JetBrains Mono';letter-spacing:.16em;color:var(--c)}
+.tile b{display:block;font:700 34px/1.1 Inter Tight;letter-spacing:-.02em;margin:10px 0 2px}
+.tile span{display:block;color:var(--mut);font-size:14px}
+.tile i{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-top:12px}
+section{padding:34px 0;border-top:1px solid var(--ln)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h2{font:700 clamp(26px,3vw,34px)/1.1 Inter Tight;letter-spacing:-.02em;margin:0}
+.sh p{margin:6px 0 0;color:var(--mut);max-width:620px}
+.go{font:600 14px Inter;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;color:var(--ink);white-space:nowrap}.go:hover{border-color:var(--mint)}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+th{text-align:left;font:600 11px 'JetBrains Mono';letter-spacing:.14em;color:var(--mut);padding:12px 16px;border-bottom:1px solid var(--ln);background:rgba(255,255,255,.02)}
+td{padding:13px 16px;border-bottom:1px solid #1f232b;vertical-align:top}tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:'JetBrains Mono';white-space:nowrap}
+td small{display:block;color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:9px;vertical-align:1px}
+.live{font:600 11px 'JetBrains Mono';letter-spacing:.12em;color:var(--mint)}.live.off{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.box{border:1px solid var(--ln);border-radius:16px;padding:18px 20px;min-width:0}
+.box h3{margin:0 0 6px;font:700 18px Inter Tight}.box p{margin:0;color:var(--soft);font-size:15px}
+.free{display:flex;flex-wrap:wrap;gap:8px}
+.free a{border:1px solid var(--ln);border-radius:999px;padding:8px 14px;color:var(--soft);font-size:14px}.free a:hover{border-color:var(--mint);color:var(--ink)}
+.pl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pl div{border:1px dashed var(--ln);border-radius:14px;padding:14px;min-width:0}.pl b{display:block;font-size:15px}.pl span{font:600 11px 'JetBrains Mono';letter-spacing:.12em;color:var(--yel)}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+footer{padding:30px 0 50px;color:var(--mut);font-size:13px;border-top:1px solid var(--ln)}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tiles,.grid2{grid-template-columns:1fr}.nl{display:none}}
+</style><link rel="stylesheet" href="/theme.css">
+<style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lg)" stroke-width="1.4"/></svg>PRISM</a><span><a class="nl" href="/apis/">APIs</a><a class="nl" href="/compute/">GPU Compute</a></span></div></nav>
+<main class="w">
+<div class="top"><div class="k">PRICING · ALL IN ONE PLACE</div>
+<h1>Pay per use. <em>Free to start.</em></h1>
+<p class="lead">No subscription. Every PRISM product shows its price before you sign, and most tools are free. Prices below are read live from PRISM APIs and from the contract on Robinhood Chain.</p>
+<div class="tiles">
+<a class="tile" href="#apis" style="--c:var(--mint)"><small>PRISM APIS</small><b id="tA">500 – 2,000</b><span>PRISM per call</span><i>Pay only when an answer comes back</i></a>
+<a class="tile" href="#gpu" style="--c:var(--ice)"><small>GPU COMPUTE</small><b id="tG">from $0.45</b><span>per hour, paid by the minute</span><i>100 credits = 1 USD</i></a>
+<a class="tile" href="#desk" style="--c:var(--vio)"><small>PRISM DESKTOP</small><b id="tD">$0.03</b><span>per hour</span><i>0.05 credits per minute</i></a>
+<a class="tile" href="#console" style="--c:var(--org)"><small>CONSOLE API</small><b>Free</b><span>up to 50 requests a day</span><i>Then 1 credit per call</i></a>
+</div></div>
+
+<section id="apis"><div class="sh"><div><h2>PRISM APIs</h2><p>Signed calls with ML-DSA-44. Each answer comes with a signed receipt. Pay in PRISM on PRISM Chain, and take unused PRISM back any time.</p></div><a class="go" href="/apis/">Open APIs →</a></div>
+<div class="tw"><table><thead><tr><th>API</th><th>WHAT IT DOES</th><th class="n">PRICE PER CALL</th></tr></thead><tbody id="apiRows"></tbody></table></div>
+<div class="note"><span class="live off" id="apiLive">SAVED PRICES</span> · If the API cannot answer, nothing is charged.</div></section>
+
+<section id="gpu"><div class="sh"><div><h2>GPU Compute</h2><p>Rent a GPU by the minute with PRISM Compute Credit. You pick the minutes and see the full price before you sign. Unused minutes come back.</p></div><a class="go" href="/compute/">Open GPU Compute →</a></div>
+<div class="tw"><table><thead><tr><th>MACHINE</th><th class="n">CREDITS / MINUTE</th><th class="n">USD / HOUR</th><th class="n">USD / DAY</th></tr></thead><tbody id="gpuRows"></tbody></table></div>
+<div class="note"><span class="live off" id="gpuLive">SAVED PRICES</span> · 100 credits = 1 USD, a fixed price.</div></section>
+
+<section id="desk"><div class="sh"><div><h2>PRISM Desktop and Lumen Lab</h2><p>A private desktop in the browser, and GPU time for training your own model in Lumen Lab. Same credits, same by-the-minute billing.</p></div><a class="go" href="/desk/">Open PRISM Desktop →</a></div>
+<div class="tw"><table><thead><tr><th>PRODUCT</th><th class="n">CREDITS / MINUTE</th><th class="n">USD / HOUR</th><th class="n">USD / DAY</th></tr></thead><tbody id="deskRows"></tbody></table></div></section>
+
+<section id="console"><div class="sh"><div><h2>Console, AI desk and models</h2><p>One API key for many AI models, with a free daily allowance. Wallets that hold PRISM get a larger free allowance.</p></div><a class="go" href="/console/">Open Console →</a></div>
+<div class="grid2">
+<div class="box"><h3>Free plan</h3><p>Up to 50 requests a day, reset at 00:00 UTC. Sign-in is a free message signature, with no transaction and no approval.</p></div>
+<div class="box"><h3>After the free limit</h3><p>1 credit per API request or MCP tool call. Get credits by burning PRISM from your own wallet in Console. Failed calls give the credit back.</p></div>
+<div class="box"><h3>AI models</h3><p>Every model has its own price per 1M tokens (in and out), listed live on the Models page and refreshed about every 10 minutes.</p><p style="margin-top:10px"><a href="/models/">See every model and its price →</a></p></div>
+<div class="box"><h3>Daily cap per key</h3><p>Set a daily credit cap on each API key. If a key leaks, it cannot spend more than that.</p></div>
+</div></section>
+
+<section id="fees"><div class="sh"><div><h2>Network fees</h2><p>Paid to the network, never to PRISM. You see them before you sign.</p></div></div>
+<div class="grid2">
+<div class="box"><h3>PRISM Chain</h3><p>A small fee in PRISM on each transfer. It is burned, not kept by anyone.</p></div>
+<div class="box"><h3>Robinhood Chain</h3><p>Gas in ETH. Every transaction is simulated first and shows the network fee before your wallet opens.</p></div>
+</div></section>
+
+<section id="free"><div class="sh"><div><h2>Free to use</h2><p>No credits needed. Open and use them today.</p></div></div>
+<div class="free"><a href="/start/">Start here</a><a href="/scan/">PRISM Scan</a><a href="/stats/">PRISM Stats</a><a href="/track/">Bridge tracker</a><a href="/chain/">Explorer</a><a href="/live/">Live</a><a href="/verify/">Check the chain</a><a href="/playground/">Playground</a><a href="/lens/">PRISM Lens</a><a href="/app/">Wallet app</a><a href="/lab/">Lab</a><a href="/mind/">Lumen</a><a href="/lumen-lab/">Lumen Lab (in browser)</a><a href="/create/">Create a token</a><a href="/build/">Build</a><a href="/docs/">Docs</a></div></section>
+
+<section id="planned"><div class="sh"><div><h2>New tools</h2><p>Live now. Paid runs are billed per call from your PRISM APIs balance, with a signed receipt.</p></div></div>
+<div class="tw"><table><thead><tr><th>Tool</th><th>What you pay for</th><th class="n">Price</th></tr></thead><tbody>
+<tr><td><a href="/automations/"><b>Automations</b></a></td><td>Price and page alerts, up to 5 watches</td><td class="n">Free</td></tr>
+<tr><td><a href="/builder/"><b>Site Builder</b></a></td><td>One page built or changed</td><td class="n">3,000 PRISM</td></tr>
+<tr><td><a href="/studio/"><b>Image Studio</b></a></td><td>Image from text / redraw a painted part</td><td class="n">2,000 / 2,500 PRISM</td></tr>
+<tr><td><a href="/video/"><b>Video Studio</b></a></td><td>Writing out a clip (cutting and saving are free)</td><td class="n">1,500 PRISM</td></tr>
+<tr><td><a href="/models/#pay-per-call"><b>Model Directory</b></a></td><td>Every model and its price in one list</td><td class="n">Free to browse</td></tr>
+</tbody></table></div>
+<div class="pl" style="margin-top:14px;grid-template-columns:minmax(0,1fr)"><div><span>PLANNED</span><b>Picture to short clip, in Video Studio</b></div></div></section>
+</main>
+<footer><div class="w">Prices can change. The price on each product page, and in your wallet before you sign, is the one that counts. All times in UTC.</div></footer>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const N=(n,d=2)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const API0=[["Site builder","Describe a web page and get it with its own link","3000","#3ddc97"],["Edit part of an image","Paint over a part and say what goes there","2500","#ff9f43"],["PRISM Chain account","Balance, nonce and recent transactions of a PRISM Chain address","500","#2c3ee0"],["Robinhood Chain address","ETH balance, transactions and PRISM balance of an address","500","#0f9a62"],["Robinhood Chain token","Name, symbol, decimals and supply of a token","500","#e0761a"],["Quantum-safe draw","Pick winners with a future PRISM Chain block","1000","#3ddc97"],["Image from text","Turn a prompt into an image","2000","#ff6b9a"],["Text to speech","Turn text into an MP3","1000","#4cc9f0"],["Speech to text","Turn a voice clip into text","1500","#a28bff"],["Simulate a transaction","Will it work, why not, and how much gas","1000","#8b5cf6"]];
+function apiRows(L){L=L.slice().sort((a,b)=>Number(a[2])-Number(b[2]));$("apiRows").innerHTML=L.map(a=>`<tr><td><span class="dot" style="background:${/^#[0-9a-f]{6}$/i.test(a[3])?a[3]:"#3ddc97"}"></span><b>${esc(a[0])}</b></td><td>${esc(a[1])}</td><td class="n">${N(a[2],0)} PRISM</td></tr>`).join("");
+ const p=L.map(a=>Number(a[2]));$("tA").textContent=N(Math.min(...p),0)+" – "+N(Math.max(...p),0)}
+apiRows(API0);
+fetch("https://prism-apis.prismprotocoltech.workers.dev/apis").then(r=>r.json()).then(j=>{if(!Array.isArray(j)||!j.length)return;apiRows(j.map(a=>[a.title,a.about.split(/\. /)[0].replace(/\.$/,""),a.price,a.color]));$("apiLive").textContent="LIVE";$("apiLive").classList.remove("off")}).catch(()=>{});
+const L0=[[0,"RTX 3090 · 24 GB",.75],[1,"RTX 4090 · 24 GB",1.25],[2,"PRISM Desk",.05],[3,"RTX 5090 · 32 GB",1.5],[4,"RTX PRO 5000 · 72 GB",1.75],[5,"RTX PRO 6000 · 96 GB",3],[6,"Lumen Lab GPU · 24 GB",1]];
+const row=(n,per,sub)=>`<tr><td><b>${esc(n)}</b>${sub?"<small>"+esc(sub)+"</small>":""}</td><td class="n">${N(per)}</td><td class="n">$${N(per*60/100)}</td><td class="n">$${N(per*1440/100)}</td></tr>`;
+function gpuRows(L){const g=L.filter(x=>x[0]!==2&&x[0]!==6).sort((a,b)=>a[2]-b[2]),d=L.filter(x=>x[0]===2||x[0]===6);
+ $("gpuRows").innerHTML=g.map(x=>row(x[1],x[2])).join("");
+ $("deskRows").innerHTML=d.map(x=>row(x[0]===2?"PRISM Desktop":"Lumen Lab GPU training",x[2],x[0]===2?"Private desktop in your browser, up to 7 days":"Train your own model, up to 60 minutes a run")).join("");
+ if(g.length)$("tG").textContent="from $"+N(g[0][2]*60/100);const k=d.find(x=>x[0]===2);if(k)$("tD").textContent="$"+N(k[2]*60/100)}
+gpuRows(L0);
+(async()=>{try{const ESC="0x33c0341be684d4C0abCC1a79aA3aC981736f915d",RPC="https://rpc.mainnet.chain.robinhood.com",out=[];
+ for(let i=0;i<10;i++){const r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",params:[{to:ESC,data:"0xde74e57b"+i.toString(16).padStart(64,"0")},"latest"]})}).then(r=>r.json());
+  const h=(r.result||"").slice(2);if(h.length<192)break;const per=Number(BigInt("0x"+h.slice(0,64)))/1e18,act=BigInt("0x"+h.slice(64,128))!==0n;if(!act)continue;
+  const off=Number(BigInt("0x"+h.slice(128,192)))*2,len=Number(BigInt("0x"+h.slice(off,off+64))),hex=h.slice(off+64,off+64+len*2);
+  const name=new TextDecoder().decode(Uint8Array.from(hex.match(/../g)||[],x=>parseInt(x,16)));out.push([i,name,per])}
+ if(out.length){gpuRows(out);for(const id of["gpuLive"]){$(id).textContent="LIVE FROM THE CONTRACT";$(id).classList.remove("off")}}}catch(e){}})();
+</script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>
+</body></html>

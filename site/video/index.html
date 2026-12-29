@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Studio · PRISM</title>
+<meta name="description" content="Edit video by editing words: PRISM writes out what is said, you click a line to cut it, then save. Pay per use in PRISM with signed receipts.">
+<link href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools.css">
+<style>/* VOICE everyday · IDEA a script you strike through · PICTURE the player with a cut timeline · COLOUR PRISM dark, coral cuts · TYPE Inter Tight/Inter · LAYOUT player left, words right; phone: player then words */
+
+.vid{border:1px solid var(--ln);border-radius:18px;overflow:hidden;background:#0b0c0e;min-width:0}
+.vid video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vbar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--ln);flex-wrap:wrap}
+.tl{position:relative;height:14px;flex:1 1 200px;background:#1b1f26;border-radius:7px;overflow:hidden;cursor:pointer}
+.tl i{position:absolute;top:0;bottom:0;background:rgba(255,90,110,.55)}.tl b{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.tx{max-height:420px;overflow:auto;border:1px solid var(--ln);border-radius:14px;padding:12px;line-height:1.9;font-size:16px}
+.tx span{cursor:pointer;border-radius:6px;padding:2px 3px}.tx span:hover{background:#1f2530}
+.tx span.cut{text-decoration:line-through;color:var(--red);opacity:.6}
+.tx span.now{background:rgba(61,220,151,.18)}
+.tx time{font:11px 'JetBrains Mono';color:var(--mut);margin-right:4px}
+.pl{border:1px dashed var(--ln);border-radius:16px;padding:16px 18px}.pl span{font:600 11px 'JetBrains Mono';letter-spacing:.12em;color:var(--yel)}
+</style><link rel="stylesheet" href="/theme.css">
+<style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lg)" stroke-width="1.4"/></svg>PRISM</a><span><a class="nl" href="/apis/">APIs</a><a class="nl" href="/pricing/">Pricing</a><a class="nl" href="/home/">All tools</a></span></div></nav>
+<main class="w">
+
+<div class="top"><div class="k">VIDEO STUDIO · LIVE</div>
+<h1>Edit video <em>by editing words.</em></h1>
+<p class="lead">Drop in a clip. PRISM writes out what is said, line by line. Click a line to cut it from the video, click again to bring it back. Watch the result, then save it. Up to 2 minutes per clip.</p></div>
+<div class="split">
+<div><div class="vid"><video id="v" playsinline controls></video>
+<div class="vbar"><div class="tl" id="tl"><b id="ph" style="left:0"></b></div><span class="sm" id="len">no clip yet</span></div></div>
+<div class="row"><label class="b2" style="margin:0;text-transform:none;letter-spacing:0;font:600 15px Inter;color:var(--ink)">Choose a video<input id="f" type="file" accept="video/*" hidden></label><button class="b2" id="pv" type="button" disabled>Play edited</button><button class="b1" id="ex" type="button" disabled>Save edited video</button></div>
+<div class="msg" id="m2" aria-live="polite"></div></div>
+<div>
+<div class="card"><h3>Words</h3>
+<div class="tx" id="tx"><span class="sm">Choose a video, then press Write it out. Each line becomes clickable.</span></div>
+<div class="row"><button class="b1" id="go" type="button" disabled>Write it out · 1,500 PRISM</button><button class="b2" id="reset" type="button" disabled>Undo all cuts</button></div>
+<div class="msg" id="m" aria-live="polite"></div><div class="rec" id="rec"></div></div>
+<div class="card" style="margin-top:14px" id="wallet"></div>
+</div></div>
+<div class="steps"><div><b>Words, not a timeline</b><p>Cut by deleting a sentence. No scrubbing, no razor tool.</p></div><div style="--c:var(--ice)"><b>Stays on your device</b><p>Only the sound is sent to be written out. The cutting and saving happen in your browser.</p></div><div style="--c:var(--vio)"><b>Signed receipt</b><p>The audio hash is in a receipt signed with ML-DSA-44.</p></div></div>
+<section><div class="pl"><span>PLANNED</span><h3 style="margin:6px 0 4px;font:700 19px Inter Tight">Turn a picture into a short clip</h3><p class="sm" style="margin:0">Make a few seconds of motion from one image, paid per clip. Coming to Video Studio.</p></div></section>
+
+</main>
+<footer><div class="w">PRISM tools run on PRISM Chain, where every block is signed with quantum-resistant ML-DSA-44. All times in UTC. Prices can change; the price on the button is the one that counts.</div></footer>
+<script src="/apis/pg.js"></script><script src="/tools.js"></script><script>
+const $ = id => document.getElementById(id), v = $('v');
+let FILE = null, SEG = [], CUT = new Set(), DUR = 0;
+const say = (id, t, c = '') => { $(id).textContent = t; $(id).className = 'msg ' + c; };
+const fmt = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+$('f').onchange = e => {
+  const f = e.target.files[0]; if (!f) return; FILE = f; SEG = []; CUT.clear(); v.src = URL.createObjectURL(f);
+  v.onloadedmetadata = () => { DUR = v.duration; $('len').textContent = fmt(DUR); if (DUR > 125) { say('m', 'This clip is longer than 2 minutes. Trim it first.', 'err'); $('go').disabled = true; } else { say('m', ''); $('go').disabled = false; } $('tx').innerHTML = '<span class="sm">Ready. Press Write it out.</span>'; bar(); };
+};
+async function wav16k(file) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)(); const buf = await ac.decodeAudioData(await file.arrayBuffer()); ac.close();
+  const n = Math.ceil(buf.duration * 16000), oc = new OfflineAudioContext(1, n, 16000), s = oc.createBufferSource(); s.buffer = buf; s.connect(oc.destination); s.start();
+  const d = (await oc.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+  return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.replace(/^data:[^,]*,/, 'data:audio/wav;base64,')); r.readAsDataURL(new Blob([out], { type: 'audio/wav' })); });
+}
+function words() {
+  $('tx').innerHTML = SEG.length ? SEG.map((g, i) => `<span data-i="${i}" class="${CUT.has(i) ? 'cut' : ''}"><time>${fmt(g.start)}</time>${T.esc(g.text)}</span> `).join('') : '<span class="sm">No speech found in this clip.</span>';
+  $('tx').querySelectorAll('span[data-i]').forEach(s => s.onclick = () => { const i = +s.dataset.i; CUT.has(i) ? CUT.delete(i) : CUT.add(i); s.classList.toggle('cut'); bar(); });
+  const any = SEG.length > 0; $('pv').disabled = $('ex').disabled = $('reset').disabled = !any;
+}
+const cuts = () => [...CUT].map(i => [SEG[i].start, Math.min(DUR, (SEG[i + 1] && SEG[i + 1].start) || SEG[i].end)]).sort((a, b) => a[0] - b[0]);
+function bar() { const tl = $('tl'); tl.querySelectorAll('i').forEach(x => x.remove()); if (!DUR) return; for (const [a, b] of cuts()) { const i = document.createElement('i'); i.style.left = (a / DUR * 100) + '%'; i.style.width = ((b - a) / DUR * 100) + '%'; tl.appendChild(i); } const kept = DUR - cuts().reduce((s, [a, b]) => s + b - a, 0); $('len').textContent = CUT.size ? `${fmt(kept)} after cuts (was ${fmt(DUR)})` : fmt(DUR); }
+$('tl').onclick = e => { if (!DUR) return; const r = $('tl').getBoundingClientRect(); v.currentTime = (e.clientX - r.left) / r.width * DUR; };
+let skipping = false;
+v.ontimeupdate = () => { if (DUR) $('ph').style.left = (v.currentTime / DUR * 100) + '%'; const t = v.currentTime; SEG.forEach((g, i) => { const s = $('tx').querySelector(`span[data-i="${i}"]`); if (s) s.classList.toggle('now', t >= g.start && t < g.end); }); };
+function skipLoop() { if (!skipping) return; const t = v.currentTime; for (const [a, b] of cuts()) if (t >= a - 0.02 && t < b) { v.currentTime = b; break; } if (v.ended || v.paused) { skipping = false; return; } requestAnimationFrame(skipLoop); }
+$('pv').onclick = () => { v.currentTime = 0; skipping = true; v.play(); requestAnimationFrame(skipLoop); };
+$('reset').onclick = () => { CUT.clear(); words(); bar(); };
+$('go').onclick = async () => {
+  const b = $('go'); b.disabled = true; say('m', 'Reading the sound from your clip…');
+  try { const audio = await wav16k(FILE); say('m', 'Writing it out…'); const r = await T.call('transcribe', { audio }); SEG = r.result.segments || []; if (!SEG.length && r.result.text) SEG = [{ start: 0, end: DUR, text: r.result.text }]; CUT.clear(); words(); bar(); say('m', 'Click any line to cut it.', 'ok'); $('rec').innerHTML = T.receipt(r); }
+  catch (e) { say('m', /decode/i.test(e.message) ? 'Could not read the sound from this file. Try an MP4 or WebM.' : e.message, 'err'); }
+  b.disabled = false;
+};
+$('ex').onclick = async () => {
+  if (!v.captureStream && !v.mozCaptureStream) { say('m2', 'Saving needs Chrome, Edge or Firefox on a computer.', 'err'); return; }
+  const b = $('ex'); b.disabled = true; say('m2', 'Recording the edited video in real time… keep this tab open.');
+  try {
+    v.currentTime = 0; await new Promise(r => v.onseeked = r);
+    const st = (v.captureStream || v.mozCaptureStream).call(v), ch = [], mt = ['video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(st, mt ? { mimeType: mt } : {}); rec.ondataavailable = e => e.data.size && ch.push(e.data);
+    const done = new Promise(r => rec.onstop = r); rec.start(250); skipping = true; await v.play(); requestAnimationFrame(skipLoop);
+    await new Promise(r => v.onended = r); rec.stop(); await done;
+    const url = URL.createObjectURL(new Blob(ch, { type: 'video/webm' })), a = document.createElement('a'); a.href = url; a.download = 'prism-edit.webm'; a.click();
+    say('m2', 'Saved as prism-edit.webm.', 'ok');
+  } catch (e) { say('m2', 'Could not save: ' + e.message, 'err'); }
+  b.disabled = false;
+};
+</script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>
+</body></html>
