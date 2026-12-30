@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Check · PRISM</title>
+<meta name="description" content="Paste a Robinhood Chain token contract and see who really holds it: holders, the creator wallet, wallets that bought in the same block at launch, owner and mint checks.">
+<link href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools.css">
+<style>/* VOICE work · IDEA analyst report · PICTURE the holder bars + share card · COLOUR dark ground, ice for bars, amber only for things worth a look · TYPE Inter Tight + JetBrains Mono · LAYOUT search on top, figures row, holders left, checks right */
+
+.srch{display:flex;gap:10px;max-width:760px;margin-top:22px}
+.srch input{flex:1;min-width:0;font:15px 'JetBrains Mono',monospace}
+.ex{font-size:13px;color:var(--mut);margin-top:10px}.ex a{color:var(--mint);cursor:pointer;text-decoration:underline}
+.prog{height:4px;background:#1d2128;border-radius:4px;overflow:hidden;max-width:760px;margin-top:14px}.prog i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+#out[hidden]{display:none}
+.hd{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin:38px 0 18px}
+.hd h2{margin:0;font:700 clamp(28px,3.4vw,42px)/1.05 'Inter Tight';letter-spacing:-.02em}
+.hd small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.big div{border:1px solid var(--ln);border-radius:16px;padding:16px 18px;background:#14171c;min-width:0}
+.big b{display:block;font:600 28px 'JetBrains Mono',monospace;letter-spacing:-.02em}
+.big span{font-size:13px;color:var(--mut)}
+.big .r b{color:#ff7a6b}.big .y b{color:#ffcf5a}.big .g b{color:var(--mint)}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.pn{border:1px solid var(--ln);border-radius:18px;background:#14171c;overflow:hidden;min-width:0}
+.pn .ph{margin:0;padding:14px 18px;border-bottom:1px solid var(--ln);font:700 17px 'Inter Tight';display:flex;justify-content:space-between;gap:10px}
+.pn .ph small{font:400 13px 'Inter Tight';color:var(--mut)}
+.hl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 18px;border-bottom:1px solid #1f232b;font-size:14px}
+.hl em{font-style:normal;color:var(--mut);font:12px 'JetBrains Mono'}
+.hl a{font:13px 'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
+.hl .bar{grid-column:2/4;height:4px;background:#1f232b;border-radius:3px;overflow:hidden;margin-top:-4px}.hl .bar i{display:block;height:100%;background:var(--ice)}
+.lb{display:inline-block;font:600 10px 'JetBrains Mono';letter-spacing:.06em;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:1px}
+.lb.c{background:rgba(124,140,255,.16);color:var(--ice)}.lb.d{background:rgba(255,122,107,.16);color:#ff9a8e}.lb.s{background:rgba(255,207,90,.15);color:#ffcf5a}.lb.x{background:#22262d;color:var(--mut)}
+.ck{padding:12px 18px;border-bottom:1px solid #1f232b;display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:14px}
+.ck i{font-style:normal;font-weight:700}.ck b{display:block}.ck span{color:var(--mut);font-size:13px}
+.ok i{color:var(--mint)}.bad i{color:#ff7a6b}.mid i{color:#ffcf5a}.na i{color:var(--mut)}
+.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+#card{width:100%;max-width:600px;border-radius:14px;border:1px solid var(--ln);display:block;margin-top:14px}
+.disc{font-size:13px;color:var(--mut);margin-top:18px;max-width:820px}
+@media(max-width:900px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/theme.css">
+<style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lg)" stroke-width="1.4"/></svg>PRISM</a><span><a class="nl" href="/apis/">APIs</a><a class="nl" href="/pricing/">Pricing</a><a class="nl" href="/home/">All tools</a></span></div></nav>
+<main class="w">
+
+<div class="top"><div class="k">TOKEN CHECK · ROBINHOOD CHAIN · FREE</div>
+<h1>Paste a contract. <em>See who really holds it.</em></h1>
+<p class="lead">Every transfer of the token, read straight from Robinhood Chain in your browser: the holders, the wallet that made it, the wallets that got their first tokens in the same block at launch, and what they still hold. No account, no server in between.</p>
+<form class="srch" id="f"><input id="a" placeholder="0x… token contract on Robinhood Chain" spellcheck="false" autocomplete="off"><button class="b1" id="go">Check</button></form>
+<div class="ex">Try it: <a id="exP">PRISM</a> · the numbers are added up from the chain, never guessed.</div>
+<div class="prog"><i id="pg"></i></div>
+<div class="msg" id="m" aria-live="polite"></div></div>
+
+<section id="out" hidden>
+<div class="hd"><div><h2 id="tn">…</h2><small id="tmeta"></small></div><div class="share"><button class="b2" id="cpy" type="button">Copy summary</button><a class="b2" id="dl" download="token-check.png">Save picture</a></div></div>
+<div class="big" id="big"></div>
+<div class="cols">
+<div class="pn"><div class="ph">Top holders <small id="hcnt"></small></div><div id="hold"></div></div>
+<div><div class="pn"><div class="ph">Checks <small>from the chain</small></div><div id="cks"></div></div>
+<div class="pn" style="margin-top:16px"><div class="ph">Launch <small id="lmeta"></small></div><div id="lau"></div></div></div>
+</div>
+<canvas id="card" width="1200" height="675"></canvas>
+<p class="disc">What the chain shows is not advice. Token Check never says whether to buy or sell. "First tokens in the same block" and "got tokens from the creator" are patterns worth a look, not proof that wallets belong to one person. Liquidity locks are not read yet. Every report carries the block it was read at, so anyone can check it again.</p>
+</section>
+
+</main>
+<footer><div class="w">PRISM tools run on PRISM Chain, where every block is signed with quantum-resistant ML-DSA-44. All times in UTC. Prices can change; the price on the button is the one that counts.</div></footer>
+<script>
+const RPC = 'https://rpc.mainnet.chain.robinhood.com', EXP = 'https://robinhoodchain.blockscout.com';
+const $ = id => document.getElementById(id), Z = '0x' + '0'.repeat(40), DEAD = '0x000000000000000000000000000000000000dead';
+const KNOWN = { '0xd39f4d67be110ffb95689432f2a76fe1f48c4b52': 'PRISM STAKING', '0xdd134ce2cda476ba93db142dde4fccf8c25f13a0': 'PRISM BRIDGE', '0x7098d97d56f327a82ee8abd92e136273fda5182d': 'PRISM CREDIT', '0x33c0341be684d4c0abcc1a79aa3ac981736f915d': 'COMPUTE ESCROW' };
+const TR = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let rid = 0;
+async function rpc(method, params) {
+  for (let i = 0; i < 9; i++) {
+    let r; try { r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method, params }) }); } catch { await sleep(800 * (i + 1)); continue; }
+    if (r.status === 429 || r.status >= 500) { await sleep(900 * (i + 1)); continue; }
+    const j = await r.json(); if (j.error) { const e = new Error(j.error.message || 'rpc error'); e.code = j.error.code; throw e; } return j.result;
+  }
+  throw new Error('Robinhood Chain is busy right now. Try again in a minute.');
+}
+const call = (to, data) => rpc('eth_call', [{ to, data }, 'latest']).catch(() => null);
+const short = a => a.slice(0, 6) + '…' + a.slice(-4);
+function str(hex) { if (!hex || hex === '0x') return ''; try { const b = hex.slice(2); if (b.length >= 192) { const n = parseInt(b.slice(64, 128), 16); return decodeURIComponent(b.slice(128, 128 + n * 2).replace(/../g, '%$&')); } return decodeURIComponent(b.replace(/(00)+$/, '').replace(/../g, '%$&')); } catch { return ''; } }
+function fmt(v, d) { const s = v < 0n ? -v : v, base = 10n ** BigInt(d), w = s / base; if (w >= 1000000n) return (Number(w) / 1e6).toFixed(2) + 'M'; if (w >= 1000n) return (Number(w) / 1e3).toFixed(1) + 'K'; return (Number(s * 1000n / base) / 1000).toString(); }
+const pct = (a, t) => t ? Number(a * 100000n / t) / 1000 : 0;
+const p2 = x => (x >= 10 ? x.toFixed(1) : x.toFixed(2)) + '%';
+async function logs(addr, a, b, prog) {
+  try { return await rpc('eth_getLogs', [{ fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16), address: addr, topics: [TR] }]); }
+  catch (e) { if (b - a < 1000) throw e; const m = Math.floor((a + b) / 2); return [...await logs(addr, a, m), ...await logs(addr, m + 1, b)]; }
+}
+let last = null;
+async function check(addr) {
+  addr = addr.trim().toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(addr)) return say('That does not look like a contract address (0x followed by 40 characters).', 'err');
+  $('go').disabled = true; $('out').hidden = true; bar(3); say('Reading the token…');
+  try {
+    const code = await rpc('eth_getCode', [addr, 'latest']); if (!code || code === '0x') throw new Error('No contract at this address on Robinhood Chain. Check that you copied the token, not a wallet, and that it is on Robinhood Chain.');
+    const [nm, sy, dc, ts, ow, tip] = await Promise.all([call(addr, '0x06fdde03'), call(addr, '0x95d89b41'), call(addr, '0x313ce567'), call(addr, '0x18160ddd'), call(addr, '0x8da5cb5b'), rpc('eth_blockNumber', [])]);
+    const dec = dc ? parseInt(dc, 16) : 18, supply = ts ? BigInt(ts) : 0n, head = parseInt(tip, 16);
+    say('Reading every transfer from the chain…');
+    const S = 10000000, ranges = []; for (let a = 0; a <= head; a += S) ranges.push([a, Math.min(head, a + S - 1)]);
+    let all = [], done = 0; const q = ranges.slice();
+    await Promise.all([0, 1, 2].map(async () => { while (q.length) { const [a, b] = q.shift(); const r = await logs(addr, a, b); all.push(...r); bar(5 + 70 * (++done) / ranges.length); } }));
+    if (!all.length) throw new Error('No transfers found for this contract. It may not be a token.');
+    all.sort((x, y) => parseInt(x.blockNumber, 16) - parseInt(y.blockNumber, 16) || parseInt(x.logIndex, 16) - parseInt(y.logIndex, 16));
+    const bal = new Map(), first = new Map(), from = l => '0x' + l.topics[1].slice(26), to = l => '0x' + l.topics[2].slice(26);
+    for (const l of all) { if (l.topics.length < 3) continue; const f = from(l), t = to(l), v = BigInt(l.data === '0x' ? 0 : l.data); bal.set(f, (bal.get(f) || 0n) - v); bal.set(t, (bal.get(t) || 0n) + v); if (!first.has(t)) first.set(t, l); }
+    const holders = [...bal].filter(([a, v]) => v > 0n && a !== Z).sort((x, y) => (y[1] > x[1] ? 1 : -1));
+    const tot = supply || holders.reduce((s, [, v]) => s + v, 0n);
+    say('Looking at the creator and the launch…'); bar(80);
+    const mintLog = all.find(l => from(l) === Z);
+    const tx0 = mintLog ? await rpc('eth_getTransactionByHash', [mintLog.transactionHash]) : null;
+    const creator = tx0 ? tx0.from.toLowerCase() : null;
+    const startBlock = parseInt((mintLog || all[0]).blockNumber, 16);
+    const [b0, bH] = await Promise.all([rpc('eth_getBlockByNumber', ['0x' + startBlock.toString(16), false]), rpc('eth_getBlockByNumber', ['0x' + head.toString(16), false])]);
+    const top = holders.slice(0, 15), codes = await Promise.all(top.map(([a]) => a === DEAD ? '0x' : rpc('eth_getCode', [a, 'latest']).catch(() => '0x')));
+    // 0xef0100… is an EIP-7702 delegated wallet: a normal wallet, not a contract
+    const isC = new Map(top.map(([a], i) => [a, !!codes[i] && codes[i] !== '0x' && !codes[i].startsWith('0xef0100')]));
+    const t0s = await Promise.all(top.map(([a]) => isC.get(a) ? call(a, '0x0dfe1681') : null));
+    const isPool = new Map(top.map(([a], i) => [a, !!(t0s[i] && t0s[i].length === 66) || (isC.get(a) && codes[i].includes('6348c89491') && codes[i].includes('631e2eaeaf'))]));
+    // pools and contracts hold liquidity; wallets are what we judge
+    const sentByCreator = new Map(); if (creator) for (const l of all) if (l.topics.length > 2 && from(l) === creator && to(l) !== Z) sentByCreator.set(to(l), true);
+    // first buyers: wallets whose first tokens came from a contract (the pool) in the first 40 receiving events after launch
+    const firstRecv = [...first.values()].filter(l => to(l) !== Z && to(l) !== creator).slice(0, 40);
+    const byBlock = new Map(); for (const l of firstRecv) { const k = l.blockNumber; if (!byBlock.has(k)) byBlock.set(k, new Set()); byBlock.get(k).add(to(l)); }
+    const sameBlock = new Set(); for (const s of byBlock.values()) if (s.size >= 2) s.forEach(a => sameBlock.add(a));
+    const contractSet = new Set([...isC].filter(([, c]) => c).map(([a]) => a));
+    const linked = new Set([...sentByCreator.keys(), ...sameBlock].filter(a => !contractSet.has(a) && a !== DEAD));
+    const g = a => bal.get(a) > 0n ? bal.get(a) : 0n;
+    const linkedHold = [...linked].reduce((s, a) => s + g(a), 0n), creatorHold = creator ? g(creator) : 0n;
+    const wallets = holders.filter(([a]) => a !== DEAD && a !== addr && !KNOWN[a] && !isPool.get(a));
+    const top10w = wallets.slice(0, 10).reduce((s, [, v]) => s + v, 0n), burned = g(DEAD) + g(Z);
+    const sel = s => code.includes('63' + s), MINTS = [['40c10f19', 'mint(address,uint256)'], ['a0712d68', 'mint(uint256)']], mintFound = MINTS.filter(([s]) => sel(s)).map(([, n]) => n), mintable = mintFound.length > 0, owner = ow && ow.length >= 66 ? '0x' + ow.slice(-40) : null, renounced = owner === Z;
+    last = { addr, name: str(nm) || 'Unknown token', sym: str(sy) || '?', dec, tot, holders: holders.length, top10w, creator, creatorHold, linked: linked.size, linkedHold, sameBlock: sameBlock.size, sent: sentByCreator.size, head, time: Number(bH.timestamp) * 1000, born: Number(b0.timestamp) * 1000, transfers: all.length, burned, mintable, mintFound, owner, renounced, self: addr };
+    render(last, top, isC, sentByCreator, sameBlock, isPool); bar(100); say('');
+  } catch (e) { say(e.message, 'err'); bar(0); }
+  $('go').disabled = false;
+}
+const utc = t => new Date(t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+function render(r, top, isC, sent, same, isPool) {
+  $('out').hidden = false; $('tn').textContent = r.name + ' (' + r.sym + ')';
+  $('tmeta').textContent = `Read at block ${r.head.toLocaleString('en-US')} · ${utc(r.time)} · ${r.transfers.toLocaleString('en-US')} transfers`;
+  const t10 = pct(r.top10w, r.tot), lk = pct(r.linkedHold, r.tot), cr = pct(r.creatorHold, r.tot);
+  const tone = (x, a, b) => x >= a ? 'y' : '';
+  $('big').innerHTML = `<div><b>${r.holders.toLocaleString('en-US')}</b><span>holders</span></div><div class="${tone(t10, 30, 50)}"><b>${p2(t10)}</b><span>held by the 10 largest holders (burn address, pools, the token and PRISM contracts left out)</span></div><div class="${tone(lk, 10, 25)}"><b>${p2(lk)}</b><span>held together by ${r.linked} wallets linked to the launch (got tokens from the creator, or in the same launch block)</span></div><div class="${tone(cr, 5, 15)}"><b>${p2(cr)}</b><span>still in the wallet that made it</span></div>`;
+  $('hcnt').textContent = 'out of ' + r.holders.toLocaleString('en-US');
+  $('hold').innerHTML = top.map(([a, v], i) => { const p = pct(v, r.tot); const tags = (a === DEAD ? '<span class="lb x">BURNED</span>' : '') + (a === r.self ? '<span class="lb x">TOKEN CONTRACT</span>' : KNOWN[a] ? '<span class="lb c">' + KNOWN[a] + '</span>' : isPool.get(a) ? '<span class="lb c">POOL</span>' : isC.get(a) ? '<span class="lb c">CONTRACT</span>' : '') + (a === r.creator ? '<span class="lb d">CREATOR</span>' : '') + (sent.has(a) && a !== r.creator ? '<span class="lb d">FROM CREATOR</span>' : '') + (same.has(a) && !isC.get(a) ? '<span class="lb s">SAME BLOCK</span>' : '');
+    return `<div class="hl"><em>${i + 1}</em><span style="min-width:0;display:flex;align-items:center"><a href="${EXP}/address/${a}" target="_blank" rel="noopener">${short(a)}</a>${tags}</span><b>${p2(p)}</b><div class="bar"><i style="width:${Math.min(100, p)}%"></i></div></div>`; }).join('');
+  const ck = (c, i, b, s) => `<div class="ck ${c}"><i>${i}</i><div><b>${b}</b><span>${s}</span></div></div>`;
+  $('cks').innerHTML = [
+    r.renounced ? ck('ok', '·', 'Owner is the zero address', 'owner() returns 0x000…0000: ownership was renounced, so owner-only functions can no longer be called.') : r.owner ? ck('mid', '!', 'Has an owner', 'owner() returns ' + short(r.owner) + '. That wallet can still call owner-only functions, if the contract has any.') : ck('na', '·', 'No owner() function', 'The contract does not answer owner(). Other admin roles are not read.'),
+    r.mintable ? ck('mid', '!', 'Mint function in bytecode', 'Found ' + r.mintFound.join(', ') + '. Who may call it depends on the contract.') : ck('na', '·', 'Mint function not found in bytecode', 'Looked for mint(address,uint256) and mint(uint256). Other names or proxies are not covered.'),
+    ck(cr >= 5 ? 'mid' : 'na', cr >= 5 ? '!' : '·', 'Creator holds ' + p2(cr), r.creator ? 'Creator = the wallet that sent the first mint transaction: ' + short(r.creator) + (r.sent ? '. It sent tokens to ' + r.sent + (r.sent === 1 ? ' wallet.' : ' wallets.') : '. It sent tokens to no one.') : 'No mint from the zero address was found, so the creator is not known.'),
+    r.burned > 0n ? ck('na', '·', p2(pct(r.burned, r.tot)) + ' burned', 'Held by addresses nobody has the key to.') : ck('na', '–', 'Nothing burned', 'No tokens sent to a burn address.'),
+    ck('na', '–', 'Liquidity lock', 'Not read yet by Token Check.')].join('');
+  $('lmeta').textContent = utc(r.born);
+  $('lau').innerHTML = ck(r.sameBlock ? 'mid' : 'na', r.sameBlock ? '!' : '·', r.sameBlock + (r.sameBlock === 1 ? ' wallet' : ' wallets') + ' got their first tokens in the same block as another', 'Looked at the first 40 wallets to receive the token. Launch drops and airdrops also look like this.') + ck('na', '·', 'Made ' + ago(r.time - r.born) + ' before this read', 'First transfer of the token: ' + utc(r.born) + '.');
+  card(r, t10, lk, cr);
+}
+const ago = ms => { const h = ms / 36e5; return h < 48 ? Math.round(h) + ' hours' : Math.round(h / 24) + ' days'; };
+function card(r, t10, lk, cr) {
+  const c = $('card'), x = c.getContext('2d'); x.fillStyle = '#0f1215'; x.fillRect(0, 0, 1200, 675);
+  x.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 1200; i += 24) for (let j = 0; j < 675; j += 24) x.fillRect(i, j, 2, 2);
+  x.strokeStyle = '#eceae4'; x.lineWidth = 3; x.beginPath(); x.moveTo(84, 60); x.lineTo(108, 100); x.lineTo(60, 100); x.closePath(); x.stroke();
+  x.fillStyle = '#eceae4'; x.font = '700 30px Inter Tight, sans-serif'; x.fillText('PRISM Token Check', 124, 92);
+  x.font = '700 64px Inter Tight, sans-serif'; x.fillText((r.name + ' (' + r.sym + ')').slice(0, 30), 60, 200);
+  x.fillStyle = '#9aa0a8'; x.font = '24px JetBrains Mono, monospace'; x.fillText(short(r.addr) + ' · Robinhood Chain', 60, 245);
+  const box = (i, v, l, col) => { const X = 60 + i * 275; x.fillStyle = '#171b20'; x.fillRect(X, 290, 255, 170); x.fillStyle = col; x.font = '600 50px JetBrains Mono, monospace'; x.fillText(v, X + 22, 370); x.fillStyle = '#9aa0a8'; x.font = '20px Inter Tight, sans-serif'; l.split('|').forEach((t, k) => x.fillText(t, X + 22, 410 + k * 26)); };
+  const col = (v, a, b) => v >= a ? '#ffcf5a' : '#eceae4';
+  box(0, r.holders.toLocaleString('en-US'), 'holders', '#eceae4'); box(1, p2(t10), 'top 10 holders', col(t10, 30, 50)); box(2, p2(lk), 'linked to launch|(' + r.linked + ' wallets)', col(lk, 10, 25)); box(3, p2(cr), 'still with creator', col(cr, 5, 15));
+  x.fillStyle = '#9aa0a8'; x.font = '20px Inter Tight, sans-serif'; x.fillText('Read at block ' + r.head.toLocaleString('en-US') + ' · ' + utc(r.time) + ' · not advice', 60, 540);
+  x.fillStyle = '#7c8cff'; x.font = '700 26px Inter Tight, sans-serif'; x.fillText('prismprotocol.tech/check', 60, 610);
+  try { $('dl').href = c.toDataURL('image/png'); } catch {}
+}
+function bar(p) { $('pg').style.width = p + '%'; }
+function say(t, c = '') { $('m').textContent = t; $('m').className = 'msg ' + c; }
+$('f').addEventListener('submit', e => { e.preventDefault(); const a = $('a').value; history.replaceState(null, '', '#' + a.trim()); check(a); });
+$('exP').onclick = () => { $('a').value = '0x5fd0489393f1219c36d24df9452a1016b03919ed'; $('f').requestSubmit(); };
+$('cpy').onclick = async () => { if (!last) return; const r = last; const t = `${r.name} (${r.sym}) on Robinhood Chain\n${r.holders} holders · top 10 holders ${p2(pct(r.top10w, r.tot))} · linked to launch ${p2(pct(r.linkedHold, r.tot))} · creator ${p2(pct(r.creatorHold, r.tot))}\nRead at block ${r.head} (${utc(r.time)}). Not advice.\nhttps://prismprotocol.tech/check/#${r.addr}`; try { await navigator.clipboard.writeText(t); $('cpy').textContent = 'Copied'; } catch { $('cpy').textContent = 'Could not copy'; } setTimeout(() => $('cpy').textContent = 'Copy summary', 1600); };
+const h = location.hash.slice(1); if (/^0x[0-9a-fA-F]{40}$/.test(h)) { $('a').value = h; check(h); }
+</script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>
+</body></html>

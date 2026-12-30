@@ -21,7 +21,7 @@
 <div class="kv"><span>Browser key</span><code id="wAddr">…</code><button class="b2" id="wCopy" type="button">Copy</button></div>
 <div class="nums"><div><small>On PRISM Chain</small><b id="wChain">…</b></div><div><small>APIs balance</small><b id="wGate">…</b></div></div>
 <div class="row"><input id="wAmt" inputmode="decimal" value="5000" aria-label="Amount of PRISM to top up"><button class="b1" id="wTop" type="button">Top up balance</button><button class="b2" id="wBack" type="button">Take back unused</button></div>
-<p class="sm warn">Send PRISM on PRISM Chain, not Robinhood Chain. Use the <a href="/bridge/">Bridge</a> to move it over. This key lives only in this browser: keep small amounts here.</p>
+<p class="sm warn">Send PRISM on PRISM Chain, not Robinhood Chain. Use the <a href="/chain/bridge/">Bridge</a> to move it over. This key lives only in this browser: keep small amounts here.</p>
 <div class="msg" id="wMsg" aria-live="polite"></div></div>`;
     $('wCopy').onclick = async () => { try { await navigator.clipboard.writeText(K.addr); $('wCopy').textContent = 'Copied'; } catch { $('wCopy').textContent = 'Select it'; } setTimeout(() => $('wCopy').textContent = 'Copy', 1500); };
     $('wTop').onclick = top; $('wBack').onclick = back;
@@ -67,7 +67,9 @@
   }
   key();
   const ready = J(GATE + '/').then(i => { INFO = i; for (const a of i.apis) prices[a.id] = a.price; return i; });
-  window.T = { GATE, esc, J, post, call, ready, prices, refresh, addr: () => K.addr, receipt: r => `Paid ${esc(r.receipt.priceText)} PRISM · receipt #${r.receipt.id} · signature ${r.verified ? 'checked ✓' : 'not checked'} · ${esc(r.balance)} PRISM left` };
+  // signed request for gate endpoints other than /call (msg builds the exact string the gate checks)
+  async function signed(msg) { await ready; const nonce = PG.hex(crypto.getRandomValues(new Uint8Array(8))).slice(2), ts = Date.now(); return { addr: K.addr, pk: PG.hex(K.pk), nonce, ts, sig: PG.hex(PG.sign(msg(CHAIN, INFO.gate, K.addr, nonce, ts), K.sk)) }; }
+  window.PT = window.T = { GATE, esc, J, post, call, signed, ready, prices, refresh, addr: () => K.addr, receipt: r => `Paid ${esc(r.receipt.priceText)} PRISM · receipt #${r.receipt.id} · signature ${r.verified ? 'checked ✓' : 'not checked'} · ${esc(r.balance)} PRISM left` };
   const boot = () => { const el = $('wallet'); if (el) { render(el); refresh(); } };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

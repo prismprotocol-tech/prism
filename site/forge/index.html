@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRISM Forge · PRISM</title>
+<meta name="description" content="Make your own AI with a name, instructions and examples, set a price per answer in PRISM, and earn when people ask it. Signed receipts for every paid answer.">
+<link href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools.css">
+<style>/* VOICE everyday · IDEA a workshop bench where you make and price your own AI · PICTURE the board of AIs and a chat · COLOUR PRISM dark, amber accent · TYPE Inter Tight/Inter · LAYOUT tabs and board left, wallet right; phone: stacked */
+
+.tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.tabs button{flex:0 0 auto}.tabs .on{border-color:var(--mint);color:var(--mint)}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar2 input{flex:1 1 200px;width:auto}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ai{border:1px solid var(--ln);border-radius:16px;padding:14px 16px;background:#14171c;cursor:pointer;text-align:left;color:var(--ink);font:inherit;min-width:0;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,transform .2s}
+.ai:hover,.ai:focus-visible{border-color:#ffb547;transform:translateY(-2px)}
+.ai b{font:700 17px 'Inter Tight';overflow-wrap:anywhere}.ai p{margin:0;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.ai .mt{display:flex;justify-content:space-between;gap:8px;font:12px 'JetBrains Mono';color:var(--mut);margin-top:auto;padding-top:6px}.ai .mt em{font-style:normal;color:#ffb547}
+.empty2{border:1px dashed var(--ln);border-radius:16px;padding:26px;text-align:center;color:var(--mut)}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow:auto;padding:4px 2px;margin:10px 0}
+.bub{border-radius:14px;padding:10px 13px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.bub.u{align-self:flex-end;background:#1d2a24;border:1px solid #23493a}.bub.a{align-self:flex-start;background:#171a20;border:1px solid var(--ln)}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hdr h3{margin:0}.hdr small{color:var(--mut)}
+.price{font:600 13px 'JetBrains Mono';color:#ffb547;border:1px solid #5a4320;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.split2{font-size:14px;color:var(--soft);margin-top:8px}.split2 b{color:#ffb547}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ex input{width:100%}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 12px}.tot div{border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.tot small{display:block;font-size:12px;color:var(--mut)}.tot b{font:700 20px 'Inter Tight'}
+.mine{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.mine b{font:700 16px 'Inter Tight';overflow-wrap:anywhere}.mine span{font:12px 'JetBrains Mono';color:var(--mut)}.mine .row{margin:0}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){.board{grid-template-columns:1fr}.ex{grid-template-columns:1fr}.tot b{font-size:17px}.mine{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="/theme.css">
+<style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lg)" stroke-width="1.4"/></svg>PRISM</a><span><a class="nl" href="/apis/">APIs</a><a class="nl" href="/pricing/">Pricing</a><a class="nl" href="/home/">All tools</a></span></div></nav>
+<main class="w">
+
+<div class="top"><div class="k">PRISM FORGE · LIVE</div>
+<h1>Make an AI. <em>Set its price.</em></h1>
+<p class="lead">Give an AI a name, a job and a few examples, then choose what one answer costs in PRISM. Anyone can ask it. You earn everything above the base model price, straight into your APIs balance.</p></div>
+<div class="split">
+<div class="card">
+<div class="tabs" role="tablist"><button class="b2 on" id="tBr" type="button">Browse</button><button class="b2" id="tMk" type="button">Make an AI</button><button class="b2" id="tMy" type="button">My AIs</button></div>
+
+<div id="pBr">
+<div id="board0"><div class="bar2"><input id="q" placeholder="Search by name or topic" aria-label="Search AIs"><button class="chip" id="sNew" type="button" aria-pressed="true">Newest</button><button class="chip" id="sUse" type="button" aria-pressed="false">Most used</button></div>
+<div class="sm" id="bInfo"></div><div class="board" id="board"></div></div>
+<div id="one" hidden>
+<button class="b2" id="back" type="button">← All AIs</button>
+<div class="hdr" style="margin-top:12px"><div><h3 id="oName"></h3><small id="oAbout"></small></div><span class="price" id="oPrice"></span></div>
+<div class="sm" id="oMeta"></div><div id="oEx"></div>
+<div class="chat" id="chat" aria-live="polite"></div>
+<label for="ask">Your question</label><textarea id="ask" maxlength="1500" style="min-height:80px"></textarea>
+<div class="row"><button class="b1" id="go" type="button">Ask</button><button class="b2" id="clr" type="button">New chat</button></div>
+<div class="msg" id="m" aria-live="polite"></div><div class="rec" id="rec"></div></div>
+</div>
+
+<div id="pMk" hidden>
+<p class="sm" id="mkHead">Making an AI is free. It is signed with your browser key, so only this key can edit or delete it.</p>
+<label for="fN">Name</label><input id="fN" maxlength="40" placeholder="Brew Buddy">
+<label for="fA">Short description</label><input id="fA" maxlength="160" placeholder="Coffee tips for home brewers: grind, ratio, water, timing.">
+<label for="fI">Instructions (private)</label><textarea id="fI" maxlength="4000" style="min-height:150px" placeholder="You are a friendly coffee expert. Ask what gear the person has, then give exact grams, grind size and time. Keep answers under 120 words."></textarea>
+<div class="sm"><span id="fIc">0</span> / 4,000 characters. Only you see these.</div>
+<label>Examples (optional, up to 3)</label>
+<div class="ex"><input id="q1" maxlength="300" placeholder="Example question"><input id="a1" maxlength="600" placeholder="How your AI should answer"></div>
+<div class="ex" style="margin-top:8px"><input id="q2" maxlength="300" placeholder="Example question"><input id="a2" maxlength="600" placeholder="How your AI should answer"></div>
+<div class="ex" style="margin-top:8px"><input id="q3" maxlength="300" placeholder="Example question"><input id="a3" maxlength="600" placeholder="How your AI should answer"></div>
+<label for="fP">Price per answer (PRISM)</label><input id="fP" inputmode="numeric" value="5000">
+<div class="split2" id="fS"></div>
+<div class="row"><button class="b1" id="mk" type="button">Create AI</button><button class="b2" id="mkCancel" type="button" hidden>Cancel edit</button></div>
+<div class="msg" id="mkM" aria-live="polite"></div>
+<p class="note">The AI is told never to share its instructions, and any answer that repeats them is blocked before it reaches the asker. No filter is perfect, so never put passwords, keys or private data in the instructions.</p>
+</div>
+
+<div id="pMy" hidden>
+<div class="tot"><div><small>Your AIs</small><b id="yN">–</b></div><div><small>Answers served</small><b id="yA">–</b></div><div><small>PRISM earned</small><b id="yE">–</b></div></div>
+<p class="sm">Earnings land in your APIs balance as each answer is paid. Use <b>Take back unused</b> to move them to your browser key on PRISM Chain.</p>
+<div id="myList"></div><div class="msg" id="myM" aria-live="polite"></div>
+</div>
+</div>
+<div class="card" id="wallet"></div>
+</div>
+<div class="steps"><div style="--c:#ffb547"><b>Make</b><p>Name it, give it a job in plain words, add a few example answers. Free, signed with your browser key.</p></div><div style="--c:var(--mint)"><b>Price it</b><p>Pick a price per answer from 3,000 PRISM. The first 3,000 pays for the model; the rest is yours.</p></div><div style="--c:var(--ice)"><b>Earn</b><p>Every paid answer comes with a receipt signed with ML-DSA-44, and your share lands in your APIs balance at once.</p></div></div>
+
+</main>
+<footer><div class="w">PRISM tools run on PRISM Chain, where every block is signed with quantum-resistant ML-DSA-44. All times in UTC. Prices can change; the price on the button is the one that counts.</div></footer>
+<script src="/apis/pg.js"></script><script src="/tools.js"></script><script>
+const $ = id => document.getElementById(id), E = s => PT.esc(s), BASE = 3000;
+const fmt = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 4 });
+const short = a => a.slice(0, 6) + '…' + a.slice(-4);
+const say = (el, t, c = '') => { $(el).textContent = t; $(el).className = 'msg ' + c; };
+const tabs = { Br: 'pBr', Mk: 'pMk', My: 'pMy' };
+function tab(k) { for (const t in tabs) { $(tabs[t]).hidden = t !== k; $('t' + t).classList.toggle('on', t === k); } if (k === 'My') mine(); }
+$('tBr').onclick = () => tab('Br'); $('tMk').onclick = () => tab('Mk'); $('tMy').onclick = () => tab('My');
+const fMsg = (action, data) => (chain, gate, addr, nonce, ts) => ['PRISM Forge v1', chain, gate, addr, action, nonce, ts, PG.H(PG.canon(data))].join('|');
+const fPost = async (action, data) => PT.post(PT.GATE + '/forge/' + action, { ...(await PT.signed(fMsg(action, data))), data });
+
+// ---- board
+let sort = 'new', cur = null, hist = [];
+async function board() {
+  try {
+    const q = $('q').value.trim(), j = await PT.J(PT.GATE + '/forge/list?sort=' + sort + (q ? '&q=' + encodeURIComponent(q) : ''));
+    $('bInfo').textContent = j.total ? `${fmt(j.total)} AIs · ${fmt(j.answers)} answers so far` : '';
+    $('board').innerHTML = j.ais.length ? j.ais.map(a => `<button class="ai" type="button" data-id="${a.id}"><b>${E(a.name)}</b><p>${E(a.about)}</p><span class="mt"><em>${E(fmt(a.price))} PRISM</em><span>${fmt(a.uses)} answers · ${E(short(a.creator))}</span></span></button>`).join('')
+      : `<div class="empty2" style="grid-column:1/-1">${q ? 'No AI matches that search.' : 'No AIs yet. Be the first: press <b>Make an AI</b>.'}</div>`;
+  } catch (e) { $('board').innerHTML = `<div class="empty2" style="grid-column:1/-1">Could not load the board: ${E(e.message)}</div>`; }
+}
+$('board').onclick = e => { const b = e.target.closest('.ai'); if (b) open(+b.dataset.id); };
+let qt; $('q').oninput = () => { clearTimeout(qt); qt = setTimeout(board, 300); };
+const setSort = s => { sort = s; $('sNew').setAttribute('aria-pressed', s === 'new'); $('sUse').setAttribute('aria-pressed', s === 'used'); $('sNew').style.borderColor = s === 'new' ? 'var(--mint)' : ''; $('sUse').style.borderColor = s === 'used' ? 'var(--mint)' : ''; board(); };
+$('sNew').onclick = () => setSort('new'); $('sUse').onclick = () => setSort('used');
+
+// ---- one AI
+function bubble(t, who) { const d = document.createElement('div'); d.className = 'bub ' + who; d.textContent = t; $('chat').appendChild(d); $('chat').scrollTop = 1e9; }
+async function open(id) {
+  try {
+    cur = await PT.J(PT.GATE + '/forge/ai/' + id); hist = [];
+    $('board0').hidden = true; $('one').hidden = false; tab('Br');
+    $('oName').textContent = cur.name; $('oAbout').textContent = cur.about; $('oPrice').textContent = fmt(cur.price) + ' PRISM / answer';
+    $('oMeta').textContent = `${fmt(cur.uses)} answers · made by ${short(cur.creator)} · ${new Date(cur.created).toISOString().slice(0, 10)} UTC`;
+    $('oEx').innerHTML = cur.examples.map((x, i) => `<button class="chip" type="button" data-i="${i}">${E(x.q)}</button>`).join('');
+    $('chat').innerHTML = ''; $('rec').innerHTML = ''; say('m', ''); $('go').textContent = `Ask · ${fmt(cur.price)} PRISM`;
+    history.replaceState(null, '', '#ai=' + id);
+  } catch (e) { say('m', e.message, 'err'); }
+}
+$('oEx').onclick = e => { const b = e.target.closest('.chip'); if (b) { $('ask').value = cur.examples[+b.dataset.i].q; $('ask').focus(); } };
+$('back').onclick = () => { $('one').hidden = true; $('board0').hidden = false; history.replaceState(null, '', location.pathname); board(); };
+$('clr').onclick = () => { hist = []; $('chat').innerHTML = ''; $('rec').innerHTML = ''; say('m', ''); };
+$('go').onclick = async () => {
+  const q = $('ask').value.trim(); if (q.length < 2) { say('m', 'Write a question first.', 'err'); return; }
+  const b = $('go'); b.disabled = true; bubble(q, 'u'); $('ask').value = ''; say('m', 'Thinking…');
+  try {
+    const r = await PT.call('forge-ask', { ai: cur.id, question: q, history: hist.slice(-4) });
+    bubble(r.result.answer, 'a'); hist.push({ role: 'user', content: q.slice(0, 1000) }, { role: 'assistant', content: r.result.answer.slice(0, 1000) });
+    cur.uses++; $('oMeta').textContent = `${fmt(cur.uses)} answers · made by ${short(cur.creator)} · ${new Date(cur.created).toISOString().slice(0, 10)} UTC`; say('m', ''); $('rec').innerHTML = PT.receipt(r);
+  } catch (e) { say('m', e.message, 'err'); $('chat').lastChild?.remove(); $('ask').value = q; }
+  b.disabled = false;
+};
+$('ask').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('go').click(); };
+
+// ---- make / edit
+let editing = null;
+const fields = () => ({ name: $('fN').value.trim(), about: $('fA').value.trim(), instructions: $('fI').value.trim(), price: $('fP').value.trim().replace(/[ ,]/g, ''),
+  examples: [1, 2, 3].map(i => ({ q: $('q' + i).value.trim(), a: $('a' + i).value.trim() })).filter(x => x.q && x.a) });
+function split() { const p = Number($('fP').value.replace(/[ ,]/g, '')); $('fS').innerHTML = p >= BASE ? `Each answer: <b>${fmt(p - BASE)} PRISM to you</b>, ${fmt(BASE)} PRISM pays for the model.` : `The lowest price is ${fmt(BASE)} PRISM.`; }
+$('fP').oninput = split; $('fI').oninput = () => $('fIc').textContent = $('fI').value.length; split();
+function fill(a) { $('fN').value = a?.name || ''; $('fA').value = a?.about || ''; $('fI').value = a?.instructions || ''; $('fP').value = a ? String(a.price) : '5000'; [1, 2, 3].forEach(i => { const x = a?.examples?.[i - 1]; $('q' + i).value = x?.q || ''; $('a' + i).value = x?.a || ''; }); $('fIc').textContent = $('fI').value.length; split(); }
+function editMode(a) { editing = a ? a.id : null; fill(a); $('mk').textContent = a ? 'Save changes' : 'Create AI'; $('mkCancel').hidden = !a; $('mkHead').textContent = a ? 'Editing ' + a.name + '. Changes apply to the next answer.' : 'Making an AI is free. It is signed with your browser key, so only this key can edit or delete it.'; say('mkM', ''); tab('Mk'); }
+$('mkCancel').onclick = () => editMode(null);
+$('mk').onclick = async () => {
+  const b = $('mk'); b.disabled = true; say('mkM', 'Signing with your browser key…');
+  try {
+    const d = fields(); const r = editing ? await fPost('edit', { id: editing, ...d }) : await fPost('create', d);
+    const was = editing; editMode(null); board(); await open(r.id); say('m', was ? 'Saved. Changes apply to the next answer.' : 'Your AI is live. Share this page link so people can ask it.', 'ok');
+  } catch (e) { say('mkM', e.message, 'err'); }
+  b.disabled = false;
+};
+
+// ---- mine
+let MY = [];
+async function mine() {
+  say('myM', 'Loading your AIs…');
+  try {
+    const j = await fPost('mine', {}); MY = j.ais;
+    $('yN').textContent = fmt(j.ais.length); $('yA').textContent = fmt(j.answers); $('yE').textContent = fmt(j.earned);
+    $('myList').innerHTML = j.ais.length ? j.ais.map(a => `<div class="mine"><div><b>${E(a.name)}</b><br><span>${E(fmt(a.price))} PRISM · ${fmt(a.uses)} answers · ${E(fmt(a.earned))} PRISM earned</span></div><div class="row"><button class="b2" data-o="${a.id}" type="button">Open</button><button class="b2" data-e="${a.id}" type="button">Edit</button><button class="b2" data-d="${a.id}" type="button">Delete</button></div></div>`).join('')
+      : '<div class="empty2">You have not made an AI with this browser key yet.</div>';
+    say('myM', '');
+  } catch (e) { say('myM', e.message, 'err'); }
+}
+$('myList').onclick = async e => {
+  const t = e.target; const g = k => MY.find(a => a.id === +t.dataset[k]);
+  if (t.dataset.o) open(+t.dataset.o);
+  if (t.dataset.e) editMode(g('e'));
+  if (t.dataset.d) {
+    if (t.textContent !== 'Confirm delete') { t.textContent = 'Confirm delete'; setTimeout(() => { if (t.isConnected) t.textContent = 'Delete'; }, 4000); return; }
+    t.disabled = true; try { await fPost('delete', { id: +t.dataset.d }); mine(); board(); } catch (x) { say('myM', x.message, 'err'); t.disabled = false; }
+  }
+};
+board(); const h = /#ai=(\d+)/.exec(location.hash); if (h) open(+h[1]);
+</script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>
+</body></html>

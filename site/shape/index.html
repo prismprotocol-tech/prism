@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Studio · PRISM</title>
+<meta name="description" content="Describe an object in one sentence and get a 3D scene in your browser. Turn it around, save it as GLB or a picture. Pay per run in PRISM, only when a scene comes back.">
+<link href="https://fonts.googleapis.com/css2?family=Inter Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tools.css">
+<style>/* VOICE everyday · IDEA a turntable in a dark studio · PICTURE the live 3D viewer · COLOUR PRISM dark, ice blue accent · TYPE Inter Tight/Inter · LAYOUT viewer left, prompt and wallet right; phone: viewer, prompt, wallet */
+
+.split>div{min-width:0}
+.view{position:relative;width:100%;border:1px solid var(--ln);border-radius:18px;overflow:hidden;background:#0f1115;aspect-ratio:4/3;min-width:0;touch-action:none}
+.view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.tag{position:absolute;left:12px;top:12px;font:600 11px 'JetBrains Mono';letter-spacing:.08em;color:var(--soft);background:rgba(18,20,23,.8);border:1px solid var(--ln);border-radius:8px;padding:5px 8px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--mut);background:rgba(18,20,23,.7);padding:3px 8px;border-radius:6px}
+.busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,17,21,.65);color:var(--soft);font-size:15px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.parts span{font:12px 'JetBrains Mono';border:1px solid var(--ln);border-radius:999px;padding:4px 9px;color:var(--soft);display:inline-flex;align-items:center;gap:6px}.parts i{width:9px;height:9px;border-radius:50%;display:inline-block}
+</style><link rel="stylesheet" href="/theme.css">
+<style>:root{color-scheme:dark}</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lg)" stroke-width="1.4"/></svg>PRISM</a><span><a class="nl" href="/apis/">APIs</a><a class="nl" href="/pricing/">Pricing</a><a class="nl" href="/home/">All tools</a></span></div></nav>
+<main class="w">
+
+<div class="top"><div class="k">3D STUDIO · LIVE</div>
+<h1>One sentence. <em>A 3D model.</em></h1>
+<p class="lead">Describe an object and get a 3D scene built from simple shapes. Turn it around in your browser, then save it as a GLB file for games, AR or 3D printing tools, or as a picture. You pay only when a usable scene comes back.</p></div>
+<div class="split">
+<div><div class="view" id="view"><span class="tag" id="tag">Example scene · not a paid run</span><span class="hint">Drag to turn · scroll to zoom</span><div class="busy" id="busy" hidden>Building your scene…</div></div>
+<div class="row"><button class="b2" id="glb" type="button">Save GLB</button><button class="b2" id="png" type="button">Save picture</button><button class="b2" id="spin" type="button" aria-pressed="true">Stop turning</button><span class="sm" id="cnt"></span></div>
+<div class="parts" id="parts"></div></div>
+<div>
+<div class="card"><label for="p">Describe the object</label><textarea id="p" maxlength="300">a small red lighthouse on a rocky island</textarea>
+<div><button class="chip" type="button">a cosy wooden cabin with a chimney</button><button class="chip" type="button">a retro robot toy</button><button class="chip" type="button">a desk lamp next to a coffee mug</button><button class="chip" type="button">a rocket on a launch pad</button></div>
+<div class="row"><button class="b1" id="go" type="button">Build in 3D · 3,000 PRISM</button></div>
+<div class="msg" id="m" aria-live="polite"></div><div class="rec" id="rec"></div></div>
+<div class="card" style="margin-top:14px" id="wallet"></div>
+</div></div>
+<div class="steps"><div style="--c:var(--ice)"><b>Describe</b><p>One sentence is enough. An open text model plans the object as boxes, spheres, cylinders, cones and rings.</p></div><div style="--c:var(--mint)"><b>Turn it around</b><p>The scene is drawn in your browser. Drag to look from any side, scroll to zoom.</p></div><div style="--c:var(--vio)"><b>Save it</b><p>GLB opens in Blender, game engines and AR viewers. Every paid run has a receipt signed with ML-DSA-44.</p></div></div>
+
+</main>
+<footer><div class="w">PRISM tools run on PRISM Chain, where every block is signed with quantum-resistant ML-DSA-44. All times in UTC. Prices can change; the price on the button is the one that counts.</div></footer>
+<script src="/shape/three.min.js"></script><script src="/apis/pg.js"></script><script src="/tools.js"></script><script>
+const { THREE, OrbitControls, GLTFExporter, RoomEnvironment } = window.THREE3;
+const $ = id => document.getElementById(id), say = (t, c = '') => { $('m').textContent = t; $('m').className = 'msg ' + c; };
+const view = $('view');
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.outputColorSpace = THREE.SRGBColorSpace;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.9; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; view.prepend(R.domElement);
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 4 / 3, 0.05, 200); cam.position.set(6, 4.5, 7);
+const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; S.environmentIntensity = 0.35;
+S.add(new THREE.HemisphereLight(0xcfd6ff, 0x1a1d24, 0.55));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(5, 9, 6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; S.add(key);
+const rim = new THREE.DirectionalLight(0xa28bff, 0.5); rim.position.set(-6, 4, -5); S.add(rim);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ color: 0x15181e, roughness: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
+const grid = new THREE.PolarGridHelper(9, 12, 6, 64, 0x2c3038, 0x22262d); grid.position.y = 0.002; S.add(grid);
+const C = new OrbitControls(cam, R.domElement); C.enableDamping = true; C.target.set(0, 1.5, 0); C.autoRotate = true; C.autoRotateSpeed = 1.2; C.maxPolarAngle = Math.PI * 0.49;
+C.addEventListener('start', () => setSpin(false));
+let model = null, last = null;
+const G = { box: () => new THREE.BoxGeometry(1, 1, 1), sphere: () => new THREE.SphereGeometry(0.5, 40, 24), cylinder: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 40), cone: () => new THREE.ConeGeometry(0.5, 1, 40), torus: () => new THREE.TorusGeometry(0.35, 0.15, 20, 48), plane: () => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; } };
+function mat(o) {
+  const c = new THREE.Color(o.color);
+  switch (o.material) {
+    case 'matte': return new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, metalness: 0 });
+    case 'metal': return new THREE.MeshStandardMaterial({ color: c, roughness: 0.32, metalness: 1 });
+    case 'glass': return new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.05, metalness: 0, transmission: 0.85, thickness: 0.4, transparent: true, opacity: 0.6 });
+    case 'glow': return new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4, roughness: 0.6 });
+    default: return new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0.05 });
+  }
+}
+const D = Math.PI / 180;
+function build(o) {
+  let n;
+  if (o.type === 'group') { n = new THREE.Group(); o.children.forEach(c => n.add(build(c))); }
+  else { n = new THREE.Mesh(G[o.type](), mat(o)); n.castShadow = o.material !== 'glass'; n.receiveShadow = true; if (o.material === 'glow') { const l = new THREE.PointLight(new THREE.Color(o.color), 0.6, 4); n.add(l); } }
+  n.name = o.name || o.type; n.position.fromArray(o.position); n.rotation.set(o.rotation[0] * D, o.rotation[1] * D, o.rotation[2] * D); n.scale.fromArray(o.scale);
+  return n;
+}
+function show(scene, label) {
+  if (model) { S.remove(model); model.traverse(x => { x.geometry?.dispose(); x.material?.dispose?.(); }); }
+  model = new THREE.Group(); model.name = scene.title; scene.objects.forEach(o => model.add(build(o))); S.add(model);
+  const box = new THREE.Box3().setFromObject(model); if (box.min.y < 0 && box.min.y > -50) { model.position.y -= box.min.y; box.setFromObject(model); }
+  const sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z, 0.5);
+  C.target.copy(ctr); cam.position.copy(ctr).add(new THREE.Vector3(1.1, 0.75, 1.25).normalize().multiplyScalar(r * 2.3)); cam.near = r / 100; cam.far = r * 60; cam.updateProjectionMatrix();
+  const bg = new THREE.Color(scene.background || '#121417'); S.background = bg.multiplyScalar(0.55); ground.material.color.copy(S.background).offsetHSL(0, 0, 0.03);
+  last = scene; $('tag').textContent = label; $('cnt').textContent = scene.parts + ' shapes';
+  const cols = {}; const walk = a => a.forEach(o => o.type === 'group' ? walk(o.children) : (cols[o.name || o.type] = o.color)); walk(scene.objects);
+  $('parts').innerHTML = Object.entries(cols).slice(0, 24).map(([n, c]) => `<span><i style="background:${PT.esc(c)}"></i>${PT.esc(n)}</span>`).join('');
+}
+function size() { const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+new ResizeObserver(size).observe(view); size();
+(function loop() { C.update(); R.render(S, cam); requestAnimationFrame(loop); })();
+function setSpin(on) { C.autoRotate = on; $('spin').textContent = on ? 'Stop turning' : 'Turn'; $('spin').setAttribute('aria-pressed', on); }
+$('spin').onclick = () => setSpin(!C.autoRotate);
+const slug = () => (last?.title || 'prism-3d').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'prism-3d';
+function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+$('glb').onclick = () => { if (!model) return; new GLTFExporter().parse(model, b => save(new Blob([b], { type: 'model/gltf-binary' }), slug() + '.glb'), e => say('Could not make the GLB: ' + e.message, 'err'), { binary: true }); };
+$('png').onclick = () => { R.render(S, cam); R.domElement.toBlob(b => save(b, slug() + '.png'), 'image/png'); };
+document.querySelectorAll('.card .chip').forEach(c => c.onclick = () => { $('p').value = c.textContent; });
+$('go').onclick = async () => {
+  const p = $('p').value.trim(); if (p.length < 3) { say('Describe the object in a few words.', 'err'); return; }
+  const b = $('go'); b.disabled = true; $('busy').hidden = false; say('Building your scene… this takes about 10 to 30 seconds.');
+  try { const r = await PT.call('shape', { prompt: p }); show(r.result.scene, r.result.scene.title + ' · ' + r.result.scene.parts + ' shapes'); setSpin(true); say('Done. Drag to look around, then save it.', 'ok'); $('rec').innerHTML = PT.receipt(r); }
+  catch (e) { say(e.message, 'err'); }
+  b.disabled = false; $('busy').hidden = true;
+};
+const EX = { title: 'Lighthouse', background: '#16203a', parts: 0, objects: [
+ { type: 'sphere', name: 'rock', position: [0, 0.25, 0], rotation: [0, 0, 0], scale: [3.2, 0.9, 2.8], color: '#5b5e66', material: 'matte' },
+ { type: 'sphere', name: 'rock', position: [1.2, 0.2, 0.8], rotation: [0, 30, 0], scale: [1.4, 0.6, 1.2], color: '#4a4d55', material: 'matte' },
+ { type: 'cylinder', name: 'tower', position: [0, 1.6, 0], rotation: [0, 0, 0], scale: [0.9, 2.2, 0.9], color: '#e8e4dc', material: 'plastic' },
+ { type: 'cylinder', name: 'red band', position: [0, 1.1, 0], rotation: [0, 0, 0], scale: [0.93, 0.45, 0.93], color: '#d94a3d', material: 'plastic' },
+ { type: 'cylinder', name: 'red band', position: [0, 2.1, 0], rotation: [0, 0, 0], scale: [0.93, 0.45, 0.93], color: '#d94a3d', material: 'plastic' },
+ { type: 'cylinder', name: 'balcony', position: [0, 2.8, 0], rotation: [0, 0, 0], scale: [1.25, 0.1, 1.25], color: '#2b2f37', material: 'metal' },
+ { type: 'cylinder', name: 'lamp room', position: [0, 3.15, 0], rotation: [0, 0, 0], scale: [0.7, 0.6, 0.7], color: '#ffe9a8', material: 'glow' },
+ { type: 'cone', name: 'roof', position: [0, 3.75, 0], rotation: [0, 0, 0], scale: [0.95, 0.6, 0.95], color: '#d94a3d', material: 'plastic' },
+ { type: 'sphere', name: 'top', position: [0, 4.1, 0], rotation: [0, 0, 0], scale: [0.15, 0.15, 0.15], color: '#2b2f37', material: 'metal' },
+ { type: 'box', name: 'door', position: [0, 0.75, 0.45], rotation: [0, 0, 0], scale: [0.3, 0.5, 0.05], color: '#3a2a20', material: 'matte' } ] };
+EX.parts = EX.objects.length; show(EX, 'Example scene · not a paid run');
+</script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>
+</body></html>

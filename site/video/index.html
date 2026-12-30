@@ -61,7 +61,7 @@ async function wav16k(file) {
   return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.replace(/^data:[^,]*,/, 'data:audio/wav;base64,')); r.readAsDataURL(new Blob([out], { type: 'audio/wav' })); });
 }
 function words() {
-  $('tx').innerHTML = SEG.length ? SEG.map((g, i) => `<span data-i="${i}" class="${CUT.has(i) ? 'cut' : ''}"><time>${fmt(g.start)}</time>${T.esc(g.text)}</span> `).join('') : '<span class="sm">No speech found in this clip.</span>';
+  $('tx').innerHTML = SEG.length ? SEG.map((g, i) => `<span data-i="${i}" class="${CUT.has(i) ? 'cut' : ''}"><time>${fmt(g.start)}</time>${PT.esc(g.text)}</span> `).join('') : '<span class="sm">No speech found in this clip.</span>';
   $('tx').querySelectorAll('span[data-i]').forEach(s => s.onclick = () => { const i = +s.dataset.i; CUT.has(i) ? CUT.delete(i) : CUT.add(i); s.classList.toggle('cut'); bar(); });
   const any = SEG.length > 0; $('pv').disabled = $('ex').disabled = $('reset').disabled = !any;
 }
@@ -75,7 +75,7 @@ $('pv').onclick = () => { v.currentTime = 0; skipping = true; v.play(); requestA
 $('reset').onclick = () => { CUT.clear(); words(); bar(); };
 $('go').onclick = async () => {
   const b = $('go'); b.disabled = true; say('m', 'Reading the sound from your clip…');
-  try { const audio = await wav16k(FILE); say('m', 'Writing it out…'); const r = await T.call('transcribe', { audio }); SEG = r.result.segments || []; if (!SEG.length && r.result.text) SEG = [{ start: 0, end: DUR, text: r.result.text }]; CUT.clear(); words(); bar(); say('m', 'Click any line to cut it.', 'ok'); $('rec').innerHTML = T.receipt(r); }
+  try { const audio = await wav16k(FILE); say('m', 'Writing it out…'); const r = await PT.call('transcribe', { audio }); SEG = r.result.segments || []; if (!SEG.length && r.result.text) SEG = [{ start: 0, end: DUR, text: r.result.text }]; CUT.clear(); words(); bar(); say('m', 'Click any line to cut it.', 'ok'); $('rec').innerHTML = PT.receipt(r); }
   catch (e) { say('m', /decode/i.test(e.message) ? 'Could not read the sound from this file. Try an MP4 or WebM.' : e.message, 'err'); }
   b.disabled = false;
 };

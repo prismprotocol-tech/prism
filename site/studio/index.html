@@ -60,14 +60,14 @@ mk.onpointermove = e => { if (down) dab(e); }; mk.onpointerup = mk.onpointercanc
 const say = (t, c = '') => { $('m').textContent = t; $('m').className = 'msg ' + c; };
 $('go').onclick = async () => {
   const b = $('go'); b.disabled = true; say('Making your image…');
-  try { const r = await T.call('image', { prompt: $('p').value.trim() }); await load(r.result.image, '1024 px · shown at 512'); say('Done. Paint over any part to change it.', 'ok'); $('rec').innerHTML = T.receipt(r); }
+  try { const r = await PT.call('image', { prompt: $('p').value.trim() }); await load(r.result.image, '1024 px · shown at 512'); say('Done. Paint over any part to change it.', 'ok'); $('rec').innerHTML = PT.receipt(r); }
   catch (e) { say(e.message, 'err'); } b.disabled = false;
 };
 $('go2').onclick = async () => {
   const b = $('go2');
   if (!has) { say('Load or make a picture first.', 'err'); return; } if (!painted) { say('Paint over the part to change first.', 'err'); return; }
   b.disabled = true; say('Redrawing the painted part…');
-  try { const r = await T.call('image-edit', { prompt: $('p2').value.trim(), image: im.toDataURL('image/png'), mask: mask.toDataURL('image/png') }); await load(r.result.image, '512 px'); say('Done. Paint again to keep editing.', 'ok'); $('rec').innerHTML = T.receipt(r); }
+  try { const r = await PT.call('image-edit', { prompt: $('p2').value.trim(), image: im.toDataURL('image/png'), mask: mask.toDataURL('image/png') }); await load(r.result.image, '512 px'); say('Done. Paint again to keep editing.', 'ok'); $('rec').innerHTML = PT.receipt(r); }
   catch (e) { say(e.message, 'err'); } b.disabled = false;
 };
 </script><script src="/fx.js" defer></script><script src="/theme.js" defer></script>

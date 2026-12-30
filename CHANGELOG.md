@@ -2,6 +2,21 @@
 
 Dates are in UTC.
 
+## 2026-12-30
+
+### Added
+- `site/check/`: Token Check. Paste any token on Robinhood Chain and read its holders, the wallet that made it, wallets that got their first tokens in the launch block, burned supply, and owner and mint checks, straight from the chain in your browser. Neutral wording, with a share card.
+- `site/teach/`: Teach the AI. Write a lesson as questions and answers, train a tiny model in your browser, mark wrong answers, type the right one and train it again. Nothing leaves the tab.
+- `site/forge/`: PRISM Forge. Make your own AI with a name, instructions and examples, and set a price per answer in PRISM. Anyone can ask it; the creator earns everything above the base model price. Every answer comes with a receipt signed with ML-DSA-44, and a failed answer is not charged.
+- `site/shape/`: 3D Studio. Describe an object in one sentence and get a 3D scene you can turn around in the browser, then save it as GLB or as a picture. Paid in PRISM per scene; nothing is charged if no usable scene comes back.
+- `site/home/img/`: screenshots that show where to click in each step of the home page guide.
+
+### Changed
+- `site/home/`: every tool now sits on the home page in groups (AI tools, wallet and staking, compute, PRISM Chain, developers, train your own AI, free tools, learn), followed by a step-by-step guide with a read-only "Where am I?" check of your balances.
+- Top menu and footer: fewer links. The menu is now Tools, Chain, Build, Staking and Learn.
+- `site/tools.js`: the Bridge link in the tool panel now opens the PRISM Chain bridge, and the panel is safe from other scripts that use the same global name.
+- `site/trust/`: a second team test wallet is listed.
+
 ## 2026-12-29
 
 ### Added
