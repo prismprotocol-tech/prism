@@ -2,6 +2,19 @@
 
 Dates are in UTC.
 
+## 2026-12-31
+
+### Added
+- `site/launchpad/`: PRISM Launchpad, live on PRISM Chain mainnet. Launch a token, pair it with PRISM or any token, add the first liquidity and lock or burn the LP in one step. Choose a creator fee from 0% to 5% and who receives it. Logo, website, X and Telegram can be added at launch and changed later by the creator. Anyone can swap.
+- `launchpad/`: the Launchpad contracts (`Launchpad.sol`, `TokenInfo.sol`) with a build script that uses the same compiler settings as the mainnet deployment, and the mainnet addresses.
+
+### Changed
+- `site/home/`: a wide Launchpad box and a wide Hugging Face box (model, live demo and dataset for Lumen) at the top of the tools.
+- Header: X, Telegram, GitHub and Hugging Face icons now in colour.
+- Menu: Launchpad added under Build, in All tools and in the footer.
+- `site/chain/`: the bridge page shows the new arrival time. Up to 10,000,000 PRISM into PRISM Chain now arrives in about a minute; larger amounts wait for a safe block on Robinhood Chain, about 15 minutes. Measured on mainnet: 29 seconds, down from 9.5 minutes before the upgrade.
+- `site/launchpad/`, `site/create/`, `site/verify/`: mainnet only. The testnet switch is gone.
+
 ## 2026-12-30
 
 ### Added

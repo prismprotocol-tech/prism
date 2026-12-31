@@ -63,7 +63,7 @@ i.uP,i.uN{font-style:normal}
 </style><style>:root{color-scheme:dark}.round,.round .big,.round .rstats b{color:#f6f2e9}.round .rsub,.round .rstats span,.round small{color:#9aa1ad}</style></head><body>
 <nav><div class="w"><a class="plogo" href="/home/" title="Back to PRISM" data-nv="1"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><defs><linearGradient id="lsg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset=".5" stop-color="#3ddc97"/><stop offset="1" stop-color="#a28bff"/></linearGradient></defs><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="url(#lsg)" stroke-width="1.4"/></svg>PRISM</a><span class="lsep">/</span><span class="ttl">Staking</span><span class="sp"></span><span class="net"><a class="on" data-nv="1">Mainnet</a></span></div></nav>
 <div class="w">
-<section class="hero"><div><div class="k">PRISM STAKING · ROBINHOOD CHAIN</div><h1>Stake PRISM.<br><em>Earn NVDA.</em></h1>
+<section class="hero"><div><div class="k">PRISM STAKING · SEASON 1 · ROBINHOOD CHAIN</div><h1>Stake PRISM.<br><em>Earn NVDA.</em></h1>
 <p class="lead">Lock PRISM in the staking contract and receive tokenized NVDA every second a round runs. Your share is your stake out of <span class="bL">100,000,000 PRISM</span>.</p>
 <div class="pills"><span>Unstake any time</span><span>Claim any time</span><span>No lock period</span><span>Everything on chain</span></div></div>
 <div class="round" id="round"><canvas id="cv"></canvas><div class="k" id="rk">STAKING</div>
@@ -169,7 +169,7 @@ document.querySelectorAll('.bL').forEach(e=>e.textContent=NET.bL);
 {const n=x=>x.toLocaleString('en-US',{maximumSignificantDigits:6});$('cTab').innerHTML=(NETK==='mainnet'?[10,1e6,1e7]:[10,1e4,1e5]).map(v=>{const p=v/NET.base;return `<tr><td>${n(v)} ${UP}</td><td>${n(p*100)}%</td><td>${n(p)} ${UN}</td></tr>`}).join('')}
 if(NETK!=='mainnet')$('cIn').value='10000';$('cIn').oninput=calc;calc();
 document.querySelectorAll('.uP').forEach(e=>e.textContent=UP);document.querySelectorAll('.uN').forEach(e=>e.textContent=UN);
-$('rk').textContent='STAKING · '+NETK.toUpperCase();
+$('rk').textContent='SEASON 1 · STAKING · '+NETK.toUpperCase();
 $('meNote').textContent=NETK==='mainnet'?'Robinhood Chain. Real PRISM, real tokenized NVDA. Every transaction is simulated first and sent only when you sign it.':'Robinhood Chain Testnet. Test tokens have no value. Every transaction is simulated first and sent only when you sign it.';
 $('bFaucet').hidden=NETK!=='testnet';
 $('aSt').href=EVM.exp+'/address/'+C.staking;$('aSt').textContent=short(C.staking)+' ↗';

@@ -66,7 +66,7 @@
 <script>
 const RPC = 'https://rpc.mainnet.chain.robinhood.com', EXP = 'https://robinhoodchain.blockscout.com';
 const $ = id => document.getElementById(id), Z = '0x' + '0'.repeat(40), DEAD = '0x000000000000000000000000000000000000dead';
-const KNOWN = { '0xd39f4d67be110ffb95689432f2a76fe1f48c4b52': 'PRISM STAKING', '0xdd134ce2cda476ba93db142dde4fccf8c25f13a0': 'PRISM BRIDGE', '0x7098d97d56f327a82ee8abd92e136273fda5182d': 'PRISM CREDIT', '0x33c0341be684d4c0abcc1a79aa3ac981736f915d': 'COMPUTE ESCROW' };
+const KNOWN = { '0xd39f4d67be110ffb95689432f2a76fe1f48c4b52': 'PRISM STAKING', '0xdd134ce2cda476ba93db142dde4fccf8c25f13a0': 'PRISM BRIDGE', '0x7098d97d56f327a82ee8abd92e136273fda5182d': 'PRISM CREDIT', '0x33c0341be684d4c0abcc1a79aa3ac981736f915d': 'COMPUTE ESCROW', '0x267444d099b10fb5ed7c3cc7b7c767adca574952': 'PONS LOCKER' };
 const TR = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -129,23 +129,27 @@ async function check(addr) {
     const linked = new Set([...sentByCreator.keys(), ...sameBlock].filter(a => !contractSet.has(a) && a !== DEAD));
     const g = a => bal.get(a) > 0n ? bal.get(a) : 0n;
     const linkedHold = [...linked].reduce((s, a) => s + g(a), 0n), creatorHold = creator ? g(creator) : 0n;
-    const wallets = holders.filter(([a]) => a !== DEAD && a !== addr && !KNOWN[a] && !isPool.get(a));
+    // contracts that got tokens in the launch block and are not pools are launch lockers (e.g. a launchpad's locker)
+    const launchRecv = new Set(all.filter(l => parseInt(l.blockNumber, 16) === startBlock).map(to));
+    const isLock = new Map(top.map(([a]) => [a, isC.get(a) && !isPool.get(a) && !KNOWN[a] && a !== addr && launchRecv.has(a)]));
+    // every contract (pools, lockers, the token and PRISM contracts) is left out: wallets are what we judge
+    const wallets = holders.filter(([a]) => a !== DEAD && a !== Z && a !== addr && !KNOWN[a] && !isPool.get(a) && !contractSet.has(a));
     const top10w = wallets.slice(0, 10).reduce((s, [, v]) => s + v, 0n), burned = g(DEAD) + g(Z);
     const sel = s => code.includes('63' + s), MINTS = [['40c10f19', 'mint(address,uint256)'], ['a0712d68', 'mint(uint256)']], mintFound = MINTS.filter(([s]) => sel(s)).map(([, n]) => n), mintable = mintFound.length > 0, owner = ow && ow.length >= 66 ? '0x' + ow.slice(-40) : null, renounced = owner === Z;
     last = { addr, name: str(nm) || 'Unknown token', sym: str(sy) || '?', dec, tot, holders: holders.length, top10w, creator, creatorHold, linked: linked.size, linkedHold, sameBlock: sameBlock.size, sent: sentByCreator.size, head, time: Number(bH.timestamp) * 1000, born: Number(b0.timestamp) * 1000, transfers: all.length, burned, mintable, mintFound, owner, renounced, self: addr };
-    render(last, top, isC, sentByCreator, sameBlock, isPool); bar(100); say('');
+    render(last, top, isC, sentByCreator, sameBlock, isPool, isLock); bar(100); say('');
   } catch (e) { say(e.message, 'err'); bar(0); }
   $('go').disabled = false;
 }
 const utc = t => new Date(t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
-function render(r, top, isC, sent, same, isPool) {
+function render(r, top, isC, sent, same, isPool, isLock) {
   $('out').hidden = false; $('tn').textContent = r.name + ' (' + r.sym + ')';
   $('tmeta').textContent = `Read at block ${r.head.toLocaleString('en-US')} · ${utc(r.time)} · ${r.transfers.toLocaleString('en-US')} transfers`;
   const t10 = pct(r.top10w, r.tot), lk = pct(r.linkedHold, r.tot), cr = pct(r.creatorHold, r.tot);
   const tone = (x, a, b) => x >= a ? 'y' : '';
-  $('big').innerHTML = `<div><b>${r.holders.toLocaleString('en-US')}</b><span>holders</span></div><div class="${tone(t10, 30, 50)}"><b>${p2(t10)}</b><span>held by the 10 largest holders (burn address, pools, the token and PRISM contracts left out)</span></div><div class="${tone(lk, 10, 25)}"><b>${p2(lk)}</b><span>held together by ${r.linked} wallets linked to the launch (got tokens from the creator, or in the same launch block)</span></div><div class="${tone(cr, 5, 15)}"><b>${p2(cr)}</b><span>still in the wallet that made it</span></div>`;
+  $('big').innerHTML = `<div><b>${r.holders.toLocaleString('en-US')}</b><span>holders</span></div><div class="${tone(t10, 30, 50)}"><b>${p2(t10)}</b><span>held by the 10 largest wallets (burn address, pools, lockers and other contracts left out)</span></div><div class="${tone(lk, 10, 25)}"><b>${p2(lk)}</b><span>held together by ${r.linked} wallets linked to the launch (got tokens from the creator, or in the same launch block)</span></div><div class="${tone(cr, 5, 15)}"><b>${p2(cr)}</b><span>still in the wallet that made it</span></div>`;
   $('hcnt').textContent = 'out of ' + r.holders.toLocaleString('en-US');
-  $('hold').innerHTML = top.map(([a, v], i) => { const p = pct(v, r.tot); const tags = (a === DEAD ? '<span class="lb x">BURNED</span>' : '') + (a === r.self ? '<span class="lb x">TOKEN CONTRACT</span>' : KNOWN[a] ? '<span class="lb c">' + KNOWN[a] + '</span>' : isPool.get(a) ? '<span class="lb c">POOL</span>' : isC.get(a) ? '<span class="lb c">CONTRACT</span>' : '') + (a === r.creator ? '<span class="lb d">CREATOR</span>' : '') + (sent.has(a) && a !== r.creator ? '<span class="lb d">FROM CREATOR</span>' : '') + (same.has(a) && !isC.get(a) ? '<span class="lb s">SAME BLOCK</span>' : '');
+  $('hold').innerHTML = top.map(([a, v], i) => { const p = pct(v, r.tot); const tags = (a === DEAD ? '<span class="lb x">BURNED</span>' : '') + (a === r.self ? '<span class="lb x">TOKEN CONTRACT</span>' : KNOWN[a] ? '<span class="lb c">' + KNOWN[a] + '</span>' : isPool.get(a) ? '<span class="lb c">POOL</span>' : isLock.get(a) ? '<span class="lb c">LOCKER</span>' : isC.get(a) ? '<span class="lb c">CONTRACT</span>' : '') + (a === r.creator ? '<span class="lb d">CREATOR</span>' : '') + (sent.has(a) && a !== r.creator ? '<span class="lb d">FROM CREATOR</span>' : '') + (same.has(a) && !isC.get(a) ? '<span class="lb s">SAME BLOCK</span>' : '');
     return `<div class="hl"><em>${i + 1}</em><span style="min-width:0;display:flex;align-items:center"><a href="${EXP}/address/${a}" target="_blank" rel="noopener">${short(a)}</a>${tags}</span><b>${p2(p)}</b><div class="bar"><i style="width:${Math.min(100, p)}%"></i></div></div>`; }).join('');
   const ck = (c, i, b, s) => `<div class="ck ${c}"><i>${i}</i><div><b>${b}</b><span>${s}</span></div></div>`;
   $('cks').innerHTML = [

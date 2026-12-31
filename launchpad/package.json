@@ -1,0 +1,7 @@
+{
+  "name": "prism-launchpad-contracts",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "build": "node test/build.cjs" },
+  "devDependencies": { "solc": "0.8.24" }
+}

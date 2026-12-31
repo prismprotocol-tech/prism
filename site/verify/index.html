@@ -87,7 +87,7 @@ footer{border-top:1px solid var(--ln);padding:26px 0 40px;color:var(--mut);font-
 <h1>Don't trust us.<br><em>Check the chain.</em></h1>
 <p class="lead">Your browser downloads a block from PRISM Chain and checks it with its own code: the block hash, the link to the block before it, and every validator's ML-DSA-44 signature. The node only sends data. Every check runs here.</p></div>
 <div class="ctl">
-<div class="seg" id="net"><button data-n="mainnet" class="on">Mainnet</button><button data-n="testnet">Testnet</button></div>
+<div class="seg" id="net" style="display:none"><button data-n="mainnet" class="on">Mainnet</button><button data-n="testnet">Testnet</button></div>
 <div class="row"><input type="number" id="h" min="1" placeholder="Block height (empty = latest)"><button class="btn" id="go">Check block</button><button class="btn o" id="last">Latest</button></div>
 <label class="chk"><input type="checkbox" id="follow"> Check every new block as it lands (about every 5 seconds)</label>
 <p class="note" id="nst">Reads from rpc-mainnet.prismprotocol.tech. Times in UTC.</p>

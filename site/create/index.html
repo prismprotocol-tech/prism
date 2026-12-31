@@ -72,17 +72,17 @@ footer{padding:30px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
 <span class="k">No code</span>
 <h1>Create on <em>PRISM</em></h1>
 <p class="lead">Make a token, lock PRISM in an escrow or open a shared multi-sig wallet. Fill in a form, confirm in your PRISM wallet, done. Every transaction is signed with quantum-safe ML-DSA-44.</p>
-<p class="note">Start on testnet with free test PRISM from the faucet. Developers: the same actions are one line of code with <a href="/build/#connect">PRISM Connect</a>.</p>
+<p class="note">Runs on PRISM mainnet with real PRISM. Need PRISM on PRISM Chain? <a href="/chain/#/bridge">Bridge it 1:1 from Robinhood Chain</a>. Developers: the same actions are one line of code with <a href="/build/#connect">PRISM Connect</a>.</p>
 </div></section>
 
 <div class="how"><div><b>1. Connect</b>Use the PRISM wallet saved in this browser. No wallet yet? <a href="/chain/wallet/">Create one</a> and choose Save on this device.</div><div><b>2. Fill in</b>Pick what to create and fill in the form below.</div><div><b>3. Confirm</b>A PRISM popup shows exactly what will happen. Enter your password and press Confirm.</div></div>
 
-<div class="wal"><span class="nt"><button id="nTest" class="on">Testnet</button><button id="nMain">Mainnet</button></span><span class="sp" style="flex:1"></span><span id="who" class="mut">Not connected</span><button id="cb">Connect PRISM Wallet</button></div>
+<div class="wal"><span class="nt" style="display:none"><button id="nTest">Testnet</button><button id="nMain" class="on">Mainnet</button></span><span class="sp" style="flex:1"></span><span id="who" class="mut">Not connected</span><button id="cb">Connect PRISM Wallet</button></div>
 <p class="hint" id="nh">Testnet: free test PRISM, no value. Need some? <button id="fz" style="padding:5px 12px;font-size:13px">Get 10 test PRISM</button> <span id="fzm"></span></p>
 
 <div class="tabs"><button data-t="token" class="on">Token</button><button data-t="send">Send a token</button><button data-t="escrow">Escrow</button><button data-t="multisig">Multi-sig wallet</button></div>
 
-<div class="pane" data-p="token"><h3>Create your own token</h3><p class="hint">Costs 0.1 PRISM. You receive the full supply.</p>
+<div class="pane" data-p="token"><h3>Create your own token</h3><p class="hint">Costs 0.1 PRISM. You receive the full supply.</p><p class="hint" style="color:var(--mint)">Want it tradable right away? <a href="/launchpad/">PRISM Launchpad</a> makes a token, opens its pool (paired with PRISM or any token) and locks or burns the LP in one step. Live on mainnet.</p>
 <div class="fg"><div><label for="tSym">Symbol</label><input id="tSym" maxlength="12" placeholder="GEM" autocomplete="off"></div><div><label for="tName">Name</label><input id="tName" maxlength="40" placeholder="Gem token" autocomplete="off"></div>
 <div><label for="tSup">Supply (whole tokens)</label><input id="tSup" inputmode="numeric" placeholder="1000000"></div><div><label for="tDec">Decimals</label><select id="tDec"><option>0</option><option>2</option><option>6</option><option selected>18</option></select></div></div>
 <div class="act"><button id="tGo">Create token</button><span class="hint" id="tPrev"></span></div><div id="tRes"></div></div>
@@ -121,15 +121,15 @@ footer{padding:30px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid 
 const P=window.PrismConnect,$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const short=a=>a?String(a).slice(0,8)+'…'+String(a).slice(-6):'';
-let net='testnet';const RPC=()=>P.networks[net].rpc;
+let net='mainnet';const RPC=()=>P.networks[net].rpc;
 const isA=a=>/^0x[0-9a-fA-F]{40}$/.test(String(a).trim());
 function out(id,html,bad){$(id).innerHTML=`<div class="res${bad?' bad':''}">${html}</div>`}
 function fail(id,e){out(id,esc(e.message||e),true)}
 function busy(b,on){b.disabled=on}
-function setNet(n){net=n;$('nTest').classList.toggle('on',n==='testnet');$('nMain').classList.toggle('on',n==='mainnet');$('nh').innerHTML=n==='testnet'?'Testnet: free test PRISM, no value. Need some? <button id="fz" style="padding:5px 12px;font-size:13px">Get 10 test PRISM</button> <span id="fzm"></span>':'Mainnet: real PRISM. Try it on testnet first.';bindFz();P.disconnect();}
+function setNet(n){net=n;$('nTest').classList.toggle('on',n==='testnet');$('nMain').classList.toggle('on',n==='mainnet');$('nh').innerHTML=n==='testnet'?'Testnet: free test PRISM, no value. Need some? <button id="fz" style="padding:5px 12px;font-size:13px">Get 10 test PRISM</button> <span id="fzm"></span>':'Mainnet: real PRISM on PRISM Chain. Need PRISM here? <a href="/chain/#/bridge">Bridge it 1:1 from Robinhood Chain</a>.';bindFz();P.disconnect();}
 function bindFz(){const f=$('fz');if(!f)return;f.onclick=async()=>{f.disabled=true;try{await ensure();const r=await (await fetch(RPC()+'/faucet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({addr:P.address})})).json();if(r.error)throw new Error(r.error);$('fzm').textContent='Sent '+r.amount+' test PRISM. It arrives in a few seconds.'}catch(e){$('fzm').textContent=e.message}f.disabled=false}}
 bindFz();
-$('nTest').onclick=()=>setNet('testnet');$('nMain').onclick=()=>setNet('mainnet');
+$('nTest').onclick=()=>setNet('testnet');$('nMain').onclick=()=>setNet('mainnet');setNet('mainnet');
 P.onConnect(a=>{$('who').innerHTML=a?`<span class="a">${esc(short(a))}</span> <span class="mut" id="bal"></span>`:'Not connected';$('cb').textContent=a?'Connected':'Connect PRISM Wallet';if(a)P.balance(a,net).then(b=>{const e=$('bal');if(e)e.textContent='· '+b+' PRISM'}).catch(()=>{})});
 $('cb').onclick=async()=>{try{await P.connect({network:net})}catch(e){$('who').textContent=e.message}};
 async function ensure(){if(!P.address)await P.connect({network:net})}

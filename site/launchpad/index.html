@@ -1,0 +1,452 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRISM Launchpad · launch, pair, swap</title>
+<meta name="description" content="Launch a token on PRISM Chain with no code, pick what it trades against (PRISM or any token), add liquidity and swap. Confirm in your PRISM wallet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* VOICE everyday tool for token creators
+   IDEA a trading desk ticket: one form, one pool, one curve
+   PICTURE live x*y=k curve of a real pool with its current point
+   COLOUR #121417 ground, white ink, mint (PRISM), ice, violet, orange (planned)
+   TYPE Inter Tight display + Inter text + JetBrains Mono numbers
+   LAYOUT laptop: title + curve card side by side, then wallet bar and tabs; phone: stacked */
+:root{--bg:#121417;--ln:#2c3038;--ln2:#3a3f48;--ink:#fff;--mut:#9aa1ad;--soft:#d3d6dc;--ice:#7c8cff;--mint:#3ddc97;--vio:#a28bff;--red:#ff5a6e;--org:#ff9f43;--card:#1b1e23;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--ice)}.w{max-width:min(1480px,100%);margin:0 auto;padding:0 max(4vw,16px)}
+nav{border-bottom:1px solid var(--ln);position:sticky;top:0;background:rgba(18,20,23,.92);backdrop-filter:blur(8px);z-index:5}
+nav .w{display:flex;align-items:center;gap:14px;height:60px}.logo{font:700 16px "Inter Tight";color:var(--ink);text-decoration:none}
+.tag{font:600 11px JetBrains Mono;letter-spacing:.12em;color:var(--mint);border:1px solid rgba(61,220,151,.4);border-radius:999px;padding:3px 9px}.sp{flex:1}
+.ghl{display:inline-flex;color:var(--soft);text-decoration:none;font-size:14px;border:1px solid var(--ln2);border-radius:999px;padding:6px 12px}
+button{font:600 14px Inter;padding:10px 16px;border-radius:999px;border:0;background:var(--ink);color:#121417;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.b2{background:transparent;color:var(--ink);border:1px solid var(--ln2)}
+.hero{padding:48px 0 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
+.k{font:600 12px JetBrains Mono;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+h1{font:700 clamp(34px,5vw,56px)/1.04 "Inter Tight";letter-spacing:-.02em;margin:8px 0 14px}h1 em{font-style:normal;background:linear-gradient(90deg,var(--mint),var(--ice),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--soft);font-size:18px;max-width:600px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 0;max-width:620px}.steps div{border:1px solid var(--ln2);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--soft)}.steps b{display:block;color:var(--ink);font:600 15px "Inter Tight"}
+.steps div:nth-child(1) b{color:var(--vio)}.steps div:nth-child(2) b{color:var(--ice)}.steps div:nth-child(3) b{color:var(--mint)}
+.curve{border:1px solid var(--ln2);border-radius:20px;background:var(--card);padding:18px 20px}
+.curve .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.curve h3{font:600 17px "Inter Tight";margin:0}
+.curve svg#cv{width:100%!important;height:auto!important;aspect-ratio:2/1;display:block!important;margin-top:6px;opacity:1!important}
+.cst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.cst div{border-top:1px solid var(--ln);padding-top:8px;min-width:0}.cst b{display:block;font:600 16px JetBrains Mono;overflow-wrap:anywhere}.cst span{font-size:12px;color:var(--mut)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:7px;box-shadow:0 0 0 4px rgba(61,220,151,.15)}
+.wal{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--ln2);border-radius:16px;padding:12px 14px;background:var(--card);margin-top:8px}
+.wal .a{font:600 14px JetBrains Mono}.nt{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;padding:3px}.nt button{background:transparent;color:var(--soft);border:0;padding:7px 14px}.nt button.on{background:var(--ink);color:#121417}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}.tabs button{background:transparent;color:var(--ink);border:1px solid var(--ln2)}.tabs button.on{background:var(--ink);color:#121417;border-color:var(--ink)}
+.pane{border:1px solid var(--ln2);border-radius:18px;background:var(--card);padding:22px;margin:12px 0}
+.pg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+h3{font:600 18px "Inter Tight";margin:0 0 4px}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+input,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--ln2);background:#14171b;color:var(--ink);font:14px JetBrains Mono}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:1px solid var(--ln2);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;background:transparent;color:var(--ink);font:inherit}
+.opt.on{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset;background:rgba(61,220,151,.06)}.opt b{display:block;font:600 15px Inter}.opt span{font-size:13px;color:var(--mut)}
+.opt .rec{float:right;font:600 11px JetBrains Mono;color:var(--mint);letter-spacing:.06em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{background:transparent;color:var(--soft);border:1px solid var(--ln2);padding:7px 13px}.chips button.on{background:var(--ice);color:#121417;border-color:var(--ice)}
+input[type=range]{padding:0;accent-color:var(--mint);border:0;background:transparent}
+.sum{border:1px solid var(--ln);border-radius:14px;padding:14px 16px;background:#16191d}
+.sum dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;margin:0;font-size:14px}.sum dt{color:var(--mut)}.sum dd{margin:0;font-family:JetBrains Mono;text-align:right;overflow-wrap:anywhere}
+.bar{height:12px;border-radius:999px;background:#0f1114;overflow:hidden;display:flex;margin:10px 0 4px}.bar i{display:block;height:100%}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.res{margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(61,220,151,.5);background:rgba(61,220,151,.06);overflow-wrap:anywhere;font-size:14.5px}.res b{font-family:JetBrains Mono}
+.res.bad{border-color:rgba(255,90,110,.5);background:rgba(255,90,110,.05);color:#ff7a8a}.res.inf{border-color:var(--ln2);background:transparent;color:var(--soft)}
+.sw{max-width:560px}.box{border:1px solid var(--ln2);border-radius:16px;padding:14px;background:#16191d}
+.box .r{display:flex;gap:10px;align-items:center}.box input.amt{font:600 22px JetBrains Mono;border:0;background:transparent;padding:4px 0}
+.box select{width:auto;min-width:150px}.flip{display:flex;justify-content:center;margin:-8px 0}.flip button{width:38px;height:38px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--ln2);font-size:18px}
+.dt{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:start;margin-top:6px}.lg{width:88px;height:88px;border-radius:50%;border:1px dashed rgba(255,255,255,.25);display:grid;place-items:center;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.03);font-size:12px;color:#9aa1ad;text-align:center;padding:0}.lg img{width:100%;height:100%;object-fit:cover}
+.tl{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;background:#222}.tlx{display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:#121417;background:var(--mint)}.lk a{font-size:12px;margin-right:8px;color:var(--mint);text-decoration:none}.lk a:hover{text-decoration:underline}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:12px}
+.tc{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:10px;min-width:0;transition:border-color .15s}.tc:hover{border-color:rgba(66,232,178,.45)}
+.tch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}.tch .tl{width:48px;height:48px;margin:0;font-size:14px}.tcs{font-size:18px}.tcn{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tch .hint{margin:0}
+.tcd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}.tcd dt{color:#9aa1ad}.tcd dd{margin:0;text-align:right;min-width:0;overflow-wrap:anywhere}.tca{margin-top:auto}.tca button{padding:7px 16px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 96px 40px;gap:8px;margin-top:8px}.srow button{padding:0;border-radius:12px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--ln);white-space:nowrap}th{font:600 11px JetBrains Mono;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}td.m{font-family:JetBrains Mono}
+.pill{font:600 12px JetBrains Mono;padding:3px 8px;border-radius:999px;border:1px solid var(--ln2)}.pill.g{color:var(--mint);border-color:rgba(61,220,151,.4)}.pill.o{color:var(--org);border-color:rgba(255,159,67,.4)}.pill.v{color:var(--vio);border-color:rgba(162,139,255,.4)}
+.guar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0}.guar div{border:1px solid var(--ln);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--soft)}.guar b{display:block;color:var(--ink);font:600 15px "Inter Tight";margin-bottom:4px}
+.note{border-left:3px solid var(--org);background:rgba(255,159,67,.07);padding:12px 16px;border-radius:0 12px 12px 0;color:var(--soft);font-size:15px;margin:12px 0 0}
+code{font-family:JetBrains Mono;font-size:13px}
+footer{border-top:1px solid var(--ln);margin-top:36px;padding:22px 0 34px;color:var(--mut);font-size:13px}
+@media(max-width:900px){.hero,.pg{grid-template-columns:1fr}.guar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps,.fg,.opts,.guar,.cst{grid-template-columns:1fr}.tag{display:none}}
+</style></head><body>
+<nav><div class="w"><a class="logo" href="/home/" title="Home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" style="vertical-align:-5px;margin-right:9px"><path d="M16 4 28.5 27h-25Z" fill="rgba(255,255,255,.06)" stroke="#ffffff" stroke-width="1.4"/><path d="M1 18.5 13 16" stroke="#ffffff" stroke-width="1.4"/><path d="M19 16 31 12M19 16 31 16M19 16 31 20" stroke="#3ddc97" stroke-width="1.4"/></svg>PRISM</a><span class="tag">LAUNCHPAD</span><span class="sp"></span><a class="ghl" href="https://github.com/prismprotocol-tech/prism">GitHub</a></div></nav>
+<main class="w">
+<section class="hero">
+ <div>
+  <span class="k">PRISM Launchpad · no code</span>
+  <h1>Launch a token.<br><em>Pick its pair.</em></h1>
+  <p class="lead">Make a token on PRISM Chain, pair it with PRISM or any token, add the first liquidity and lock or burn the LP, all in one confirmation. Anyone can then swap it.</p>
+  <div class="steps"><div><b>1 Create</b>name, symbol, supply</div><div><b>2 Pair</b>PRISM or any token</div><div><b>3 Swap</b>anyone can trade it</div></div>
+ </div>
+ <div class="curve" aria-live="polite">
+  <div class="top"><h3 id="cvT">Pool curve</h3><span class="hint" id="cvS" style="margin:0"><span class="dot"></span>reading PRISM testnet…</span></div>
+  <svg id="cv" viewBox="0 0 600 300" role="img" aria-label="Constant product curve of a pool"></svg>
+  <div class="cst"><div><b id="stL">–</b><span>tokens launched</span></div><div><b id="stP">–</b><span>pools</span></div><div><b id="stR">–</b><span>pool price</span></div></div>
+ </div>
+</section>
+
+<div class="wal"><span class="nt" style="display:none"><button id="nTest">Testnet</button><button id="nMain" class="on">Mainnet</button></span><span class="sp"></span><span id="who" class="hint" style="margin:0">Not connected</span><button id="cb">Connect PRISM Wallet</button></div>
+<p class="hint" id="nh"></p>
+
+<div class="tabs" role="tablist"><button data-t="launch" class="on">Launch</button><button data-t="swap">Swap</button><button data-t="list">Launches</button><button data-t="locks">My earnings &amp; locks</button></div>
+
+<div class="pane" data-p="launch"><div class="pg">
+ <div>
+  <h3>Launch your token</h3><p class="hint">Fixed supply: everything is minted once. There is no owner and no way to mint more.</p>
+  <div class="fg">
+   <div><label for="lName">Name</label><input id="lName" maxlength="40" placeholder="Gem Token" autocomplete="off"></div>
+   <div><label for="lSym">Symbol</label><input id="lSym" maxlength="12" placeholder="GEM" autocomplete="off"></div>
+   <div><label for="lSup">Total supply</label><input id="lSup" inputmode="numeric" value="1000000000"></div>
+   <div><label for="lPct">Put in the pool: <b id="lPctV">80%</b></label><input id="lPct" type="range" min="1" max="100" value="80"></div>
+  </div>
+  <label>Pair it with</label>
+  <div class="opts" id="pairOpts"><button class="opt on" data-v="prism"><span class="rec">RECOMMENDED</span><b>PRISM</b><span>the chain's own coin</span></button><button class="opt" data-v="token"><b>Another token</b><span>any token contract on PRISM Chain</span></button></div>
+  <div class="fg">
+   <div id="qTokW" class="full" hidden><label for="qTok">Pair token address</label><input id="qTok" placeholder="0x…" autocomplete="off"><p class="hint" id="qTokI">Must be a token contract on PRISM Chain, for example one launched here.</p></div>
+   <div class="full"><label for="qAmt" id="qAmtL">PRISM to put in the pool</label><input id="qAmt" inputmode="decimal" value="2"></div>
+  </div>
+  <label>Liquidity (LP tokens)</label>
+  <div class="chips" id="lockC"><button data-d="7">Lock 7 days</button><button data-d="30" class="on">Lock 30 days</button><button data-d="90">Lock 90 days</button><button data-d="365">Lock 1 year</button><button data-d="4294967295">Burn forever</button><button data-d="0">Keep in my wallet</button></div>
+  <p class="hint" id="lockH"></p>
+  <label>Your creator fee on every trade</label>
+  <div class="chips" id="feeC"><button data-b="0">0%</button><button data-b="50">0.5%</button><button data-b="100">1%</button><button data-b="200" class="on">2%</button><button data-b="300">3%</button><button data-b="500">5%</button></div>
+  <p class="hint">You choose it, up to 5%. It is fixed forever once launched. The PRISM team's 1% is always added on top.</p>
+  <label>Who receives the creator fee</label>
+  <div class="chips" id="rcvC"><button data-r="me" class="on">Developer wallet</button><button data-r="comm">100% to a community wallet</button><button data-r="split">Share it</button></div>
+  <div id="rcvMe"><label for="devA">Developer wallet that receives the creator fee</label><input id="devA" placeholder="0x… paste the developer wallet (empty = the wallet you launch from)" autocomplete="off"><p class="hint" id="devH">Leave empty to receive it in the wallet you launch from.</p></div>
+  <div id="rcvComm" hidden><label for="commA">Community wallet</label><input id="commA" placeholder="0x… (for example a multi-sig from /create)" autocomplete="off"></div>
+  <div id="rcvSplit" hidden><p class="hint">Up to 10 wallets. Shares must add up to 100%. Anyone can press "Pay out" later to send each wallet its share.</p><div id="srows"></div><div class="act" style="margin-top:8px"><button class="b2" id="sAddRow" style="padding:6px 12px">+ Add wallet</button><span class="hint" id="sSum" style="margin:0"></span></div></div>
+  <label>Token details (optional)</label>
+  <div class="dt"><button class="lg" id="lgB" type="button" aria-label="Upload logo"><span>Add logo</span></button><div>
+   <input id="dWeb" placeholder="Website, e.g. https://mytoken.xyz" autocomplete="off">
+   <input id="dX" placeholder="X, e.g. @mytoken or https://x.com/mytoken" autocomplete="off" style="margin-top:8px">
+   <input id="dTg" placeholder="Telegram, e.g. @mytoken or https://t.me/mytoken" autocomplete="off" style="margin-top:8px">
+  </div></div>
+  <input type="file" id="lgF" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  <p class="hint">Logo is shrunk to a small round image and stored on PRISM Chain with the links. They are saved in one more confirmation right after the launch, and you can change them later from Launches.</p>
+  <div class="act"><button id="lGo">Launch token</button><span class="hint" id="lStep" style="margin:0"></span></div>
+  <div id="lRes"></div>
+ </div>
+ <div class="sum"><span class="k">Preview</span>
+  <div class="bar" aria-hidden="true"><i id="barP" style="background:var(--mint);width:80%"></i><i id="barM" style="background:var(--vio);width:20%"></i></div>
+  <p class="hint" style="margin:0 0 12px"><span style="color:var(--mint)">■</span> pool &nbsp; <span style="color:var(--vio)">■</span> your wallet</p>
+  <dl>
+   <dt>Token</dt><dd id="pvTok">–</dd>
+   <dt>Into the pool</dt><dd id="pvPool">–</dd>
+   <dt>To your wallet</dt><dd id="pvMine">–</dd>
+   <dt>Paired with</dt><dd id="pvQ">–</dd>
+   <dt>Starting price</dt><dd id="pvPrice">–</dd>
+   <dt>LP</dt><dd id="pvLock">–</dd>
+   <dt>Creator fee</dt><dd id="pvFee" style="color:var(--mint)">2% to you</dd>
+   <dt>Total trade fee</dt><dd id="pvTot">3% (2% + 1% PRISM team)</dd>
+   <dt>Network fee</dt><dd>about 0.03 PRISM</dd>
+  </dl>
+  <p class="hint">Every buy and sell of your token pays the trade fee in the pair coin, automatically: your creator fee goes to the wallet(s) you chose, 1% to the PRISM team. A further 0.3% stays in the pool for liquidity providers. Price moves with every swap, by x × y = k.</p>
+ </div>
+</div></div>
+
+<div class="pane" data-p="swap" hidden><div class="pg">
+ <div class="sw">
+  <h3>Swap</h3><p class="hint">Pick PRISM or a token launched here, or paste any token address.</p>
+  <div class="box"><span class="k">You pay</span><div class="r"><input class="amt" id="sIn" inputmode="decimal" value="1" aria-label="Amount to pay"><select id="sA" aria-label="Pay with"></select></div><p class="hint" id="sBalA" style="margin:0"></p></div>
+  <div class="flip"><button id="sFlip" title="Flip" aria-label="Flip direction">⇅</button></div>
+  <div class="box"><span class="k">You get (estimate)</span><div class="r"><input class="amt" id="sOut" readonly aria-label="Estimated amount"><select id="sB" aria-label="Receive"></select></div><p class="hint" id="sBalB" style="margin:0"></p></div>
+  <label for="sCustom">Or paste a token address</label><div class="r" style="display:flex;gap:8px"><input id="sCustom" placeholder="0x…" autocomplete="off"><button class="b2" id="sAdd">Add</button></div>
+  <label>Max price move</label><div class="chips" id="slipC"><button data-s="50">0.5%</button><button data-s="100" class="on">1%</button><button data-s="300">3%</button><button data-s="500">5%</button></div>
+  <div class="act"><button id="sGo">Swap</button><span class="hint" id="sStep" style="margin:0"></span></div>
+  <div id="sRes"></div>
+ </div>
+ <div class="sum"><span class="k">Quote</span>
+  <dl style="margin-top:10px">
+   <dt>Route</dt><dd id="qRoute">–</dd>
+   <dt>Rate</dt><dd id="qRate">–</dd>
+   <dt>Minimum you get</dt><dd id="qMin">–</dd>
+   <dt>Price impact</dt><dd id="qImp">–</dd>
+   <dt>Trade fee</dt><dd id="qFee">–</dd>
+   <dt>Pool fee</dt><dd>0.3% per hop</dd>
+  </dl>
+  <p class="hint">If the price moves more than your limit before the block, the swap is cancelled and your tokens stay with you. You only pay the network fee for the attempt.</p>
+ </div>
+</div></div>
+
+<div class="pane" data-p="list" hidden>
+ <h3>Launches</h3><p class="hint" id="lsH">Newest first, read live from the Launchpad contract.</p>
+ <div class="cards" id="lsB"><p class="hint">Loading…</p></div>
+
+<div class="res" id="edP" hidden style="margin-top:16px"><h3 style="margin-top:0">Edit details of <span id="edS"></span></h3>
+ <div class="dt"><button class="lg" id="edLg" type="button" aria-label="Upload logo"><span>Add logo</span></button><div>
+  <input id="edWeb" placeholder="Website" autocomplete="off"><input id="edX" placeholder="X" autocomplete="off" style="margin-top:8px"><input id="edTg" placeholder="Telegram" autocomplete="off" style="margin-top:8px"></div></div>
+ <input type="file" id="edF" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+ <div class="act" style="margin-top:12px"><button id="edGo">Save details</button><button class="b2" id="edRm">Remove logo</button><button class="b2" id="edX0">Close</button></div><div id="edRes"></div></div>
+</div>
+
+<div class="pane" data-p="locks" hidden>
+ <h3>My creator earnings</h3><p class="hint">Your creator fee arrives automatically with every trade. Fees paid in PRISM arrive as WPRISM (1 WPRISM = 1 PRISM); turn them back into PRISM here.</p>
+ <div class="act" style="margin:8px 0 22px"><span class="pill g" id="earn">connect to see</span><button class="b2" id="unwrap" disabled>Turn WPRISM into PRISM</button></div><div id="earnRes"></div>
+ <h3>Shared fees I am part of</h3><p class="hint">Launches that share their creator fee with your wallet. Pay out sends every wallet its share.</p>
+ <div class="tw"><table><thead><tr><th>Token</th><th>Your share</th><th>Waiting to pay out</th><th></th></tr></thead><tbody id="spB"><tr><td colspan="4" class="hint">Connect your PRISM wallet.</td></tr></tbody></table></div><div id="spRes"></div>
+
+ <h3>My LP locks</h3><p class="hint">LP locked at launch stays in the Launchpad contract until the date below. Only you can take it out, and only after that date.</p>
+ <div class="tw"><table><thead><tr><th>Lock</th><th>Pool</th><th>LP amount</th><th>Unlocks (UTC)</th><th>Status</th><th></th></tr></thead><tbody id="lkB"><tr><td colspan="6" class="hint">Connect your PRISM wallet to see your locks.</td></tr></tbody></table></div>
+ <div id="lkRes"></div>
+</div>
+
+<div class="guar">
+ <div><b>No admin keys</b>Nobody can pause pools, mint more tokens, change the fee or move your funds. Fees are fixed in the contract.</div>
+ <div><b>Checked before you sign</b>Each step is checked against the chain first; your PRISM wallet shows every transaction before you confirm.</div>
+ <div><b>Exact approvals</b>Token approvals are always the exact amount for that one action, never unlimited.</div>
+ <div><b>Quantum-safe</b>Every transaction is signed with ML-DSA-44 (NIST FIPS 204).</div>
+</div>
+<p class="hint" id="addrs"></p>
+</main>
+<footer><div class="w">PRISM · Times in UTC · PRISM Chain signs every transaction with ML-DSA-44 (NIST FIPS 204).</div></footer>
+<script src="/connect.js"></script>
+<script>
+(function(){
+'use strict';
+const P=window.PrismConnect,$=id=>document.getElementById(id);
+const NET={testnet:{launchpad:'0x20eaaa8284aa78396679e393efcfb2110ccdbcdf',router:'0x61d3872028943b767cda52d673cdf550d6828a03',factory:'0xe30272d25eb6826438668ed3e17abbacfd411b98',wprism:'0x0a559854f2d661b4026fd4c247ae5f3f47553339',tokeninfo:'0xb90753977976cdc41496f158e9c9404853be1a61'},mainnet:{launchpad:'0xaac8af7e3ba0db7017e2c15a2414fbcbeb1ee670',router:'0x5217301a8a41f0b818853cab7fa41efb207fc3e5',factory:'0x51ff9ebb98e05a339997df6cf5e0982c56aebc96',wprism:'0x7d58253f5ddb3a3a232a29e600e6c56f00f46e80',tokeninfo:'0x5d38fce7a7950d9ee2fb5fa5b32047b38acab1f2'}};
+let net=new URLSearchParams(location.search).get('net')==='testnet'?'testnet':'mainnet';const C=()=>NET[net],RPC=()=>P.networks[net].rpc;
+const E=10n**18n,DEAD='0x000000000000000000000000000000000000dead',BURN=4294967295;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const short=a=>a?String(a).slice(0,6)+'…'+String(a).slice(-4):'';
+const isA=a=>/^0x[0-9a-fA-F]{40}$/.test(String(a||'').trim());
+const lc=a=>String(a).toLowerCase();
+// ---------- small ABI encoder / decoder ----------
+const sel=sig=>P.keccak256(sig).slice(0,10);
+const W=v=>P.word(v);
+function encStr(s){const b=new TextEncoder().encode(s);let h='';for(const x of b)h+=x.toString(16).padStart(2,'0');return W(b.length)+h.padEnd(Math.ceil(h.length/64)*64||0,'0')}
+function enc(sig,types,vals){let head='',tail='';const hs=32*types.length;
+ types.forEach((t,i)=>{const v=vals[i];if(t==='string'){head+=W(hs+tail.length/2);tail+=encStr(v)}else if(t.endsWith('[]')){head+=W(hs+tail.length/2);tail+=W(v.length)+v.map(W).join('')}else head+=W(v)});
+ return sel(sig)+head+tail}
+const words=ret=>{const h=String(ret||'').replace(/^0x/,''),o=[];for(let i=0;i<h.length;i+=64)o.push(h.slice(i,i+64));return o};
+const U=w=>BigInt('0x'+(w||'0'));const A=w=>'0x'+String(w||'').slice(24);
+function decStr(ret){const w=words(ret);if(!w.length)return '';const off=Number(U(w[0]))/32,len=Number(U(w[off]));const h=w.slice(off+1).join('').slice(0,len*2);const b=new Uint8Array(len);for(let i=0;i<len;i++)b[i]=parseInt(h.substr(i*2,2),16);return new TextDecoder().decode(b)}
+function decUArr(ret){const w=words(ret),off=Number(U(w[0]))/32,n=Number(U(w[off]));return w.slice(off+1,off+1+n).map(U)}
+function decArr2(ret){const w=words(ret);const g=o=>{o=Number(U(w[o/32|0]))/32;const n=Number(U(w[o]));return w.slice(o+1,o+1+n)};return [g(0).map(A),g(32).map(x=>Number(U(x)))]}
+const rd=(to,data)=>P.read({to,data,network:net});
+const sim=async(to,data)=>{const r=await (await fetch(RPC()+'/call',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({to,data,from:P.address})})).json();if(!r.ok)throw new Error('Check failed, nothing was sent: '+(r.error||'the contract would reject this')+'.');return r};
+// ---------- number formatting ----------
+function toU(s){s=String(s).trim().replace(/,/g,'');if(!/^\d+(\.\d{0,18})?$/.test(s))throw new Error('Enter a valid amount.');return P.toUnits(s)}
+function fmt(u,dp=6){u=BigInt(u);const neg=u<0n;if(neg)u=-u;const i=u/E,f=u%E;let fs=f.toString().padStart(18,'0').slice(0,dp).replace(/0+$/,'');const is=i.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return (neg?'-':'')+is+(fs?'.'+fs:'')}
+function fmtP(u){u=BigInt(u);if(u===0n)return '0';if(u>=E/1000n)return fmt(u,6);const s=u.toString().padStart(18,'0');const z=s.match(/^0*/)[0].length;return '0.'+'0'.repeat(z)+s.slice(z,z+4)}
+const utc=t=>new Date(Number(t)*1000).toISOString().slice(0,16).replace('T',' ');
+// ---------- token info cache ----------
+const tk={};
+const pcall=async o=>{if(!P.address)throw new Error('Connect your PRISM wallet first.');if(P.network!==net)throw new Error('Your PRISM wallet is connected on '+P.network+'. Press "Switch wallet to '+net+'" at the top first.');return P.call(o)};
+async function info(a){a=lc(a);if(a===lc(C().wprism))return {addr:a,symbol:'PRISM',name:'PRISM',prism:true};if(tk[a])return tk[a];
+ const [s,n]=await Promise.all([rd(a,sel('symbol()')).then(decStr).catch(()=>'?'),rd(a,sel('name()')).then(decStr).catch(()=>'')]);return tk[a]={addr:a,symbol:s||'?',name:n}}
+const bal=(t,who)=>rd(t,sel('balanceOf(address)')+W(who)).then(r=>U(words(r)[0]));
+async function reservesOf(a,b){const p=A(words(await rd(C().factory,sel('getPair(address,address)')+W(a)+W(b)))[0]);if(/^0x0{40}$/.test(p))return null;
+ const [r,t0]=await Promise.all([rd(p,sel('getReserves()')),rd(p,sel('token0()'))]);const w=words(r);const x=U(w[0]),y=U(w[1]);return lc(A(words(t0)[0]))===lc(a)?{pair:p,ra:x,rb:y}:{pair:p,ra:y,rb:x}}
+// ---------- wallet ----------
+function setNet(n){const ch=net!==n;net=n;if(ch){for(const k in tk)delete tk[k];for(const k in infoC)delete infoC[k];launches=[];initOpts();$('lsB').innerHTML='<p class="hint">Loading…</p>';$('lRes').innerHTML='';$('edP').hidden=true;if(typeof showWho==='function')showWho()}$('nTest').classList.toggle('on',n==='testnet');$('nMain').classList.toggle('on',n==='mainnet');
+ if(!C()){$('nh').innerHTML='<span style="color:var(--org)">Mainnet Launchpad is planned.</span> Try everything on testnet now with free test PRISM.';document.querySelectorAll('#lGo,#sGo').forEach(b=>b.disabled=true);return}
+ document.querySelectorAll('#lGo,#sGo').forEach(b=>b.disabled=false);
+ if(n==='mainnet'){$('nh').innerHTML='Mainnet: real PRISM on PRISM Chain. Need PRISM here? <a href="/chain/#/bridge" style="color:var(--mint)">Bridge it 1:1 from Robinhood Chain</a>.'}else{$('nh').innerHTML='Testnet: free test PRISM, no value. Need some? <button id="fz" class="b2" style="padding:5px 12px;font-size:13px">Get 10 test PRISM</button> <span id="fzm"></span>';bindFz()}refreshAll();if(!document.querySelector('[data-p=list]').hidden)loadList();if(P.address&&P.network===net)loadLocks()}
+function bindFz(){const f=$('fz');if(!f)return;f.onclick=async()=>{f.disabled=true;try{await ensure();const r=await (await fetch(RPC()+'/faucet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({addr:P.address})})).json();$('fzm').textContent=r.error?r.error:'Sent 10 test PRISM.';showWho()}catch(e){$('fzm').textContent=e.message}f.disabled=false}}
+function showWho(){let a=P.address;const other=a&&P.network!==net;if(other){$('who').innerHTML='Wallet connected on '+esc(P.network);$('cb').textContent='Switch wallet to '+net;return}$('who').innerHTML=a?`<span class="a">${esc(short(a))}</span> <span id="wb"></span>`:'Not connected';$('cb').textContent=a?'Connected':'Connect PRISM Wallet';if(a)P.balance(a,net).then(b=>{const e=$('wb');if(e)e.textContent='· '+b+' PRISM'}).catch(()=>{})}
+P.onConnect(a=>{if(a&&!$('devA').value)$('devA').value=a;preview();showWho();loadLocks();if(!document.querySelector('[data-p=list]').hidden)loadList();sBal()});
+$('cb').onclick=async()=>{try{await P.connect({network:net})}catch(e){$('who').textContent=e.message}};
+async function ensure(){if(!P.address||P.network!==net)await P.connect({network:net});if(!C())throw new Error('Launchpad is on testnet for now.')}
+$('nTest').onclick=()=>setNet('testnet');$('nMain').onclick=()=>setNet('mainnet');
+function out(id,html,cls){$(id).innerHTML=`<div class="res ${cls||''}">${html}</div>`}
+const fail=(id,e)=>out(id,esc(e.message||e),'bad');
+const txOk=r=>{if(!r.result||r.result.status!=='ok')throw new Error('Transaction '+((r.result&&(r.result.error||r.result.status))||'failed')+'. Nothing changed except the network fee.');return r};
+async function approveExact(token,spender,amount,step){const cur=U(words(await rd(token,sel('allowance(address,address)')+W(P.address)+W(spender)))[0]);if(cur>=amount)return;
+ step('Step 1 of 2: approve exactly '+fmt(amount)+' in your wallet…');const d=sel('approve(address,uint256)')+W(spender)+W(amount);await sim(token,d);txOk(await pcall({to:token,data:d,gas:120000,label:'Approve exact amount'}))}
+// ---------- tabs ----------
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);if(b.dataset.t==='list')loadList();if(b.dataset.t==='locks')loadLocks()});
+// ---------- launch form ----------
+let pairMode='prism',lockDays=30;
+document.querySelectorAll('#pairOpts .opt').forEach(b=>b.onclick=()=>{pairMode=b.dataset.v;document.querySelectorAll('#pairOpts .opt').forEach(x=>x.classList.toggle('on',x===b));$('qTokW').hidden=pairMode!=='token';$('qAmtL').textContent=pairMode==='token'?'Pair tokens to put in the pool':'PRISM to put in the pool';if(pairMode==='token'&&$('qAmt').value==='2')$('qAmt').value='1000';if(pairMode==='prism')$('qAmt').value='2';preview()});
+document.querySelectorAll('#lockC button').forEach(b=>b.onclick=()=>{lockDays=Number(b.dataset.d);document.querySelectorAll('#lockC button').forEach(x=>x.classList.toggle('on',x===b));preview()});
+let feeBps=200,rcv='me';
+document.querySelectorAll('#feeC button').forEach(b=>b.onclick=()=>{feeBps=Number(b.dataset.b);document.querySelectorAll('#feeC button').forEach(x=>x.classList.toggle('on',x===b));preview()});
+document.querySelectorAll('#rcvC button').forEach(b=>b.onclick=()=>{rcv=b.dataset.r;document.querySelectorAll('#rcvC button').forEach(x=>x.classList.toggle('on',x===b));$('rcvMe').hidden=rcv!=='me';$('rcvComm').hidden=rcv!=='comm';$('rcvSplit').hidden=rcv!=='split';if(rcv==='split'&&!$('srows').children.length){addRow(P.address||'',50);addRow('',50)}preview()});
+function addRow(a,pct){if($('srows').children.length>=10)return;const d=document.createElement('div');d.className='srow';d.innerHTML='<input class="sa" placeholder="0x… wallet" autocomplete="off" aria-label="Wallet"><input class="sp" inputmode="decimal" aria-label="Share in percent"><button class="b2" title="Remove" aria-label="Remove wallet">×</button>';d.querySelector('.sa').value=a;d.querySelector('.sp').value=pct;d.querySelector('button').onclick=()=>{d.remove();preview()};d.querySelectorAll('input').forEach(i=>i.addEventListener('input',preview));$('srows').appendChild(d);preview()}
+$('sAddRow').onclick=()=>addRow('',0);
+function splitRows(){return [...$('srows').children].map(r=>({a:r.querySelector('.sa').value.trim(),p:Number(r.querySelector('.sp').value||0)}))}
+function feeArgs(){if(feeBps===0)return [[],[]];
+ if(rcv==='me'){const a=$('devA').value.trim();if(!a||(P.address&&lc(a)===lc(P.address)))return [[],[]];if(!isA(a))throw new Error('The developer wallet must be a 0x… address.');return [[a],[10000]]}
+ if(rcv==='comm'){const a=$('commA').value.trim();if(!isA(a))throw new Error('Enter the community wallet address.');return [[a],[10000]]}
+ const rows=splitRows();if(rows.length<2)throw new Error('Sharing needs at least 2 wallets.');for(const r of rows)if(!isA(r.a))throw new Error('Every shared wallet needs a 0x… address.');
+ if(new Set(rows.map(r=>lc(r.a))).size!==rows.length)throw new Error('The same wallet is listed twice.');
+ const sh=rows.map(r=>Math.round(r.p*100));if(sh.some(x=>x<=0))throw new Error('Every wallet needs a share above 0%.');if(sh.reduce((a,b)=>a+b,0)!==10000)throw new Error('Shares must add up to exactly 100%.');
+ return [rows.map(r=>r.a),sh]}
+['lName','lSym','lSup','lPct','qAmt','qTok','commA','devA'].forEach(id=>$(id).addEventListener('input',preview));
+let qSym='token';
+$('qTok').addEventListener('change',async()=>{const a=$('qTok').value.trim();if(!isA(a)){$('qTokI').textContent='Must be a token contract on PRISM Chain, for example one launched here.';return}try{const i=await info(a);qSym=i.symbol;$('qTokI').textContent='Found: '+i.name+' ('+i.symbol+')'+(P.address?'':'');if(P.address){const b=await bal(a,P.address);$('qTokI').textContent+=' · you hold '+fmt(b)}preview()}catch(e){$('qTokI').textContent='Not a token contract on PRISM Chain.'}});
+function lockText(){return lockDays===0?'sent to your wallet':lockDays===BURN?'burned forever':'locked '+(lockDays===365?'1 year':lockDays+' days')}
+function preview(){const pct=Number($('lPct').value);$('lPctV').textContent=pct+'%';$('barP').style.width=pct+'%';$('barM').style.width=(100-pct)+'%';
+ const sym=($('lSym').value.trim()||'GEM').toUpperCase();$('pvTok').textContent=($('lName').value.trim()||'Gem Token')+' ('+sym+')';
+ let sup=0n;try{sup=BigInt(($('lSup').value||'0').replace(/[, _]/g,''))}catch{}const pool=sup*BigInt(pct)/100n;
+ $('pvPool').textContent=fmt(pool*E,0)+' '+sym;$('pvMine').textContent=fmt((sup-pool)*E,0)+' '+sym;
+ const qs=pairMode==='prism'?'PRISM':qSym;let q=0n;try{q=toU($('qAmt').value||'0')}catch{}
+ $('pvQ').textContent=fmt(q)+' '+qs;$('pvPrice').textContent=pool>0n&&q>0n?'1 '+sym+' = '+fmtP(q/pool)+' '+qs:'–';
+ $('pvLock').textContent=lockText();
+ const fp=(feeBps/100)+'%';const dv=$('devA').value.trim();const who=feeBps===0?'none':rcv==='me'?fp+(isA(dv)?' to '+short(dv):' to you'):rcv==='comm'?fp+' to the community wallet':fp+' shared by '+$('srows').children.length+' wallets';
+ $('pvFee').textContent=who;$('pvTot').textContent=((feeBps+100)/100)+'% ('+fp+' creator + 1% PRISM team)';
+ if(rcv==='split'){const t=splitRows().reduce((a,r)=>a+r.p,0);$('sSum').textContent='Total: '+t+'%'+(Math.abs(t-100)<1e-9?' ✓':' (must be 100%)');$('sSum').style.color=Math.abs(t-100)<1e-9?'var(--mint)':'var(--org)'}$('lockH').textContent=lockDays===0?'You can remove the liquidity any time. Buyers usually prefer locked or burned LP.':lockDays===BURN?'The liquidity can never be removed by anyone, including you.':'Nobody, including you, can remove this liquidity until the lock ends. Then only you can.'}
+preview();
+$('lGo').onclick=async()=>{const b=$('lGo'),st=t=>$('lStep').textContent=t;b.disabled=true;$('lRes').innerHTML='';
+ try{await ensure();const name=$('lName').value.trim(),sym=$('lSym').value.trim().toUpperCase();
+  if(!name||name.length>40)throw new Error('Enter a name (up to 40 characters).');if(!/^[A-Z0-9]{1,12}$/.test(sym))throw new Error('Symbol: 1 to 12 letters or digits.');
+  const supW=BigInt(($('lSup').value||'0').replace(/[, _]/g,''));if(supW<=0n||supW>10n**18n)throw new Error('Supply must be between 1 and 1,000,000,000,000,000,000.');
+  const sup=supW*E,pool=sup*BigInt($('lPct').value)/100n,q=toU($('qAmt').value);if(q<=0n)throw new Error('Put some '+(pairMode==='prism'?'PRISM':'pair tokens')+' in the pool.');
+  const fa=feeArgs();const dl=hasDetails()?readLinks('dWeb','dX','dTg'):null;let r;
+  if(pairMode==='prism'){
+   const have=P.toUnits(await P.balance(P.address,net));if(have<q+P.toUnits('0.05'))throw new Error('Not enough PRISM: you need '+fmt(q)+' for the pool plus about 0.05 for the network fee.');
+   st('Confirm the launch in your PRISM wallet…');
+   r=txOk(await pcall({to:C().launchpad,amount:P.fromUnits?P.fromUnits(q):fmt(q,18).replace(/,/g,''),gas:4900000,label:'Launch '+sym+' paired with PRISM',data:enc('launchWithPRISM(string,string,uint256,uint256,uint32,uint16,address[],uint16[])',['string','string','u','u','u','u','address[]','uint16[]'],[name,sym,sup,pool,lockDays,feeBps,...fa])}));
+  }else{
+   const qt=$('qTok').value.trim();if(!isA(qt))throw new Error('Enter the pair token address.');
+   const hb=await bal(qt,P.address);if(hb<q)throw new Error('You hold only '+fmt(hb)+' of the pair token.');
+   await approveExact(qt,C().launchpad,q,st);
+   const d=enc('launchWithToken(string,string,uint256,uint256,address,uint256,uint32,uint16,address[],uint16[])',['string','string','u','u','address','u','u','u','address[]','uint16[]'],[name,sym,sup,pool,qt,q,lockDays,feeBps,...fa]);
+   st('Checking the launch…');await sim(C().launchpad,d);st('Step 2 of 2: confirm the launch in your PRISM wallet…');
+   r=txOk(await pcall({to:C().launchpad,data:d,gas:4900000,label:'Launch '+sym}));
+  }
+  const T0=P.keccak256('Launched(uint256,address,address,address,address,uint256,uint256,uint256,uint256,uint256)');const ev=(r.result.logs||[]).find(l=>l.address&&lc(l.address)===lc(C().launchpad)&&l.topics&&lc(l.topics[0])===lc(T0));
+  const token=ev?A(ev.topics[2].slice(2)):'',pair=ev?A(words(ev.data)[1]):'';
+  st('');out('lRes',`Launched <b>${esc(sym)}</b> in block ${r.height}. Token <b>${esc(token)}</b> · pool <b>${esc(pair)}</b> · LP ${esc(lockText())} · creator fee ${esc(feeBps/100)}% · fee ${esc(r.result.fee)} PRISM.<div class="act" style="margin-top:10px"><button class="b2" id="goSw">Swap ${esc(sym)} now</button></div>`);
+  if(token){tk[lc(token)]={addr:lc(token),symbol:sym,name};addOpt(token);$('goSw').onclick=()=>{document.querySelector('.tabs [data-t=swap]').click();$('sA').value='prism';$('sB').value=lc(token);quote()}}
+  if(token&&dl){const wrap=document.createElement('div');wrap.className='act';wrap.style.marginTop='10px';const sb=document.createElement('button');sb.id='saveDet';sb.textContent='Save logo and links';const box=document.createElement('span');box.className='hint';box.style.margin='0';box.textContent='Last step: one more confirmation in your PRISM wallet.';wrap.append(sb,box);$('lRes').firstChild.appendChild(wrap);
+   const lg=dLogo;sb.onclick=async()=>{sb.disabled=true;box.textContent='Confirm in your PRISM wallet…';
+    try{const r2=await saveInfo(token,lg,dl,'Save logo and links for '+sym);box.textContent='Logo and links saved in block '+r2.height+'.';sb.remove();dLogo='';showLogo('lgB','');['dWeb','dX','dTg'].forEach(i=>$(i).value='');loadList()}
+    catch(e){box.textContent='Not saved: '+(e.message||e)+' Press the button to try again, or use Launches → Edit details.';sb.disabled=false}}}
+  refreshAll();
+ }catch(e){st('');fail('lRes',e)}b.disabled=false};
+
+// ---------- token details (logo + links) ----------
+const LOGO_RE=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+function decStrs(ret,n){const w=words(ret);const s=[];for(let k=0;k<n;k++){const off=Number(U(w[k]))/32,len=Number(U(w[off]));const h=w.slice(off+1).join('').slice(0,len*2);const b=new Uint8Array(len);for(let i=0;i<len;i++)b[i]=parseInt(h.substr(i*2,2),16);s.push(new TextDecoder().decode(b))}return s}
+const infoC={};
+async function tInfo(t){t=lc(t);if(!C()||!C().tokeninfo)return {};if(infoC[t])return infoC[t];try{const [logo,web,x,tg]=decStrs(await rd(C().tokeninfo,sel('infoOf(address)')+W(t)),4);infoC[t]={logo:LOGO_RE.test(logo)?logo:'',web:safeUrl(web,'web'),x:safeUrl(x,'x'),tg:safeUrl(tg,'tg')}}catch{infoC[t]={}}return infoC[t]}
+function safeUrl(v,kind){v=(v||'').trim();if(!v)return '';
+ if(kind==='x'){const m=v.match(/^(?:https?:\/\/)?(?:www\.)?(?:x|twitter)\.com\/@?([A-Za-z0-9_]{1,15})\/?$/i)||v.match(/^@?([A-Za-z0-9_]{1,15})$/);return m?'https://x.com/'+m[1]:''}
+ if(kind==='tg'){const m=v.match(/^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/([A-Za-z0-9_+]{3,64})\/?$/i)||v.match(/^@?([A-Za-z0-9_]{5,32})$/);return m?'https://t.me/'+m[1]:''}
+ if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);if(!/^https?:$/.test(u.protocol)||!u.hostname.includes('.')||/["'<>\s]/.test(v))return '';return u.href}catch{return ''}}
+function readLinks(w,x,t){const o={web:safeUrl($(w).value,'web'),x:safeUrl($(x).value,'x'),tg:safeUrl($(t).value,'tg')};
+ if($(w).value.trim()&&!o.web)throw new Error('The website link is not valid.');if($(x).value.trim()&&!o.x)throw new Error('X: use @name or an x.com link.');if($(t).value.trim()&&!o.tg)throw new Error('Telegram: use @name or a t.me link.');
+ for(const k of ['web','x','tg'])if(o[k].length>200)throw new Error('A link is too long (max 200 characters).');return o}
+function shrinkLogo(file){return new Promise((res,rej)=>{if(file.size>8e6)return rej(new Error('That image is over 8 MB.'));const r=new FileReader();r.onerror=()=>rej(new Error('Could not read the image.'));r.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('That file is not an image this browser can read.'));im.onload=()=>{
+  for(const sz of [96,80,64,48]){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');const m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,sz,sz);
+   for(const q of [.85,.7,.55,.4]){let d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',q);if(d.length<=4500)return res(d)}}
+  rej(new Error('Could not make the logo small enough. Try a simpler image.'))};im.src=r.result};r.readAsDataURL(file)})}
+function logoPick(btn,inp,set){$(btn).onclick=()=>$(inp).click();$(inp).onchange=async()=>{const f=$(inp).files[0];$(inp).value='';if(!f)return;try{const d=await shrinkLogo(f);set(d);showLogo(btn,d)}catch(e){alert(e.message)}}}
+function showLogo(btn,d){const b=$(btn);b.textContent='';if(d){const i=document.createElement('img');i.src=d;i.alt='Logo';b.appendChild(i)}else{const s=document.createElement('span');s.textContent='Add logo';b.appendChild(s)}}
+let dLogo='',edLogo='',edTok='';
+logoPick('lgB','lgF',d=>dLogo=d);logoPick('edLg','edF',d=>edLogo=d);
+function hasDetails(){return !!(dLogo||$('dWeb').value.trim()||$('dX').value.trim()||$('dTg').value.trim())}
+async function saveInfo(token,logo,l,label){const d=enc('setInfo(address,string,string,string,string)',['address','string','string','string','string'],[token,logo,l.web,l.x,l.tg]);await sim(C().tokeninfo,d);
+ const r=txOk(await pcall({to:C().tokeninfo,data:d,gas:4900000,label}));delete infoC[lc(token)];return r}
+function logoHtml(i,sym){return i&&i.logo?`<img class="tl" src="${esc(i.logo)}" alt="">`:`<span class="tl tlx">${esc((sym||'?').slice(0,2).toUpperCase())}</span>`}
+function linksHtml(i){if(!i)return '';const a=[];if(i.web)a.push(`<a href="${esc(i.web)}" target="_blank" rel="noopener nofollow">Website</a>`);if(i.x)a.push(`<a href="${esc(i.x)}" target="_blank" rel="noopener nofollow">X</a>`);if(i.tg)a.push(`<a href="${esc(i.tg)}" target="_blank" rel="noopener nofollow">Telegram</a>`);return a.length?`<div class="lk">${a.join('')}</div>`:''}
+async function openEdit(token,sym){edTok=token;const i=await tInfo(token);edLogo=i.logo||'';showLogo('edLg',edLogo);$('edWeb').value=i.web||'';$('edX').value=i.x||'';$('edTg').value=i.tg||'';$('edS').textContent=sym;$('edRes').innerHTML='';$('edP').hidden=false;$('edP').scrollIntoView({behavior:'smooth',block:'center'})}
+$('edX0').onclick=()=>$('edP').hidden=true;$('edRm').onclick=()=>{edLogo='';showLogo('edLg','')};
+$('edGo').onclick=async()=>{const b=$('edGo');b.disabled=true;try{const l=readLinks('edWeb','edX','edTg');const r=await saveInfo(edTok,edLogo,l,'Save token details');out('edRes','Saved in block '+r.height+' · fee '+esc(r.result.fee)+' PRISM.');loadList()}catch(e){fail('edRes',e)}b.disabled=false};
+// ---------- swap ----------
+let slip=100n;
+document.querySelectorAll('#slipC button').forEach(b=>b.onclick=()=>{slip=BigInt(b.dataset.s);document.querySelectorAll('#slipC button').forEach(x=>x.classList.toggle('on',x===b));quote()});
+function addOpt(a){a=lc(a);for(const s of [$('sA'),$('sB')]){if([...s.options].some(o=>o.value===a))continue;const o=document.createElement('option');o.value=a;o.textContent=(tk[a]?tk[a].symbol:short(a))+' · '+short(a);s.appendChild(o)}}
+function initOpts(){for(const s of [$('sA'),$('sB')]){s.innerHTML='';const o=document.createElement('option');o.value='prism';o.textContent='PRISM';s.appendChild(o)}}
+initOpts();
+$('sAdd').onclick=async()=>{const a=$('sCustom').value.trim();if(!isA(a))return fail('sRes',new Error('Paste a 0x… token address.'));try{await info(a);addOpt(a);$('sB').value=lc(a);$('sRes').innerHTML='';quote()}catch(e){fail('sRes',new Error('Not a token contract on PRISM Chain.'))}};
+$('sFlip').onclick=()=>{const a=$('sA').value;$('sA').value=$('sB').value;$('sB').value=a;quote()};
+['sA','sB'].forEach(id=>$(id).onchange=()=>{quote();sBal()});$('sIn').addEventListener('input',()=>{clearTimeout(window._qt);window._qt=setTimeout(quote,250)});
+const addrOf=v=>v==='prism'?C().wprism:v;
+async function route(a,b){if(await reservesOf(a,b))return [a,b];const w=C().wprism;if(lc(a)!==lc(w)&&lc(b)!==lc(w)&&await reservesOf(a,w)&&await reservesOf(w,b))return [a,w,b];return null}
+let lastQ=null;
+async function quote(){lastQ=null;$('sOut').value='';['qRoute','qRate','qMin','qImp'].forEach(i=>$(i).textContent='–');if(!C())return;
+ const va=$('sA').value,vb=$('sB').value;if(va===vb){$('qRoute').textContent='pick two different tokens';return}
+ let amt;try{amt=toU($('sIn').value||'0')}catch(e){return}if(amt<=0n)return;
+ try{const a=addrOf(va),b=addrOf(vb),path=await route(a,b);if(!path){$('qRoute').textContent='no pool for this pair yet';return}
+  const outs=decUArr(await rd(C().router,enc('getAmountsOut(uint256,address[])',['u','address[]'],[amt,path])));const o=outs[outs.length-1];
+  const syms=await Promise.all(path.map(info));$('sOut').value=fmt(o);$('qRoute').textContent=syms.map(s=>s.symbol).join(' → ');
+  $('qRate').textContent='1 '+syms[0].symbol+' = '+fmtP(o*E/amt)+' '+syms[syms.length-1].symbol;
+  const min=o*(10000n-slip)/10000n;$('qMin').textContent=fmt(min)+' '+syms[syms.length-1].symbol;
+  // price impact vs mid price (fee excluded)
+  let mid=E;for(let i=0;i<path.length-1;i++){const r=await reservesOf(path[i],path[i+1]);mid=mid*r.rb/r.ra}
+  let ideal=amt*mid/E;const imp=ideal>0n?Number((ideal-o)*10000n/ideal)/100:0;$('qImp').textContent=imp.toFixed(2)+'%'+(imp>10?' · high':'');$('qImp').style.color=imp>10?'var(--org)':'';
+  let fees=[];for(let i=0;i<path.length-1;i++){const pr=await reservesOf(path[i],path[i+1]);fees.push(await feeText(pr.pair))}
+  $('qFee').textContent=fees.join(' + ');
+  lastQ={va,vb,path,amt,min,out:o,syms};
+ }catch(e){$('qRoute').textContent='quote failed: '+e.message}}
+async function feeText(pair){const fb=Number(U(words(await rd(pair,sel('feeBps()')))[0]));if(!fb)return 'none';const c=Number(U(words(await rd(pair,sel('creatorBps()')))[0]));return (fb/100)+'% ('+(c/100)+'% creator + 1% PRISM)'}
+async function sBal(){if(!P.address||!C()){$('sBalA').textContent=$('sBalB').textContent='';return}
+ for(const [s,id] of [['sA','sBalA'],['sB','sBalB']]){const v=$(s).value;try{$(id).textContent='Balance: '+(v==='prism'?(await P.balance(P.address,net))+' PRISM':fmt(await bal(v,P.address)))}catch{$(id).textContent=''}}}
+$('sGo').onclick=async()=>{const b=$('sGo'),st=t=>$('sStep').textContent=t;b.disabled=true;$('sRes').innerHTML='';
+ try{await ensure();await quote();const q=lastQ;if(!q)throw new Error('No quote for this pair yet.');
+  const dl=BigInt(Math.floor(Date.now()/1000)+600),me=P.address;let r;
+  if(q.va==='prism'){
+   const have=P.toUnits(await P.balance(me,net));if(have<q.amt+P.toUnits('0.01'))throw new Error('Not enough PRISM for this swap plus the network fee.');
+   st('Confirm the swap in your PRISM wallet…');
+   r=txOk(await pcall({to:C().router,amount:fmt(q.amt,18).replace(/,/g,''),gas:700000,label:'Swap PRISM for '+q.syms[q.syms.length-1].symbol,data:enc('swapExactPRISMForTokens(uint256,address[],address,uint256)',['u','address[]','address','u'],[q.min,q.path,me,dl])}));
+  }else{
+   const hb=await bal(q.va,me);if(hb<q.amt)throw new Error('You hold only '+fmt(hb)+' '+q.syms[0].symbol+'.');
+   await approveExact(q.va,C().router,q.amt,st);
+   const d=q.vb==='prism'?enc('swapExactTokensForPRISM(uint256,uint256,address[],address,uint256)',['u','u','address[]','address','u'],[q.amt,q.min,q.path,me,dl]):enc('swapExactTokensForTokens(uint256,uint256,address[],address,uint256)',['u','u','address[]','address','u'],[q.amt,q.min,q.path,me,dl]);
+   st('Checking the swap…');await sim(C().router,d);st('Confirm the swap in your PRISM wallet…');
+   r=txOk(await pcall({to:C().router,data:d,gas:700000,label:'Swap '+q.syms[0].symbol}));
+  }
+  st('');out('sRes',`Swapped <b>${esc(fmt(q.amt))} ${esc(q.syms[0].symbol)}</b> for at least <b>${esc(fmt(q.min))} ${esc(q.syms[q.syms.length-1].symbol)}</b> in block ${r.height} · fee ${esc(r.result.fee)} PRISM.`);
+  showWho();sBal();quote();refreshAll();
+ }catch(e){st('');fail('sRes',e)}b.disabled=false};
+// ---------- launches list + curve ----------
+let launches=[];
+async function loadLaunches(){const n=Number(U(words(await rd(C().launchpad,sel('launchesLength()')))[0]));const from=Math.max(0,n-30),out=[];
+ const rows=await Promise.all(Array.from({length:n-from},(_,k)=>rd(C().launchpad,sel('launches(uint256)')+W(from+k))));
+ rows.forEach((r,k)=>{const w=words(r);out.push({id:from+k,token:lc(A(w[0])),quote:lc(A(w[1])),pair:lc(A(w[2])),creator:lc(A(w[3])),time:Number(U(w[4]))})});
+ launches=out.reverse();return n}
+async function refreshAll(){if(!C())return;try{const n=await loadLaunches();$('stL').textContent=n;
+ const np=Number(U(words(await rd(C().factory,sel('allPairsLength()')))[0]));$('stP').textContent=np;
+ for(const l of launches.slice(0,12)){try{await info(l.token);addOpt(l.token)}catch{}}
+ if(launches[0]&&$('sA').value==='prism'&&$('sB').value==='prism'){$('sB').value=launches[0].token;quote()}
+ const top=launches[0];if(top){const r=await reservesOf(top.token,top.quote),ti=await info(top.token),qi=await info(top.quote);drawCurve(r.ra,r.rb,ti.symbol,qi.symbol);$('stR').textContent=fmtP(r.rb*E/r.ra)+' '+qi.symbol;$('cvT').textContent=ti.symbol+' / '+qi.symbol+' pool';$('cvS').innerHTML='<span class="dot"></span>live · newest launch · PRISM '+net}
+ else{drawCurve(800000n*E,2n*E,'TOKEN','PRISM',true);$('cvS').textContent='example curve · no launches yet'}
+ $('addrs').innerHTML='Contracts on PRISM '+net+': Launchpad <code>'+C().launchpad+'</code> · Router <code>'+C().router+'</code> · Factory <code>'+C().factory+'</code> · WPRISM <code>'+C().wprism+'</code>';
+ }catch(e){$('cvS').textContent='could not read the chain: '+e.message}}
+function drawCurve(x,y,sx,sy,example){const sv=$('cv'),Wd=600,H=300,L=58,B=258,T=18,R=580;
+ const xf=Number(x)/1e18,yf=Number(y)/1e18,k=xf*yf,xmax=xf*3,ymax=yf*3;const X=v=>L+(v/xmax)*(R-L),Y=v=>B-(v/ymax)*(B-T);
+ let d='';for(let i=0;i<=120;i++){const xv=xf/3+(xmax-xf/3)*i/120,yv=k/xv;if(yv>ymax)continue;d+=(d?'L':'M')+X(xv).toFixed(1)+' '+Y(yv).toFixed(1)}
+ const px=X(xf),py=Y(yf);const nf=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?(v/1e3).toFixed(v>=1e4?0:1)+'K':v.toFixed(v<1?4:2);
+ sv.innerHTML=`<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#a28bff"/><stop offset=".5" stop-color="#7c8cff"/><stop offset="1" stop-color="#3ddc97"/></linearGradient></defs>`+
+ [0,1,2,3].map(i=>`<line x1="${L}" x2="${R}" y1="${B-(B-T)*i/3}" y2="${B-(B-T)*i/3}" stroke="#2c3038"/>`).join('')+
+ `<line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="#3a3f48"/><path d="${d}" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>`+
+ `<line x1="${px}" x2="${px}" y1="${py}" y2="${B}" stroke="#3ddc97" stroke-dasharray="4 4" opacity=".6"/><line x1="${L}" x2="${px}" y1="${py}" y2="${py}" stroke="#3ddc97" stroke-dasharray="4 4" opacity=".6"/>`+
+ `<circle cx="${px}" cy="${py}" r="9" fill="#121417" stroke="#3ddc97" stroke-width="3"/><circle cx="${px}" cy="${py}" r="16" fill="none" stroke="#3ddc97" opacity=".3"><animate attributeName="r" values="9;20;9" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;0;.5" dur="2.4s" repeatCount="indefinite"/></circle>`+
+ `<text x="${px+14}" y="${py-14}" fill="#fff" font-family="JetBrains Mono" font-size="13" font-weight="600">${example?'example':'now'}: ${esc(nf(xf))} ${esc(sx)} · ${esc(nf(yf))} ${esc(sy)}</text>`+
+ `<text x="${R}" y="${B+28}" text-anchor="end" fill="#9aa1ad" font-family="Inter" font-size="13">${esc(sx)} in pool →</text><text x="${L-8}" y="${T+4}" text-anchor="end" fill="#9aa1ad" font-family="Inter" font-size="13">${esc(sy)}</text>`+
+ `<text x="${L+12}" y="${B-12}" fill="#d3d6dc" font-family="JetBrains Mono" font-size="13">x × y = k</text><text x="${R}" y="${T+16}" text-anchor="end" fill="#9aa1ad" font-family="Inter" font-size="12">buying ${esc(sx)} moves the point up-left</text>`}
+async function loadList(){if(!C()){$('lsB').innerHTML='<p class="hint">Mainnet Launchpad is planned.</p>';return}
+ try{await loadLaunches();if(!launches.length){$('lsB').innerHTML='<p class="hint">No launches yet. Be the first.</p>';return}
+  const rows=[];for(const l of launches){const [ti,qi,r,tinf]=await Promise.all([info(l.token),info(l.quote),reservesOf(l.token,l.quote),tInfo(l.token)]);
+   l.fee=await feeText(l.pair);const [dead,lp,tot]=await Promise.all([bal(l.pair,DEAD),bal(l.pair,C().launchpad),rd(l.pair,sel('totalSupply()')).then(x=>U(words(x)[0]))]);
+   const lpS=dead*100n>=tot*99n?'<span class="pill v">burned</span>':lp>0n?'<span class="pill g">locked</span>':'<span class="pill o">with creator</span>';
+   const mine=P.address&&lc(P.address)===l.creator;
+   rows.push(`<article class="tc"><div class="tch">${logoHtml(tinf,ti.symbol)}<div style="min-width:0"><b class="tcs">${esc(ti.symbol)}</b><div class="hint tcn">${esc(ti.name)}</div><div class="hint m">${esc(short(l.token))}</div></div>${lpS}</div>
+    <dl class="tcd"><dt>Price</dt><dd class="m">${esc(fmtP(r.rb*E/r.ra))} ${esc(qi.symbol)}</dd><dt>In pool</dt><dd class="m">${esc(fmt(r.rb,2))} ${esc(qi.symbol)}</dd><dt>Trade fee</dt><dd class="m">${esc(l.fee)}</dd><dt>Launched</dt><dd class="m">${esc(utc(l.time))} UTC</dd></dl>
+    ${linksHtml(tinf)||'<div class="lk hint">No links yet</div>'}<div class="act tca"><button data-sw="${esc(l.token)}" data-q="${esc(l.quote)}">Swap</button>${mine?`<button class="b2" data-ed="${esc(l.token)}" data-sy="${esc(ti.symbol)}">Edit details</button>`:''}</div></article>`)}
+  $('lsB').innerHTML=rows.join('');$('lsB').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>openEdit(b.dataset.ed,b.dataset.sy));$('lsB').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{addOpt(b.dataset.sw);document.querySelector('.tabs [data-t=swap]').click();$('sA').value=lc(b.dataset.q)===lc(C().wprism)?'prism':lc(b.dataset.q);if(!$('sA').value){addOpt(b.dataset.q);$('sA').value=lc(b.dataset.q)}$('sB').value=lc(b.dataset.sw);quote();sBal()});
+ }catch(e){$('lsB').innerHTML='<p class="hint">Could not read launches: '+esc(e.message)+'</p>'}}
+async function loadLocks(){if(!P.address||!C())return;loadEarn();try{const n=Number(U(words(await rd(C().launchpad,sel('locksLength()')))[0]));const rows=[],now=Date.now()/1000;
+ for(let i=n-1;i>=0;i--){const w=words(await rd(C().launchpad,sel('locks(uint256)')+W(i)));const pair=lc(A(w[0])),owner=lc(A(w[1]));if(owner!==lc(P.address))continue;
+  const amt=U(w[2]),at=Number(U(w[3])),done=U(w[4])===1n;const l=launches.find(x=>x.pair===pair);let name=short(pair);if(l){const [a,b]=await Promise.all([info(l.token),info(l.quote)]);name=a.symbol+' / '+b.symbol}
+  const ready=!done&&now>=at;rows.push(`<tr><td class="m">#${i}</td><td>${esc(name)}</td><td class="m">${esc(fmt(amt))}</td><td class="m">${esc(utc(at))}</td><td>${done?'<span class="pill">withdrawn</span>':ready?'<span class="pill g">unlocked</span>':'<span class="pill o">locked</span>'}</td><td>${ready?`<button class="b2" data-ul="${i}" style="padding:6px 12px">Withdraw LP</button>`:''}</td></tr>`)}
+ $('lkB').innerHTML=rows.length?rows.join(''):'<tr><td colspan="6" class="hint">No LP locks for this wallet yet.</td></tr>';
+ $('lkB').querySelectorAll('[data-ul]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const d=sel('unlock(uint256)')+W(BigInt(b.dataset.ul));await sim(C().launchpad,d);const r=txOk(await pcall({to:C().launchpad,data:d,gas:200000,label:'Withdraw LP'}));out('lkRes','LP sent to your wallet in block '+r.height+'.');loadLocks()}catch(e){fail('lkRes',e);b.disabled=false}});
+}catch(e){$('lkB').innerHTML='<tr><td colspan="6" class="hint">Could not read locks: '+esc(e.message)+'</td></tr>'}}
+async function loadShared(){try{if(!launches.length)await loadLaunches();const me=lc(P.address),rows=[];
+ for(const l of launches){const rc=lc(A(words(await rd(C().launchpad,sel('feeReceiverOf(address)')+W(l.token)))[0]));if(rc===lc(l.creator))continue;
+  let r;try{r=decArr2(await rd(rc,sel('recipients()')))}catch{continue}const i=r[0].findIndex(a=>lc(a)===me);if(i<0)continue;
+  const [ti,qi]=await Promise.all([info(l.token),info(l.quote)]);const qt=l.quote;const wait=await bal(qt,rc);
+  rows.push(`<tr><td><b>${esc(ti.symbol)}</b></td><td class="m">${r[1][i]/100}%</td><td class="m">${esc(fmt(wait))} ${esc(qi.prism?'WPRISM':qi.symbol)}</td><td>${wait>0n?`<button class="b2" data-po="${esc(rc)}" data-tk="${esc(qt)}" style="padding:6px 12px">Pay out</button>`:''}</td></tr>`)}
+ $('spB').innerHTML=rows.length?rows.join(''):'<tr><td colspan="4" class="hint">No shared fees with this wallet yet.</td></tr>';
+ $('spB').querySelectorAll('[data-po]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const d=sel('distribute(address)')+W(b.dataset.tk);await sim(b.dataset.po,d);const r=txOk(await pcall({to:b.dataset.po,data:d,gas:400000,label:'Pay out shared fees'}));out('spRes','Paid out to every wallet in block '+r.height+'.');loadShared();loadEarn()}catch(e){fail('spRes',e);b.disabled=false}});
+}catch(e){$('spB').innerHTML='<tr><td colspan="4" class="hint">Could not read: '+esc(e.message)+'</td></tr>'}}
+async function loadEarn(){loadShared();try{const w=await bal(C().wprism,P.address);$('earn').textContent=fmt(w)+' WPRISM';$('unwrap').disabled=w===0n;$('unwrap').onclick=async()=>{const b=$('unwrap');b.disabled=true;try{const d=sel('withdraw(uint256)')+W(w);await sim(C().wprism,d);const r=txOk(await pcall({to:C().wprism,data:d,gas:150000,label:'Turn WPRISM into PRISM'}));out('earnRes','Turned '+fmt(w)+' WPRISM into PRISM in block '+r.height+'.');showWho();loadEarn()}catch(e){fail('earnRes',e);b.disabled=false}}}catch(e){$('earn').textContent='could not read'}}
+setNet(new URLSearchParams(location.search).get('net')==='testnet'?'testnet':'mainnet');setTimeout(quote,1500);
+})();
+</script><script src="/theme.js"></script></body></html>

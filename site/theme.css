@@ -104,3 +104,10 @@ nav:has(.netsw) .wbtn:hover{background:#1b1e23!important}
 
 @media(max-width:1440px){.links>a,.links .ddb,.links .ddl{padding:9px 7px!important;font-size:13px!important}nav .cta{padding-left:14px!important;padding-right:14px!important}}
 @media(max-width:1300px){.links>a[href="/desktop/"]{display:none!important}}
+
+/* coloured social icons */
+a[aria-label="PRISM on X"]{color:#fff!important;background:#000!important;border-color:rgba(255,255,255,.35)!important}
+a[aria-label="PRISM on Telegram"]{color:#fff!important;background:#229ED9!important;border-color:#229ED9!important}
+a[aria-label="PRISM on GitHub"]{color:#fff!important;background:#6e40c9!important;border-color:#8a63d2!important}
+a[aria-label="PRISM on Hugging Face"]{background:rgba(255,210,30,.12)!important;border-color:rgba(255,210,30,.55)!important}
+a[aria-label="PRISM on X"]:hover,a[aria-label="PRISM on Telegram"]:hover,a[aria-label="PRISM on GitHub"]:hover,a[aria-label="PRISM on Hugging Face"]:hover{filter:brightness(1.15);transform:translateY(-1px)}
